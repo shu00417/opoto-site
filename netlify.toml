@@ -7,13 +7,13 @@
 
 [[redirects]]
   from = "/event"
-  to = "/workshop"
+  to = "/workshop/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/event/"
-  to = "/workshop"
+  to = "/workshop/"
   status = 301
   force = true
 
