@@ -35,7 +35,7 @@ const excerptOf = (ev: (typeof all)[number]) =>
       <div class="space-y-16">
         {upcoming.map((ev) => (
           <article class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-            <a href={`/event/${ev.id}`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
+            <a href={`/event/${ev.id}/`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
               {coverOf(ev) ? (
                 <img src={coverOf(ev)} alt={ev.data.title} class="w-full h-auto" loading="lazy" />
               ) : (
@@ -53,7 +53,7 @@ const excerptOf = (ev: (typeof all)[number]) =>
               {excerptOf(ev) && (
                 <p class="text-muted leading-relaxed text-sm mb-8">{excerptOf(ev)}</p>
               )}
-              <a href={`/event/${ev.id}`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
+              <a href={`/event/${ev.id}/`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
                 イベントの詳細を見る &rarr;
               </a>
             </div>
@@ -69,7 +69,7 @@ const excerptOf = (ev: (typeof all)[number]) =>
       <h2 class="font-heading-en text-2xl tracking-wide mb-10">PAST</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         {past.map((ev) => (
-          <a href={`/event/${ev.id}`} class="group block">
+          <a href={`/event/${ev.id}/`} class="group block">
             <div class="aspect-[3/4] bg-surface border border-line overflow-hidden mb-4 flex items-center justify-center">
               {coverOf(ev) ? (
                 <img src={coverOf(ev)} alt={ev.data.title} class="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />
@@ -99,7 +99,7 @@ const excerptOf = (ev: (typeof all)[number]) =>
       イベントへの参加やご相談は、お気軽にお問い合わせください。
     </p>
     <a
-      href="/contact"
+      href="/contact/"
       class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
     >
       CONTACT &rarr;

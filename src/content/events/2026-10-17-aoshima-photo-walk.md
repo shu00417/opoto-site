@@ -20,6 +20,6 @@ description: |
 
   【お申し込み】
   下のボタンのフォーム、またはInstagramのDMからお申し込みください。
-applyUrl: "/contact?program=%E3%82%AB%E3%83%A1%E3%83%A9%E3%82%92%E5%A7%8B%E3%82%81%E3%82%8B%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%83%E3%83%97%20at%20%E9%9D%92%E5%B3%B6"
+applyUrl: "/contact/?program=%E3%82%AB%E3%83%A1%E3%83%A9%E3%82%92%E5%A7%8B%E3%82%81%E3%82%8B%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%83%E3%83%97%20at%20%E9%9D%92%E5%B3%B6"
 draft: false
 ---

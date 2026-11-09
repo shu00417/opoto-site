@@ -153,7 +153,7 @@ const workshops = [
       <div class="space-y-16">
         {upcomingEvents.map((ev) => (
           <article class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-            <a href={`/event/${ev.id}`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
+            <a href={`/event/${ev.id}/`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
               {coverOf(ev) ? (
                 <img src={coverOf(ev)} alt={ev.data.title} class="w-full h-auto" loading="lazy" />
               ) : (
@@ -171,7 +171,7 @@ const workshops = [
               {excerptOf(ev) && (
                 <p class="text-muted leading-relaxed text-sm mb-8">{excerptOf(ev)}</p>
               )}
-              <a href={`/event/${ev.id}`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
+              <a href={`/event/${ev.id}/`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
                 イベントの詳細を見る &rarr;
               </a>
             </div>
@@ -276,7 +276,7 @@ const workshops = [
 
               <div class="flex justify-end">
                 <a
-                  href={`/contact?program=${encodeURIComponent(programLabel)}`}
+                  href={`/contact/?program=${encodeURIComponent(programLabel)}`}
                   class="inline-flex items-center gap-2 text-sm border border-line px-6 py-2.5 hover:bg-surface transition-colors"
                 >
                   お申し込みはこちら &rarr;
@@ -294,7 +294,7 @@ const workshops = [
   <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line text-center">
     <p class="text-muted mb-6" set:html={'各ワークショップのご質問は、<a href="https://www.instagram.com/opoto_gallery/" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-ink transition-colors">Instagram(Gallery)</a>のDM、もしくはCONTACTページよりお気軽にお問い合わせください。'} />
     <a
-      href="/contact?category=workshop"
+      href="/contact/?category=workshop"
       class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
     >
       CONTACT &rarr;

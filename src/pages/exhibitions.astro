@@ -47,7 +47,7 @@ const statusLabel: Record<string, string> = {
       <div class="space-y-16">
         {featured.map((ex) => (
           <article class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-            <a href={`/exhibitions/${ex.id}`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
+            <a href={`/exhibitions/${ex.id}/`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
               {coverOf(ex) ? (
                 <img src={coverOf(ex)} alt={ex.data.title} class="w-full h-auto" loading="lazy" />
               ) : (
@@ -68,7 +68,7 @@ const statusLabel: Record<string, string> = {
               {excerptOf(ex) && (
                 <p class="text-muted leading-relaxed text-sm mb-8">{excerptOf(ex)}</p>
               )}
-              <a href={`/exhibitions/${ex.id}`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
+              <a href={`/exhibitions/${ex.id}/`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
                 展示の詳細を見る &rarr;
               </a>
             </div>
@@ -84,7 +84,7 @@ const statusLabel: Record<string, string> = {
       <h2 class="font-heading-en text-2xl tracking-wide mb-10">PAST</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         {past.map((ex) => (
-          <a href={`/exhibitions/${ex.id}`} class="group block">
+          <a href={`/exhibitions/${ex.id}/`} class="group block">
             <div class="aspect-[3/4] bg-surface border border-line overflow-hidden mb-4 flex items-center justify-center">
               {coverOf(ex) ? (
                 <img src={coverOf(ex)} alt={ex.data.title} class="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />
@@ -117,7 +117,7 @@ const statusLabel: Record<string, string> = {
       展示のご相談や、貸しギャラリーのご利用については、お気軽にお問い合わせください。
     </p>
     <a
-      href="/contact"
+      href="/contact/"
       class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
     >
       CONTACT &rarr;
