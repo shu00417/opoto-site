@@ -2,7 +2,7 @@
 title: "砂と、海と、街。"
 artist: "LUMIXセミナー参加者"
 exhibitionType: "企画展"
-status: "next"
+status: "past"
 period: "2026.11.21 - 2026.11.29"
 image: "/exhibition-images/lumix_exhibition-web.jpg"
 images:
