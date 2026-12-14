@@ -28,5 +28,6 @@ description: |
   【入場料】無料
 
   皆様のご来場、お待ちしております。
+note: "https://note.com/opoto_tottori/n/nfac4a08404db"
 draft: false
 ---

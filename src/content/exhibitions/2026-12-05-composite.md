@@ -2,7 +2,7 @@
 title: "composite"
 artist: "山田 昌幸 / 川崎 恵太"
 exhibitionType: "二人展"
-status: "next"
+status: "past"
 period: "2026.12.05 - 2026.12.13"
 image: "/exhibition-images/composite-web.jpg"
 images:

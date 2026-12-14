@@ -30,5 +30,6 @@ description: |
   【時間】11:00~19:00（最終日は17:00まで）
   【場所】Photo and Culture OPOTO
                 鳥取県鳥取市川端1丁目119 裏側入口 2階
+note: "https://note.com/opoto_tottori/n/n7ce7379966af"
 draft: false
 ---
