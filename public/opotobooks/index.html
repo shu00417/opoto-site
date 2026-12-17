@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPOTO Zine Kit</title>
+<style>
+:root{--ink:#1a1a1a;--sub:#888;--line:#e2e2de;--bg:#f6f6f3;--sel:#2a6df4;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14px;line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(246,246,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 8px 0 0}
+h1 small{font-weight:400;color:var(--sub);letter-spacing:.04em;margin-left:8px}
+.field{display:flex;align-items:center;gap:6px;color:#444;font-size:13px}
+.field input[type=number]{width:62px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.spacer{flex:1}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f0f0ec}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#333}
+.btn.small{padding:3px 10px;font-size:12px;border-color:#bbb}
+.info{color:var(--sub);font-size:12px}
+main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+.spread{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px;margin-bottom:18px}
+.spread-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.no{font-size:12px;letter-spacing:.08em;color:#555;min-width:64px}
+.no b{font-weight:600;color:var(--ink)}
+.layouts{display:flex;gap:6px;flex-wrap:wrap}
+.lay{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px 3px 5px;cursor:pointer;font-size:12px;color:#555}
+.lay.on{border-color:var(--ink);color:var(--ink);background:#f3f3ef}
+.lay svg{display:block}
+.tools{margin-left:auto;display:flex;gap:4px}
+.icon-btn{border:1px solid transparent;background:none;border-radius:6px;padding:2px 8px;cursor:pointer;color:#666}
+.icon-btn:hover{border-color:var(--line);color:var(--ink)}
+.stage{position:relative;width:100%;overflow:hidden}
+.strip{position:absolute;left:0;top:0;width:297mm;height:105mm;background:#fff;overflow:hidden;transform-origin:0 0}
+.stage .strip{box-shadow:0 0 0 0.3mm #d8d8d4}
+.slot{position:absolute;overflow:hidden;background:#fff}
+.slot img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.stage .slot.has{cursor:grab;touch-action:none}
+.settings{display:contents}
+#setToggle{display:none}
+.bk-stage{touch-action:pan-y}
+@media (max-width:760px){
+  header{position:static}
+  .stage .slot.empty{font-size:9mm}
+  .bar{padding:10px 14px;gap:10px}
+  h1{font-size:13px;margin-right:0}
+  #setToggle{display:inline-block}
+  .settings{display:none;width:100%;flex-direction:column;align-items:flex-start;gap:10px;padding:6px 2px 4px}
+  .settings.open{display:flex}
+  .field input[type=number],.field select{font-size:16px}
+  .spacer{display:none}
+  .info{width:100%}
+  .bar>.btn{padding:6px 12px;font-size:13px}
+  main{padding:16px 10px 60px}
+  .spread{padding:12px 10px 12px}
+  .tools{margin-left:0}
+  .lay{font-size:11px}
+  .lay svg{width:34px;height:13px}
+  .ctrl input[type=range]{width:100%;order:-1}
+  .pv-bar .info{display:none}
+}
+.stage .slot.has:active{cursor:grabbing}
+.stage .slot.empty{background:#f2f2ee;outline:0.4mm dashed #b9b9b3;outline-offset:-0.4mm;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#999;font-size:4.2mm;letter-spacing:.1em}
+.stage .slot.empty:hover{background:#ebebe5;color:#666}
+.stage .slot.drop{outline:0.7mm solid var(--sel);outline-offset:-0.7mm}
+.stage .slot.sel{outline:0.7mm solid var(--sel);outline-offset:-0.7mm}
+.badge{position:absolute;left:1.5mm;bottom:1.5mm;background:rgba(190,40,30,.85);color:#fff;font-size:3mm;padding:.4mm 1.5mm;border-radius:1mm;pointer-events:none}
+.guides{position:absolute;left:0;top:0;width:297mm;height:105mm;pointer-events:none}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;min-height:28px;font-size:12px;color:#555}
+.ctrl input[type=range]{width:180px}
+.hint{color:var(--sub);font-size:12px}
+.sec-title{font-size:12px;letter-spacing:.14em;color:#777;margin:6px 2px 8px}
+.spread.cover-card{border-color:#cfcfc8;background:#fcfcfa}
+.add-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 28px}
+details.help{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:22px}
+details.help summary{cursor:pointer;font-weight:600;font-size:13px}
+details.help ol{margin:10px 0 4px;padding-left:22px}
+details.help li{margin:3px 0}
+details.help h3{font-size:13px;margin:14px 0 4px}
+#print{display:none}
+#preview{position:fixed;inset:0;z-index:50;background:#d9d9d5;overflow:auto;display:none}
+#preview.open{display:block}
+.pv-bar{position:sticky;top:0;z-index:2;background:rgba(40,40,38,.92);color:#fff;backdrop-filter:blur(6px)}
+.pv-bar .bar{padding:10px 20px}
+.pv-bar h1{color:#fff}
+.pv-bar .field{color:#ddd}
+.pv-bar .btn{background:transparent;color:#fff;border-color:#fff}
+.pv-bar .btn:hover{background:rgba(255,255,255,.12)}
+.pv-bar .btn.primary{background:#fff;color:var(--ink)}
+.pv-body{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+.pv-item{margin-bottom:34px}
+.pv-label{font-size:12px;color:#555;margin-bottom:8px;display:flex;gap:14px}
+.pv-label b{color:var(--ink)}
+.pv-paper{position:relative;width:100%;overflow:hidden;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.pv-paper .sheet{position:absolute;left:0;top:0;width:297mm;height:210mm;transform-origin:0 0;background:#fff;overflow:hidden}
+.pv-note{font-size:12px;color:#555;margin-top:-4px;margin-bottom:22px}
+#book{position:fixed;inset:0;z-index:50;background:#2e2e2b;display:none;flex-direction:column}
+#book.open{display:flex}
+.bk-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;user-select:none}
+.bk-scale{position:relative}
+.bk-book{position:absolute;left:0;top:0;width:292mm;transform-origin:0 0}
+.bk-inner{position:absolute;inset:0;perspective:2600px;transition:transform .6s ease-in-out}
+.half{position:absolute;top:0;width:146mm;height:100%}
+.half.l{left:0}.half.r{left:146mm}
+.leaf{position:absolute;top:0;width:146mm;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.45,.05,.35,1);z-index:3}
+.leaf.fwd{left:146mm;transform-origin:left center}
+.leaf.bwd{left:0;transform-origin:right center}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.b{transform:rotateY(180deg)}
+.page{position:relative;width:146mm;height:100%;overflow:hidden;background:#fff;box-shadow:0 1mm 5mm rgba(0,0,0,.35)}
+.page.none{background:transparent;box-shadow:none}
+.page .strip{position:absolute}
+.page.L::after,.page.R::after,.page.cover::after{content:"";position:absolute;inset:0;pointer-events:none}
+.page.L::after{background:linear-gradient(to left,rgba(0,0,0,.13),rgba(0,0,0,0) 9mm)}
+.page.R::after{background:linear-gradient(to right,rgba(0,0,0,.13),rgba(0,0,0,0) 9mm)}
+.page.cover{display:flex;align-items:center;justify-content:center;color:#aaa;font-size:4mm;letter-spacing:.15em;background:#fbfbf9}
+.bk-foot{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 0 22px;color:#ddd;font-size:13px}
+.bk-foot .btn{background:transparent;color:#fff;border-color:#888;min-width:96px}
+.bk-foot .btn:disabled{opacity:.3;cursor:default}
+#bkIndex{min-width:120px;text-align:center;letter-spacing:.06em}
+@page{size:297mm 210mm;margin:0}
+@media print{
+  html,body{background:#fff}
+  header,main,#preview,#book{display:none!important}
+  #print{display:block}
+  .sheet{position:relative;width:297mm;height:210mm;overflow:hidden;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .sheet .strip{box-shadow:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.mark{position:absolute;background:#000}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1a1a1a;color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;z-index:100;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.wa-mask{position:absolute;top:0;width:148.5mm;height:105mm;background:repeating-linear-gradient(45deg,#ecece8 0 2mm,#f4f4f1 2mm 4mm);color:#999;font-size:3.6mm;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.page.wa.L::before,.page.wa.R::before{content:"";position:absolute;top:8mm;bottom:8mm;border-left:0.7mm dotted rgba(40,40,40,.55);z-index:2}
+.page.wa.L::before{right:7mm}.page.wa.R::before{left:7mm}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>OPOTO Zine Kit</h1>
+    <span style="display:flex;gap:4px">
+      <button class="btn small" id="newBtn">新規</button>
+      <button class="btn small" id="openBtn">開く</button>
+      <button class="btn small" id="saveBtn">保存</button>
+      <button class="btn small" id="setToggle">設定</button>
+    </span>
+    <div class="settings" id="settings">
+    <label class="field">製本 <select id="template" style="padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff">
+      <option value="std">のり留め（折り目が背）</option>
+      <option value="wa">和綴じ（折り目が小口）</option>
+    </select></label>
+    <label class="field" id="tojiField">綴じしろ <input type="number" id="toji" min="5" max="30" step="0.5"> mm</label>
+    <label class="field" id="tojiGapField">綴じしろからの余白 <input type="number" id="tojiGap" min="0" max="25" step="0.5"> mm</label>
+    <label class="field">余白 <input type="number" id="margin" min="0" max="25" step="0.5"> mm</label>
+    <label class="field">仕上がり高さ <input type="number" id="height" min="100" max="105" step="0.5"> mm</label>
+    <label class="field"><input type="checkbox" id="guides"> 断ち落とし範囲を表示</label>
+    </div>
+    <span class="spacer"></span>
+    <span class="info" id="count"></span>
+    <button class="btn" id="bookBtn">製本プレビュー</button>
+    <button class="btn" id="previewBtn">プリントプレビュー</button>
+    <button class="btn primary" id="printBtn">本文を印刷</button>
+    <button class="btn primary" id="printCoverBtn">表紙を印刷</button>
+  </div>
+</header>
+
+<div id="preview">
+  <div class="pv-bar">
+    <div class="bar">
+      <h1>プリントプレビュー</h1>
+      <label class="field"><input type="checkbox" id="pvLines"> 切る線・折る線を重ねて表示</label>
+      <span class="spacer"></span>
+      <span class="info" id="pvCount" style="color:#ccc"></span>
+      <button class="btn" id="pvClose">編集に戻る</button>
+      <button class="btn primary" id="pvPrint">本文を印刷</button>
+      <button class="btn primary" id="pvPrintCover">表紙を印刷</button>
+    </div>
+  </div>
+  <div class="pv-body">
+    <p class="pv-note">A4横・フチなし・100%で印刷したときの見え方です。線を表示すると、赤の実線が切る位置、青の点線が折る位置、赤の点線が仕上がりの断ち位置です（画面上の目安で、印刷はされません）。</p>
+    <div id="pvList"></div>
+  </div>
+</div>
+
+<main>
+  <details class="help">
+    <summary>使い方と作り方</summary>
+    <h3>レイアウト</h3>
+    <ol>
+      <li>空いている枠をクリックするか、写真をドラッグして入れます。まとめて入れるときは下の「写真をまとめて追加」を使います。</li>
+      <li>iPhoneでは「保存」を押すと共有メニューが開きます。AirDropでMacへ送るか、「"ファイル"に保存」を選びます。</li>
+      <li>「保存」で作品ファイル（.opzine）に書き出せます。写真ごと入るので、「開く」で別のMacでも続きを作れます。ファイルをこの画面にドラッグしても開けます。</li>
+      <li>写真をドラッグすると位置を動かせます。写真をクリックすると、下にズームのつまみが出ます。</li>
+      <li>見開きごとにパターンを選べます。赤く薄い部分は、最後に断ち落とされる範囲です。</li>
+    </ol>
+    <h3>印刷の設定</h3>
+    <ol>
+      <li>用紙サイズ：<b>A4 フチなし</b>、向き：<b>横</b></li>
+      <li>拡大縮小：<b>100%</b>（「用紙に合わせる」はオフ）</li>
+      <li>ヘッダとフッタの印刷はオフにします</li>
+    </ol>
+    <h3>製本</h3>
+    <ol>
+      <li>A4を横の中心線で上下2本の帯に切ります（上が先の見開き、下が次の見開き）</li>
+      <li>それぞれを印刷面を内側にして、半分に折ります（折り目が背になります）</li>
+      <li>小口（折り目の反対側）を約2.5mm、天地を0.5〜1mmずつ断ちます</li>
+      <li>見開きを順に重ね、白い裏面同士を小口側でのり付けします</li>
+      <li><b>和綴じの場合</b>：帯を印刷面を外側にして山折りします（折り目が小口）。断つのは背側（開いている側）と天地で、紙を順に重ねて背側の綴じしろ（青い点線の内側）を糸で綴じます</li>
+      <li>表紙と裏表紙は別紙に印刷します（A4横・フチなし、1枚で2冊分）。4つに切り分けてから、ページと同じ大きさに断ちます</li>
+    </ol>
+  </details>
+
+  <div id="list"></div>
+
+  <div class="add-row">
+    <button class="btn" id="addSpread">＋ 見開きを追加</button>
+    <button class="btn" id="addPhotos">写真をまとめて追加</button>
+  </div>
+</main>
+
+<div id="book">
+  <div class="pv-bar">
+    <div class="bar">
+      <h1>製本プレビュー</h1>
+      <span class="info" style="color:#bbb">断ち落としたあとの仕上がりです。</span>
+      <span class="spacer"></span>
+      <button class="btn" id="bkClose">編集に戻る</button>
+    </div>
+  </div>
+  <div class="bk-stage" id="bkStage">
+    <div class="bk-scale" id="bkScale"><div class="bk-book" id="bkBook"><div class="bk-inner" id="bkInner"></div></div></div>
+  </div>
+  <div class="bk-foot">
+    <button class="btn" id="bkPrev">← 戻る</button>
+    <span id="bkIndex"></span>
+    <button class="btn" id="bkNext">めくる →</button>
+  </div>
+</div>
+
+<div id="print"></div>
+
+<input type="file" id="fileOne" accept="image/*" hidden>
+<input type="file" id="fileMany" accept="image/*" multiple hidden>
+<input type="file" id="fileProject" hidden>
+
+<script>
+(() => {
+const PX = 96 / 25.4;          // px per mm (CSS)
+const SW = 297, SH = 105;      // strip size (mm)
+const SPINE = SW / 2;          // fold line
+const FE = 2.5;                // fore-edge trim (each end)
+
+const state = { template: 'std', toji: 15, tojiGap: 0, margin: 8, height: 103.5, guides: true, marks: false, spreads: [], sel: null };
+const isWa = () => state.template === 'wa';
+let uid = 0;
+const newSpread = (layout = 'A') => ({ id: ++uid, layout, photos: [null, null] });
+state.spreads.push(newSpread(), newSpread());
+state.cover = { id: 0, cover: true, layout: 'CV:FF', photos: [null, null] }; // CV:<front><back>  F=全面 M=余白 W=白
+
+const LAYOUTS = [
+  { k: 'A', label: '2枚' },
+  { k: 'B', label: 'ワイド全面' },
+  { k: 'C', label: 'ワイド余白' },
+  { k: 'L', label: '左のみ' },
+  { k: 'R', label: '右のみ' },
+  { k: 'LF', label: '左全面' },
+  { k: 'RF', label: '右全面' },
+];
+const WA_FIRST = ['R', 'RF'], WA_LAST = ['L', 'LF'], WA_NO = ['B', 'C'];
+const COVER_SIDE = [{ k: 'F', label: '全面' }, { k: 'M', label: '余白' }, { k: 'W', label: '白' }];
+const CELL = SW / 2; // cover cell width (148.5mm), finished page centered inside
+
+const $ = (id) => document.getElementById(id);
+const mm = (v) => v + 'mm';
+function setBox(el, s) { el.style.left = mm(s.x); el.style.top = mm(s.y); el.style.width = mm(s.w); el.style.height = mm(s.h); }
+
+function slotsFor(layout) {
+  const m = state.margin, H = state.height, T = (SH - H) / 2;
+  const L = FE, R = SW - FE, S = SPINE;
+  // inner (spine-side) margin: half the gap for glue binding; the binding margin for wa-toji
+  const g = isWa() ? state.toji + state.tojiGap : m / 2;
+  const leftBox  = { x: L + m, y: T + m, w: S - L - m - g, h: H - 2 * m };
+  const rightBox = { x: S + g, y: T + m, w: R - S - m - g, h: H - 2 * m };
+  if (layout.startsWith('CV:')) {
+    const out = [];
+    const PW = SPINE - FE, ox = (CELL - PW) / 2;
+    [layout[3], layout[4]].forEach((k, i) => {
+      const x0 = i * CELL;
+      if (k === 'F') out.push({ i, x: x0, y: 0, w: CELL, h: SH });
+      if (k === 'M') out.push({ i, x: x0 + ox + m, y: T + m, w: PW - 2 * m, h: H - 2 * m });
+    });
+    return out;
+  }
+  switch (layout) {
+    case 'A': return [{ i: 0, ...leftBox }, { i: 1, ...rightBox }];
+    case 'B': return [{ i: 0, x: 0, y: 0, w: SW, h: SH }];
+    case 'C': return [{ i: 0, x: L + m, y: T + m, w: R - L - 2 * m, h: H - 2 * m }];
+    case 'L': return [{ i: 0, ...leftBox }];
+    case 'R': return [{ i: 0, ...rightBox }];
+    case 'LF': return [isWa() ? { i: 0, x: 0, y: 0, w: S + FE, h: SH } : { i: 0, x: 0, y: 0, w: S, h: SH }];
+    case 'RF': return [isWa() ? { i: 0, x: S - FE, y: 0, w: SW - S + FE, h: SH } : { i: 0, x: S, y: 0, w: SW - S, h: SH }];
+  }
+  return [];
+}
+
+function geom(p, s) {
+  const a = p.w / p.h, r = s.w / s.h;
+  let W, H;
+  if (a > r) { H = s.h * p.zoom; W = H * a; } else { W = s.w * p.zoom; H = W / a; }
+  const mx = (W - s.w) / 2, my = (H - s.h) / 2;
+  return { W, H, mx, my, left: -mx + p.fx * mx, top: -my + p.fy * my, dpi: p.w / (W / 25.4) };
+}
+function placeImg(img, p, s) {
+  const g = geom(p, s);
+  img.style.width = mm(g.W); img.style.height = mm(g.H);
+  img.style.left = mm(g.left); img.style.top = mm(g.top);
+  return g;
+}
+
+function layoutIcon(k) {
+  const w = 44, h = 17, f = '#9a9a94';
+  let inner = '';
+  if (k === 'A') inner = `<rect x="4" y="3.5" width="14" height="10" fill="${f}"/><rect x="26" y="3.5" width="14" height="10" fill="${f}"/>`;
+  if (k === 'B') inner = `<rect x="0.5" y="0.5" width="43" height="16" fill="${f}"/>`;
+  if (k === 'C') inner = `<rect x="4" y="3.5" width="36" height="10" fill="${f}"/>`;
+  if (k === 'L') inner = `<rect x="4" y="3.5" width="14" height="10" fill="${f}"/>`;
+  if (k === 'R') inner = `<rect x="26" y="3.5" width="14" height="10" fill="${f}"/>`;
+  if (k === 'LF') inner = `<rect x="0.5" y="0.5" width="21.5" height="16" fill="${f}"/>`;
+  if (k === 'RF') inner = `<rect x="22" y="0.5" width="21.5" height="16" fill="${f}"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="0.5" y="0.5" width="43" height="16" fill="#fff" stroke="#bbb"/>${inner}<line x1="22" y1="0" x2="22" y2="17" stroke="#666" stroke-dasharray="1.5 1.5"/></svg>`;
+}
+
+function coverGuidesSvg(oy = 0, w = SW, h = SH, sheet = false) {
+  const T = (SH - state.height) / 2, PW = SPINE - FE, ox = (CELL - PW) / 2;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'guides');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.style.cssText = `position:absolute;left:0;top:0;width:${w}mm;height:${h}mm;pointer-events:none`;
+  let out = '';
+  const rows = sheet ? [0, SH] : [oy];
+  rows.forEach(ry => [0, CELL].forEach(x0 => {
+    const fx = x0 + ox, fy = ry + T;
+    if (sheet) out += `<rect x="${fx}" y="${fy}" width="${PW}" height="${state.height}" fill="none" stroke="#e0302a" stroke-width="0.25" stroke-dasharray="1 1"/>`;
+    else out += `<path d="M${x0} ${ry}h${CELL}v${SH}h${-CELL}z M${fx} ${fy}v${state.height}h${PW}v${-state.height}z" fill="rgba(220,60,50,.22)" fill-rule="evenodd"/>`;
+  }));
+  out += `<line x1="${CELL}" y1="0" x2="${CELL}" y2="${h}" stroke="${sheet ? '#e0302a' : '#555'}" stroke-width="0.35"/>`;
+  if (sheet) out += `<line x1="0" y1="${SH}" x2="${SW}" y2="${SH}" stroke="#e0302a" stroke-width="0.4"/>`;
+  svg.innerHTML = out;
+  return svg;
+}
+function waGuidesSvg() {
+  const T = (SH - state.height) / 2, J = state.toji;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'guides');
+  svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const red = 'rgba(220,60,50,.22)';
+  svg.innerHTML =
+    `<rect x="0" y="0" width="${FE}" height="${SH}" fill="rgba(0,0,0,.35)"/>` +
+    `<rect x="${SW - FE}" y="0" width="${FE}" height="${SH}" fill="rgba(0,0,0,.35)"/>` +
+    `<rect x="${SPINE - J}" y="${T}" width="${2 * J}" height="${state.height}" fill="rgba(42,109,244,.10)"/>` +
+    `<rect x="${SPINE - FE}" y="0" width="${2 * FE}" height="${SH}" fill="${red}"/>` +
+    `<rect x="${FE}" y="0" width="${SW - 2 * FE}" height="${T}" fill="${red}"/>` +
+    `<rect x="${FE}" y="${SH - T}" width="${SW - 2 * FE}" height="${T}" fill="${red}"/>` +
+    `<line x1="${SPINE - J}" y1="0" x2="${SPINE - J}" y2="${SH}" stroke="#2a6df4" stroke-width="0.25" stroke-dasharray="1.2 1"/>` +
+    `<line x1="${SPINE + J}" y1="0" x2="${SPINE + J}" y2="${SH}" stroke="#2a6df4" stroke-width="0.25" stroke-dasharray="1.2 1"/>` +
+    `<line x1="${SPINE}" y1="0" x2="${SPINE}" y2="${SH}" stroke="#555" stroke-width="0.3"/>`;
+  return svg;
+}
+function guidesSvg() {
+  const T = (SH - state.height) / 2;
+  const fill = 'rgba(220,60,50,.22)';
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'guides');
+  svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML =
+    `<rect x="0" y="0" width="${FE}" height="${SH}" fill="${fill}"/>` +
+    `<rect x="${SW - FE}" y="0" width="${FE}" height="${SH}" fill="${fill}"/>` +
+    `<rect x="${FE}" y="0" width="${SW - 2 * FE}" height="${T}" fill="${fill}"/>` +
+    `<rect x="${FE}" y="${SH - T}" width="${SW - 2 * FE}" height="${T}" fill="${fill}"/>` +
+    `<line x1="${SPINE}" y1="0" x2="${SPINE}" y2="${SH}" stroke="#555" stroke-width="0.3" stroke-dasharray="1.6 1.2"/>`;
+  return svg;
+}
+
+// ---------- strip rendering ----------
+const imgRefs = new Map(); // key -> {img, s, box}
+
+function slotSide(s) { if (s.w > SPINE + 10) return 'both'; return s.x + s.w / 2 < SPINE ? 'L' : 'R'; }
+function buildStrip(sp, interactive, side) {
+  const el = document.createElement('div');
+  el.className = 'strip';
+  if (!sp) return el;
+  for (const s of slotsFor(sp.layout)) {
+    if (side && slotSide(s) !== 'both' && slotSide(s) !== side) continue;
+    const box = document.createElement('div');
+    box.className = 'slot';
+    setBox(box, s);
+    const p = sp.photos[s.i];
+    const key = sp.id + '-' + s.i;
+    if (p) {
+      const img = new Image();
+      img.src = p.url; img.alt = ''; img.draggable = false;
+      const g = placeImg(img, p, s);
+      box.appendChild(img);
+      if (interactive) {
+        box.classList.add('has');
+        if (state.sel && state.sel.id === sp.id && state.sel.i === s.i) box.classList.add('sel');
+        const badge = document.createElement('div');
+        badge.className = 'badge';
+        box.appendChild(badge);
+        updateBadge(badge, g.dpi);
+        imgRefs.set(key, { img, s, box, badge });
+        attachDrag(box, sp, s);
+      }
+    } else if (interactive) {
+      box.classList.add('empty');
+      box.innerHTML = '<span>＋ 写真</span>';
+      box.addEventListener('click', () => pickInto(sp, s.i));
+    }
+    if (interactive) attachDrop(box, sp, s.i);
+    el.appendChild(box);
+  }
+  if (interactive && state.guides) el.appendChild(sp.cover ? coverGuidesSvg() : isWa() ? waGuidesSvg() : guidesSvg());
+  if (interactive && isWa() && !sp.cover) {
+    const idx = state.spreads.indexOf(sp), last = state.spreads.length - 1;
+    const mask = (x, text) => {
+      const d = document.createElement('div');
+      d.className = 'wa-mask'; d.style.left = mm(x); d.textContent = text;
+      el.appendChild(d);
+    };
+    if (idx === 0) mask(0, '表紙の内側（印刷なし）');
+    if (idx === last) mask(SPINE, '裏表紙の内側（印刷なし）');
+  }
+  return el;
+}
+
+function updateBadge(badge, dpi) {
+  if (dpi < 200) { badge.style.display = ''; badge.textContent = `解像度低め ${Math.round(dpi)}dpi`; }
+  else badge.style.display = 'none';
+}
+
+// ---------- interaction ----------
+function select(sp, i) {
+  state.sel = { id: sp.id, i };
+  document.querySelectorAll('.slot.sel').forEach(b => b.classList.remove('sel'));
+  const ref = imgRefs.get(sp.id + '-' + i);
+  if (ref) ref.box.classList.add('sel');
+  document.querySelectorAll('.ctrl').forEach(c => renderCtrl(c, findSp(+c.dataset.id)));
+}
+
+function attachDrag(box, sp, s) {
+  box.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    select(sp, s.i);
+    const p = sp.photos[s.i];
+    const ref = imgRefs.get(sp.id + '-' + s.i);
+    const scale = parseFloat(box.closest('.stage').dataset.scale) || 1;
+    const start = { x: e.clientX, y: e.clientY, fx: p.fx, fy: p.fy };
+    box.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const g = geom(p, s);
+      const dxmm = (ev.clientX - start.x) / (PX * scale);
+      const dymm = (ev.clientY - start.y) / (PX * scale);
+      if (g.mx > 0.01) p.fx = clamp(start.fx + dxmm / g.mx, -1, 1);
+      if (g.my > 0.01) p.fy = clamp(start.fy + dymm / g.my, -1, 1);
+      placeImg(ref.img, p, s);
+    };
+    const up = () => { box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); };
+    box.addEventListener('pointermove', move);
+    box.addEventListener('pointerup', up);
+    box.addEventListener('pointercancel', up);
+  });
+}
+
+function attachDrop(box, sp, i) {
+  box.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); box.classList.add('drop'); });
+  box.addEventListener('dragleave', () => box.classList.remove('drop'));
+  box.addEventListener('drop', async (e) => {
+    e.preventDefault(); e.stopPropagation();
+    box.classList.remove('drop');
+    const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    if (!files.length) return;
+    const first = await loadFile(files[0]);
+    if (first) { sp.photos[i] = first; state.sel = { id: sp.id, i }; }
+    if (files.length > 1) await addMany(files.slice(1), false);
+    render();
+  });
+}
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function loadFile(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ url, blob: file, w: img.naturalWidth, h: img.naturalHeight, name: file.name, zoom: 1, fx: 0, fy: 0 });
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      alert(`「${file.name}」を読み込めませんでした。\nHEICの場合は、写真アプリなどでJPEGに書き出してから入れてください。`);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
+let pickTarget = null;
+function pickInto(sp, i) { pickTarget = { sp, i }; $('fileOne').value = ''; $('fileOne').click(); }
+$('fileOne').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f || !pickTarget) return;
+  const p = await loadFile(f);
+  if (p) { pickTarget.sp.photos[pickTarget.i] = p; state.sel = { id: pickTarget.sp.id, i: pickTarget.i }; }
+  pickTarget = null;
+  render();
+});
+
+async function addMany(files, rerender = true) {
+  for (const f of files) {
+    const p = await loadFile(f);
+    if (!p) continue;
+    let placed = false;
+    for (const sp of state.spreads) {
+      for (const s of slotsFor(sp.layout)) {
+        if (!sp.photos[s.i]) { sp.photos[s.i] = p; placed = true; break; }
+      }
+      if (placed) break;
+    }
+    if (!placed) {
+      const last = state.spreads[state.spreads.length - 1];
+      if (isWa() && WA_LAST.includes(last.layout) && state.spreads.length > 1) { last.layout = 'A'; last.photos = [last.photos[0], p]; }
+      else { const sp = newSpread('A'); sp.photos[0] = p; state.spreads.push(sp); }
+    }
+  }
+  if (rerender) render();
+}
+$('addPhotos').addEventListener('click', () => { $('fileMany').value = ''; $('fileMany').click(); });
+$('fileMany').addEventListener('change', (e) => addMany([...e.target.files]));
+$('addSpread').addEventListener('click', () => {
+  const last = state.spreads[state.spreads.length - 1];
+  if (isWa() && WA_LAST.includes(last.layout) && state.spreads.length > 1) last.layout = last.layout === 'LF' ? 'LF' : 'A';
+  state.spreads.push(newSpread(isWa() ? 'L' : 'A'));
+  render();
+});
+
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const all = [...e.dataTransfer.files];
+  const proj = all.find(f => /\.opzine$/i.test(f.name));
+  if (proj) { openProject(proj); return; }
+  const files = all.filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+  if (files.length) addMany(files);
+});
+
+// ---------- controls ----------
+function renderCtrl(c, sp) {
+  c.innerHTML = '';
+  if (!sp) return;
+  const sel = state.sel && state.sel.id === sp.id ? state.sel.i : null;
+  const p = sel !== null ? sp.photos[sel] : null;
+  const visible = p && slotsFor(sp.layout).some(s => s.i === sel);
+  if (visible) {
+    const s = slotsFor(sp.layout).find(s => s.i === sel);
+    const lab = document.createElement('label');
+    lab.textContent = 'ズーム';
+    const r = document.createElement('input');
+    r.type = 'range'; r.min = 1; r.max = 3; r.step = 0.01; r.value = p.zoom;
+    r.addEventListener('input', () => {
+      p.zoom = +r.value;
+      const ref = imgRefs.get(sp.id + '-' + sel);
+      if (ref) updateBadge(ref.badge, placeImg(ref.img, p, s).dpi);
+    });
+    const reset = btn('中央に戻す', () => { p.zoom = 1; p.fx = 0; p.fy = 0; render(); });
+    const remove = btn('写真を外す', () => { sp.photos[sel] = null; state.sel = null; render(); });
+    const name = document.createElement('span');
+    name.className = 'hint'; name.textContent = p.name;
+    c.append(lab, r, reset, remove, name);
+  } else {
+    const h = document.createElement('span');
+    h.className = 'hint';
+    h.textContent = (sp.layout === 'B' || sp.layout === 'RF' || sp.cover) ? '全面パターン：赤い部分は断ち落とされます。写真をクリックすると調整できます' : '写真をクリックすると調整できます';
+    c.append(h);
+  }
+  if (sp.layout === 'A' && (sp.photos[0] || sp.photos[1])) {
+    const sw = btn('左右を入れ替え', () => { sp.photos.reverse(); state.sel = null; render(); });
+    sw.style.marginLeft = 'auto';
+    c.append(sw);
+  }
+}
+function btn(text, fn) { const b = document.createElement('button'); b.className = 'btn small'; b.textContent = text; b.addEventListener('click', fn); return b; }
+
+// ---------- main render ----------
+function findSp(id) { return id === 0 ? state.cover : state.spreads.find(x => x.id === id); }
+
+// Re-flow photos when a layout change alters the number of slots.
+function changeLayout(idx, k) { reflow(idx, k); state.sel = null; render(); }
+function reflow(idx, k) {
+  const list = state.spreads, sp = list[idx];
+  const vis = (x) => slotsFor(x.layout).map(s => s.i);
+  const oldItems = vis(sp).map(i => sp.photos[i]);
+  sp.layout = k;
+  const cnt = vis(sp).length;
+  if (cnt === oldItems.length) return;
+  let rest = [];
+  for (let j = idx + 1; j < list.length; j++) rest.push(...vis(list[j]).map(i => list[j].photos[i]));
+  let head;
+  if (cnt < oldItems.length) {
+    head = oldItems.slice(0, cnt);
+    rest = oldItems.slice(cnt).filter(Boolean).concat(rest);
+  } else {
+    head = oldItems.slice();
+    while (head.length < cnt) {
+      const at = rest.findIndex(Boolean);
+      head.push(at >= 0 ? rest.splice(at, 1)[0] : null);
+    }
+  }
+  const fill = (x, items) => { x.photos = [null, null]; vis(x).forEach(i => { x.photos[i] = items.length ? items.shift() : null; }); };
+  fill(sp, head);
+  for (let j = idx + 1; j < list.length; j++) fill(list[j], rest);
+  while (rest.some(Boolean)) { const ns = newSpread('A'); ns.auto = true; fill(ns, rest); list.push(ns); }
+  while (list.length > 1) {
+    const last = list[list.length - 1];
+    if (last.auto && !last.photos.some(Boolean)) list.pop(); else break;
+  }
+}
+// wa-toji: first spread is page 1 only (right), last spread is the last page only (left)
+function normalizeWa() {
+  if (!isWa()) return;
+  if (state.spreads.length < 2) state.spreads.push(newSpread('L'));
+  for (let guard = 0; guard < 50; guard++) {
+    const list = state.spreads, last = list.length - 1;
+    if (!WA_FIRST.includes(list[0].layout)) { reflow(0, list[0].layout === 'LF' || list[0].layout === 'B' ? 'RF' : 'R'); continue; }
+    if (!WA_LAST.includes(list[last].layout)) { reflow(last, list[last].layout === 'RF' || list[last].layout === 'B' ? 'LF' : 'L'); continue; }
+    const wide = list.findIndex(x => WA_NO.includes(x.layout));
+    if (wide > 0) { reflow(wide, 'A'); continue; }
+    break;
+  }
+}
+
+function buildCard(sp, idx) {
+  const isCover = sp === state.cover;
+  const card = document.createElement('section');
+  card.className = 'spread' + (isCover ? ' cover-card' : '');
+  const head = document.createElement('div');
+  head.className = 'spread-head';
+  if (isCover) {
+    head.innerHTML = `<span class="no"><b>表紙・裏表紙</b>　<span class="hint">別紙・左が表紙／右が裏表紙</span></span>`;
+  } else {
+    if (isWa()) {
+      const last = state.spreads.length - 1;
+      const t = idx === 0 ? '1ページ' : idx === last ? `${2 * idx}ページ` : `${2 * idx}–${2 * idx + 1}ページ`;
+      head.innerHTML = `<span class="no"><b>${t}</b>　<span class="hint">${idx === 0 ? '最初のページ' : idx === last ? '最後のページ' : '見開き'}</span></span>`;
+    } else {
+      const sheetNo = Math.floor(idx / 2) + 1, pos = idx % 2 === 0 ? '上' : '下';
+      head.innerHTML = `<span class="no"><b>見開き ${idx + 1}</b>　<span class="hint">A4 ${sheetNo}枚目・${pos}</span></span>`;
+    }
+  }
+  const lays = document.createElement('div');
+  lays.className = 'layouts';
+  if (isCover) {
+    [['表紙', 3], ['裏表紙', 4]].forEach(([name, pos]) => {
+      const g = document.createElement('span');
+      g.className = 'hint'; g.style.margin = '0 2px 0 8px'; g.textContent = name;
+      lays.appendChild(g);
+      COVER_SIDE.forEach(L => {
+        const b = document.createElement('button');
+        b.className = 'lay' + (sp.layout[pos] === L.k ? ' on' : '');
+        b.style.padding = '3px 10px';
+        b.textContent = L.label;
+        b.addEventListener('click', () => {
+          const arr = sp.layout.split(''); arr[pos] = L.k; sp.layout = arr.join(''); state.sel = null; render();
+        });
+        lays.appendChild(b);
+      });
+    });
+  } else LAYOUTS.filter(L => !isWa() || (idx === 0 ? WA_FIRST.includes(L.k) : idx === state.spreads.length - 1 ? WA_LAST.includes(L.k) : !WA_NO.includes(L.k))).forEach(L => {
+    const b = document.createElement('button');
+    b.className = 'lay' + (sp.layout === L.k ? ' on' : '');
+    b.innerHTML = layoutIcon(L.k) + L.label;
+    b.addEventListener('click', () => { if (sp.layout !== L.k) changeLayout(idx, L.k); });
+    lays.appendChild(b);
+  });
+  head.append(lays);
+  if (!isCover) {
+    const tools = document.createElement('div');
+    tools.className = 'tools';
+    tools.append(
+      iconBtn('↑', '前へ', idx > 0, () => { swap(idx, idx - 1); }),
+      iconBtn('↓', '後ろへ', idx < state.spreads.length - 1, () => { swap(idx, idx + 1); }),
+      iconBtn('✕', 'この見開きを削除', true, () => {
+        if ((sp.photos[0] || sp.photos[1]) && !confirm(`見開き ${idx + 1} を削除しますか？`)) return;
+        state.spreads.splice(idx, 1); if (!state.spreads.length) state.spreads.push(newSpread()); render();
+      })
+    );
+    head.append(tools);
+  }
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  stage.appendChild(buildStrip(sp, true));
+  const ctrl = document.createElement('div');
+  ctrl.className = 'ctrl';
+  ctrl.dataset.id = sp.id;
+  renderCtrl(ctrl, sp);
+  card.append(head, stage, ctrl);
+  return card;
+}
+
+function render() {
+  normalizeWa();
+  imgRefs.clear();
+  const list = $('list');
+  list.innerHTML = '';
+  const ch = document.createElement('div'); ch.className = 'sec-title'; ch.textContent = '表紙（別紙）';
+  list.append(ch, buildCard(state.cover, -1));
+  const bh = document.createElement('div'); bh.className = 'sec-title'; bh.textContent = '本文';
+  list.append(bh);
+  state.spreads.forEach((sp, idx) => list.appendChild(buildCard(sp, idx)));
+  if (isWa()) {
+    const leaves = state.spreads.length - 1;
+    $('count').textContent = `${leaves * 2}ページ（紙 ${leaves}枚）　/　本文A4 ${Math.ceil(leaves / 2)}枚＋表紙1枚`;
+  } else {
+    const sheets = Math.ceil(state.spreads.length / 2);
+    $('count').textContent = `見開き ${state.spreads.length}　/　本文A4 ${sheets}枚＋表紙1枚`;
+  }
+  $('tojiField').style.display = isWa() ? '' : 'none';
+  $('tojiGapField').style.display = isWa() ? '' : 'none';
+  fitStages();
+}
+function iconBtn(t, title, enabled, fn) {
+  const b = document.createElement('button');
+  b.className = 'icon-btn'; b.textContent = t; b.title = title;
+  if (!enabled) { b.disabled = true; b.style.opacity = .3; } else b.addEventListener('click', fn);
+  return b;
+}
+function swap(a, b) { const s = state.spreads; [s[a], s[b]] = [s[b], s[a]]; render(); }
+
+function fitStages() {
+  document.querySelectorAll('.stage').forEach(st => {
+    const sc = st.clientWidth / (SW * PX);
+    st.dataset.scale = sc;
+    st.style.height = (SH * PX * sc) + 'px';
+    const strip = st.querySelector('.strip');
+    if (strip) strip.style.transform = `scale(${sc})`;
+  });
+}
+window.addEventListener('resize', fitStages);
+
+// ---------- print ----------
+// wa-toji leaf j: left half = right page of reader spread j (recto), right half = left page of spread j+1 (verso)
+function bodyStrips() { return isWa() ? state.spreads.length - 1 : state.spreads.length; }
+function buildWaStrip(j) {
+  const list = state.spreads;
+  const st = document.createElement('div');
+  st.className = 'strip';
+  if (j >= list.length - 1) return st;
+  const clip = (x, sp, side, off) => {
+    const c = document.createElement('div');
+    c.style.cssText = `position:absolute;top:0;left:${x}mm;width:${SPINE}mm;height:${SH}mm;overflow:hidden`;
+    const v = buildStrip(sp, false, side);
+    v.style.left = mm(off);
+    c.appendChild(v);
+    st.appendChild(c);
+  };
+  clip(0, list[j], 'R', -(SPINE - FE));
+  clip(SPINE, list[j + 1], 'L', -FE);
+  return st;
+}
+function buildSheet(i) {
+  const list = state.spreads;
+  if (isWa()) {
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    [i, i + 1].forEach((j, k) => { const st = buildWaStrip(j); st.style.top = mm(k * SH); sheet.appendChild(st); });
+    return sheet;
+  }
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  [list[i], list[i + 1]].forEach((sp, k) => {
+    const st = buildStrip(sp, false);
+    st.style.top = mm(k * SH);
+    sheet.appendChild(st);
+  });
+  return sheet;
+}
+function buildCoverSheet() {
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  [0, 1].forEach(k => { const st = buildStrip(state.cover, false); st.style.top = mm(k * SH); sheet.appendChild(st); });
+  return sheet;
+}
+let printTarget = 'body';
+function buildPrint() {
+  const root = $('print');
+  root.innerHTML = '';
+  if (printTarget === 'cover') root.appendChild(buildCoverSheet());
+  else for (let i = 0; i < bodyStrips(); i += 2) root.appendChild(buildSheet(i));
+}
+function doPrint(target) { printTarget = target; buildPrint(); setTimeout(() => { window.print(); printTarget = 'body'; }, 50); }
+$('printBtn').addEventListener('click', () => doPrint('body'));
+$('pvPrint').addEventListener('click', () => doPrint('body'));
+$('printCoverBtn').addEventListener('click', () => doPrint('cover'));
+$('pvPrintCover').addEventListener('click', () => doPrint('cover'));
+window.addEventListener('beforeprint', buildPrint);
+
+// ---------- print preview ----------
+function sheetLinesSvg() {
+  const T = (SH - state.height) / 2;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${SW} 210`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.style.cssText = 'position:absolute;left:0;top:0;width:297mm;height:210mm;pointer-events:none';
+  let h = `<line x1="0" y1="${SH}" x2="${SW}" y2="${SH}" stroke="#e0302a" stroke-width="0.4"/>`;
+  [0, SH].forEach(oy => {
+    h += `<line x1="${SPINE}" y1="${oy}" x2="${SPINE}" y2="${oy + SH}" stroke="#2a6df4" stroke-width="0.35" stroke-dasharray="2 1.4"/>`;
+    h += `<rect x="${FE}" y="${oy + T}" width="${SW - 2 * FE}" height="${state.height}" fill="none" stroke="#e0302a" stroke-width="0.25" stroke-dasharray="1 1"/>`;
+    if (isWa()) [FE + state.toji, SW - FE - state.toji].forEach(x => {
+      h += `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + SH}" stroke="#18a058" stroke-width="0.3" stroke-dasharray="1.2 1"/>`;
+    });
+  });
+  svg.innerHTML = h;
+  return svg;
+}
+function renderPreview() {
+  const root = $('pvList');
+  root.innerHTML = '';
+  const n = bodyStrips();
+  for (let i = 0; i < n; i += 2) {
+    const item = document.createElement('div');
+    item.className = 'pv-item';
+    const lab = document.createElement('div');
+    lab.className = 'pv-label';
+    const nm = (j) => j >= n ? '（空き）' : isWa() ? `${2 * j + 1}・${2 * j + 2}ページ` : `見開き ${j + 1}`;
+    lab.innerHTML = `<b>A4 ${i / 2 + 1}枚目</b><span>上：${nm(i)}</span><span>下：${nm(i + 1)}</span>`;
+    const paper = document.createElement('div');
+    paper.className = 'pv-paper';
+    const sheet = buildSheet(i);
+    if ($('pvLines').checked) sheet.appendChild(sheetLinesSvg());
+    paper.appendChild(sheet);
+    item.append(lab, paper);
+    root.appendChild(item);
+  }
+  {
+    const item = document.createElement('div');
+    item.className = 'pv-item';
+    const lab = document.createElement('div');
+    lab.className = 'pv-label';
+    lab.innerHTML = `<b>表紙（別紙）</b><span>左：表紙　右：裏表紙　上下で2冊分</span>`;
+    const paper = document.createElement('div');
+    paper.className = 'pv-paper';
+    const sheet = buildCoverSheet();
+    if ($('pvLines').checked) sheet.appendChild(coverGuidesSvg(0, SW, 210, true));
+    paper.appendChild(sheet);
+    item.append(lab, paper);
+    root.appendChild(item);
+  }
+  $('pvCount').textContent = `本文A4 ${Math.ceil(n / 2)}枚＋表紙1枚`;
+  fitPreview();
+}
+function fitPreview() {
+  document.querySelectorAll('.pv-paper').forEach(p => {
+    const sc = p.clientWidth / (SW * PX);
+    p.style.height = (210 * PX * sc) + 'px';
+    p.querySelector('.sheet').style.transform = `scale(${sc})`;
+  });
+}
+function openPreview() { $('preview').classList.add('open'); document.body.style.overflow = 'hidden'; renderPreview(); }
+function closePreview() { $('preview').classList.remove('open'); document.body.style.overflow = ''; }
+$('previewBtn').addEventListener('click', openPreview);
+$('pvClose').addEventListener('click', closePreview);
+$('pvLines').addEventListener('change', renderPreview);
+window.addEventListener('resize', () => { if ($('preview').classList.contains('open')) fitPreview(); });
+window.addEventListener('keydown', (e) => {
+  const bookOpen = $('book').classList.contains('open');
+  if (e.key === 'Escape') { closePreview(); closeBook(); }
+  if (bookOpen && e.key === 'ArrowRight') bkGo(1);
+  if (bookOpen && e.key === 'ArrowLeft') bkGo(-1);
+});
+
+// ---------- book (page-turn) preview ----------
+const bk = { k: 0, busy: false };
+const PAGE_W = SPINE - FE; // 146mm
+function bkPage(k, side) {
+  const n = state.spreads.length;
+  const has = (i) => slotsFor(state.cover.layout).some(s => s.i === i && state.cover.photos[i]);
+  if (k === 0) return side === 'R' ? (has(0) ? { sp: state.cover, side: 'R', cell: 0 } : { cover: '表紙（白）' }) : null;
+  if (k === n + 1) return side === 'L' ? (has(1) ? { sp: state.cover, side: 'L', cell: 1 } : { cover: '裏表紙（白）' }) : null;
+  if (isWa() && ((k === 1 && side === 'L') || (k === n && side === 'R'))) return { cover: ' ' };
+  return { sp: state.spreads[k - 1], side };
+}
+function makePage(d) {
+  const p = document.createElement('div');
+  p.className = 'page';
+  if (!d) { p.classList.add('none'); return p; }
+  if (d.cover) { p.classList.add('cover'); p.innerHTML = `<span>${d.cover}</span>`; return p; }
+  p.classList.add(d.side);
+  if (isWa() && d.cell === undefined) p.classList.add('wa');
+  const T = (SH - state.height) / 2;
+  const st = buildStrip(d.sp, false, d.cell === undefined ? d.side : undefined);
+  if (d.cell !== undefined) st.style.left = mm(-(d.cell * CELL + (CELL - PAGE_W) / 2));
+  else st.style.left = mm(d.side === 'L' ? -FE : -SPINE);
+  st.style.top = mm(-T);
+  p.appendChild(st);
+  return p;
+}
+function half(cls, d) { const h = document.createElement('div'); h.className = 'half ' + cls; h.appendChild(makePage(d)); return h; }
+function bkShift(k) { const n = state.spreads.length; return k === 0 ? -PAGE_W / 2 : k === n + 1 ? PAGE_W / 2 : 0; }
+function bkIndexText() {
+  const n = state.spreads.length;
+  const wa = isWa(), k = bk.k;
+  $('bkIndex').textContent = k === 0 ? '表紙' : k === n + 1 ? '裏表紙'
+    : wa ? (k === 1 ? '1ページ' : k === n ? `${2 * (k - 1)}ページ` : `${2 * (k - 1)}–${2 * (k - 1) + 1}ページ`)
+    : `見開き ${k} / ${n}`;
+  $('bkPrev').disabled = bk.k === 0;
+  $('bkNext').disabled = bk.k === n + 1;
+}
+function bkRender() {
+  const inner = $('bkInner');
+  inner.innerHTML = '';
+  inner.append(half('l', bkPage(bk.k, 'L')), half('r', bkPage(bk.k, 'R')));
+  inner.style.transform = `translateX(${bkShift(bk.k)}mm)`;
+  bkIndexText();
+}
+function bkGo(dir) {
+  const n = state.spreads.length, k = bk.k, nk = k + dir;
+  if (bk.busy || nk < 0 || nk > n + 1) return;
+  bk.busy = true;
+  const inner = $('bkInner');
+  inner.innerHTML = '';
+  const leaf = document.createElement('div');
+  const fa = document.createElement('div'); fa.className = 'face a';
+  const fb = document.createElement('div'); fb.className = 'face b';
+  if (dir > 0) {
+    inner.append(half('l', bkPage(k, 'L')), half('r', bkPage(nk, 'R')));
+    leaf.className = 'leaf fwd';
+    fa.appendChild(makePage(bkPage(k, 'R')));
+    fb.appendChild(makePage(bkPage(nk, 'L')));
+  } else {
+    inner.append(half('l', bkPage(nk, 'L')), half('r', bkPage(k, 'R')));
+    leaf.className = 'leaf bwd';
+    fa.appendChild(makePage(bkPage(k, 'L')));
+    fb.appendChild(makePage(bkPage(nk, 'R')));
+  }
+  leaf.append(fa, fb);
+  inner.appendChild(leaf);
+  void leaf.offsetWidth;
+  leaf.style.transform = dir > 0 ? 'rotateY(-180deg)' : 'rotateY(180deg)';
+  inner.style.transform = `translateX(${bkShift(nk)}mm)`;
+  let done = false;
+  const finish = () => { if (done) return; done = true; bk.k = nk; bk.busy = false; bkRender(); };
+  leaf.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') finish(); });
+  setTimeout(finish, 1000);
+}
+function fitBook() {
+  const stage = $('bkStage');
+  const W = 2 * PAGE_W, H = state.height;
+  const sc = Math.min((stage.clientWidth - 48) / (W * PX), (stage.clientHeight - 48) / (H * PX));
+  $('bkScale').style.width = (W * PX * sc) + 'px';
+  $('bkScale').style.height = (H * PX * sc) + 'px';
+  const book = $('bkBook');
+  book.style.height = mm(H);
+  book.style.transform = `scale(${sc})`;
+}
+function openBook() { bk.k = 0; bk.busy = false; $('book').classList.add('open'); document.body.style.overflow = 'hidden'; fitBook(); bkRender(); }
+function closeBook() { $('book').classList.remove('open'); if (!$('preview').classList.contains('open')) document.body.style.overflow = ''; }
+$('bookBtn').addEventListener('click', openBook);
+$('bkClose').addEventListener('click', closeBook);
+$('bkPrev').addEventListener('click', () => bkGo(-1));
+$('bkNext').addEventListener('click', () => bkGo(1));
+let swipeX = null;
+$('bkStage').addEventListener('touchstart', (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+$('bkStage').addEventListener('touchend', (e) => {
+  if (swipeX === null) return;
+  const dx = e.changedTouches[0].clientX - swipeX; swipeX = null;
+  if (Math.abs(dx) > 40) { e.preventDefault(); bkGo(dx < 0 ? 1 : -1); }
+});
+$('bkStage').addEventListener('click', (e) => {
+  const r = $('bkStage').getBoundingClientRect();
+  bkGo(e.clientX > r.left + r.width / 2 ? 1 : -1);
+});
+window.addEventListener('resize', () => { if ($('book').classList.contains('open')) fitBook(); });
+
+// ---------- settings ----------
+$('template').value = state.template;
+$('toji').value = state.toji;
+$('tojiGap').value = state.tojiGap;
+$('tojiGap').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.tojiGap = clamp(v, 0, 25); render(); } });
+$('template').addEventListener('change', (e) => { state.template = e.target.value; state.sel = null; render(); });
+$('toji').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.toji = clamp(v, 5, 30); render(); } });
+$('margin').value = state.margin;
+$('height').value = state.height;
+$('guides').checked = state.guides;
+$('margin').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.margin = clamp(v, 0, 25); render(); } });
+$('height').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.height = clamp(v, 100, 105); render(); } });
+$('guides').addEventListener('change', (e) => { state.guides = e.target.checked; render(); });
+
+// ---------- project file (.opzine) ----------
+// layout: "OPZINE1\n" | uint32 header length | header JSON (UTF-8) | photo bytes, back to back
+const MAGIC = 'OPZINE1\n';
+const allPhotoHolders = () => [state.cover, ...state.spreads];
+let savedSig = null;
+function signature() {
+  const ids = new Map(); let n = 0;
+  const pid = (p) => p ? (ids.has(p) ? ids.get(p) : (ids.set(p, ++n), n)) : 0;
+  return JSON.stringify({
+    t: state.template, j: state.toji, jg: state.tojiGap, m: state.margin, h: state.height,
+    s: allPhotoHolders().map(sp => [sp.layout, sp.photos.map(p => p ? [pid(p), p.zoom, p.fx, p.fy] : 0)]),
+  });
+}
+const hasPhotos = () => allPhotoHolders().some(sp => sp.photos.some(Boolean));
+const isDirty = () => hasPhotos() && signature() !== savedSig;
+
+function stamp() {
+  const d = new Date(), z = (v) => String(v).padStart(2, '0');
+  return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`;
+}
+async function saveProject() {
+  const photos = [], index = new Map();
+  allPhotoHolders().forEach(sp => sp.photos.forEach(p => { if (p && !index.has(p)) { index.set(p, photos.length); photos.push(p); } }));
+  let offset = 0;
+  const header = {
+    app: 'OPOTO Zine Kit', v: 1,
+    settings: { template: state.template, toji: state.toji, tojiGap: state.tojiGap, margin: state.margin, height: state.height },
+    photos: photos.map(p => { const e = { offset, size: p.blob.size, type: p.blob.type, name: p.name, w: p.w, h: p.h }; offset += p.blob.size; return e; }),
+    cover: { layout: state.cover.layout, photos: state.cover.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy } : null) },
+    spreads: state.spreads.map(sp => ({ layout: sp.layout, photos: sp.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy } : null) })),
+  };
+  const hb = new TextEncoder().encode(JSON.stringify(header));
+  const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, hb.length);
+  const blob = new Blob([MAGIC, len, hb, ...photos.map(p => p.blob)], { type: 'application/octet-stream' });
+  const name = `zine-${stamp()}.opzine`;
+  // iPhone / iPad: hand the file to the share sheet (AirDrop to a Mac, or "Save to Files")
+  const touchOnly = matchMedia('(pointer: coarse)').matches && !window.showSaveFilePicker;
+  if (touchOnly && navigator.canShare) {
+    try {
+      const file = new File([blob], name, { type: 'application/octet-stream' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        savedSig = signature(); toast('保存しました'); return;
+      }
+    } catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'OPOTO Zine', accept: { 'application/octet-stream': ['.opzine'] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      savedSig = signature(); toast('保存しました'); return;
+    } catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  savedSig = signature();
+  toast(touchOnly ? `「${name}」を保存しました（ファイルAppの「ダウンロード」）` : `「${name}」をダウンロードフォルダに保存しました`);
+}
+async function openProject(file) {
+  if (isDirty() && !confirm('保存していない作業があります。破棄して開きますか？')) return;
+  try {
+    const buf = await file.arrayBuffer();
+    const magic = new TextDecoder().decode(new Uint8Array(buf, 0, MAGIC.length));
+    if (magic !== MAGIC) throw new Error('magic');
+    const hl = new DataView(buf).getUint32(MAGIC.length);
+    const start = MAGIC.length + 4;
+    const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, start, hl)));
+    const base = start + hl;
+    const photos = header.photos.map(e => {
+      const blob = new Blob([buf.slice(base + e.offset, base + e.offset + e.size)], { type: e.type });
+      return { url: URL.createObjectURL(blob), blob, w: e.w, h: e.h, name: e.name };
+    });
+    const inst = (r) => r ? { ...photos[r.ref], zoom: r.zoom ?? 1, fx: r.fx ?? 0, fy: r.fy ?? 0 } : null;
+    resetPhotos();
+    Object.assign(state, header.settings || {});
+    state.cover = { id: 0, cover: true, layout: header.cover.layout, photos: header.cover.photos.map(inst) };
+    state.spreads = header.spreads.map(x => ({ id: ++uid, layout: x.layout, photos: x.photos.map(inst) }));
+    state.sel = null;
+    syncSettingsUI();
+    render();
+    savedSig = signature();
+    toast(`「${file.name}」を開きました`);
+  } catch (err) {
+    alert('このファイルは開けませんでした。OPOTO Zine Kitで保存した .opzine ファイルを選んでください。');
+  }
+}
+function resetPhotos() {
+  allPhotoHolders().forEach(sp => sp.photos.forEach(p => { if (p) URL.revokeObjectURL(p.url); }));
+}
+function newProject() {
+  if (isDirty() && !confirm('保存していない作業があります。破棄して新しく始めますか？')) return;
+  if (!isDirty() && hasPhotos() && !confirm('今の作業を閉じて、新しく始めますか？')) return;
+  resetPhotos();
+  state.cover = { id: 0, cover: true, layout: 'CV:FF', photos: [null, null] };
+  state.spreads = isWa() ? [newSpread('R'), newSpread('L')] : [newSpread(), newSpread()];
+  state.sel = null;
+  savedSig = null;
+  render();
+}
+function syncSettingsUI() {
+  $('template').value = state.template; $('toji').value = state.toji; $('tojiGap').value = state.tojiGap;
+  $('margin').value = state.margin; $('height').value = state.height;
+}
+function toast(msg) {
+  let t = $('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+$('saveBtn').addEventListener('click', () => {
+  if (!hasPhotos()) { toast('まだ写真が入っていません'); return; }
+  saveProject();
+});
+$('openBtn').addEventListener('click', () => { $('fileProject').value = ''; $('fileProject').click(); });
+$('fileProject').addEventListener('change', (e) => { if (e.target.files[0]) openProject(e.target.files[0]); });
+$('newBtn').addEventListener('click', newProject);
+$('setToggle').addEventListener('click', () => $('settings').classList.toggle('open'));
+window.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('saveBtn').click(); }
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
