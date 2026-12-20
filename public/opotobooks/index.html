@@ -14,7 +14,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(246,246,243,.94);backdro
 h1{font-size:14px;font-weight:600;letter-spacing:.12em;margin:0 8px 0 0}
 h1 small{font-weight:400;color:var(--sub);letter-spacing:.04em;margin-left:8px}
 .field{display:flex;align-items:center;gap:6px;color:#444;font-size:13px}
-.field input[type=number]{width:62px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.field input[type=number]{width:70px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .spacer{flex:1}
 .btn{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#f0f0ec}
@@ -35,7 +35,7 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
 .icon-btn{border:1px solid transparent;background:none;border-radius:6px;padding:2px 8px;cursor:pointer;color:#666}
 .icon-btn:hover{border-color:var(--line);color:var(--ink)}
 .stage{position:relative;width:100%;overflow:hidden}
-.strip{position:absolute;left:0;top:0;width:297mm;height:105mm;background:#fff;overflow:hidden;transform-origin:0 0}
+.strip{position:absolute;left:0;top:0;width:297mm;height:var(--sh,105mm);background:#fff;overflow:hidden;transform-origin:0 0}
 .stage .strip{box-shadow:0 0 0 0.3mm #d8d8d4}
 .slot{position:absolute;overflow:hidden;background:#fff}
 .slot img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
@@ -69,7 +69,7 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
 .stage .slot.drop{outline:0.7mm solid var(--sel);outline-offset:-0.7mm}
 .stage .slot.sel{outline:0.7mm solid var(--sel);outline-offset:-0.7mm}
 .badge{position:absolute;left:1.5mm;bottom:1.5mm;background:rgba(190,40,30,.85);color:#fff;font-size:3mm;padding:.4mm 1.5mm;border-radius:1mm;pointer-events:none}
-.guides{position:absolute;left:0;top:0;width:297mm;height:105mm;pointer-events:none}
+.guides{position:absolute;left:0;top:0;width:297mm;height:var(--sh,105mm);pointer-events:none}
 .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;min-height:28px;font-size:12px;color:#555}
 .ctrl input[type=range]{width:180px}
 .hint{color:var(--sub);font-size:12px}
@@ -135,9 +135,12 @@ details.help h3{font-size:13px;margin:14px 0 4px}
 .mark{position:absolute;background:#000}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1a1a1a;color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;z-index:100;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-.wa-mask{position:absolute;top:0;width:148.5mm;height:105mm;background:repeating-linear-gradient(45deg,#ecece8 0 2mm,#f4f4f1 2mm 4mm);color:#999;font-size:3.6mm;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.wa-mask{position:absolute;top:0;width:148.5mm;height:var(--sh,105mm);background:repeating-linear-gradient(45deg,#ecece8 0 2mm,#f4f4f1 2mm 4mm);color:#999;font-size:3.6mm;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .page.wa.L::before,.page.wa.R::before{content:"";position:absolute;top:8mm;bottom:8mm;border-left:0.7mm dotted rgba(40,40,40,.55);z-index:2}
 .page.wa.L::before{right:7mm}.page.wa.R::before{left:7mm}
+/* shared viewer: an exported file that only shows the book preview */
+html.viewer header,html.viewer main,html.viewer #bkClose,html.viewer #bkShare{display:none!important}
+html.viewer #book{display:flex}
 </style>
 </head>
 <body>
@@ -151,6 +154,10 @@ details.help h3{font-size:13px;margin:14px 0 4px}
       <button class="btn small" id="setToggle">設定</button>
     </span>
     <div class="settings" id="settings">
+    <label class="field">判型 <select id="format" style="padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff">
+      <option value="a6">A6横（A4から帯2本）</option>
+      <option value="a5">A5縦（A4 1枚で見開き1つ）</option>
+    </select></label>
     <label class="field">製本 <select id="template" style="padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff">
       <option value="std">のり留め（折り目が背）</option>
       <option value="wa">和綴じ（折り目が小口）</option>
@@ -207,12 +214,12 @@ details.help h3{font-size:13px;margin:14px 0 4px}
     </ol>
     <h3>製本</h3>
     <ol>
-      <li>A4を横の中心線で上下2本の帯に切ります（上が先の見開き、下が次の見開き）</li>
+      <li id="helpCut">A4を横の中心線で上下2本の帯に切ります（上が先の見開き、下が次の見開き）</li>
       <li>それぞれを印刷面を内側にして、半分に折ります（折り目が背になります）</li>
       <li>小口（折り目の反対側）を約2.5mm、天地を0.5〜1mmずつ断ちます</li>
       <li>見開きを順に重ね、白い裏面同士を小口側でのり付けします</li>
       <li><b>和綴じの場合</b>：帯を印刷面を外側にして山折りします（折り目が小口）。断つのは背側（開いている側）と天地で、紙を順に重ねて背側の綴じしろ（青い点線の内側）を糸で綴じます</li>
-      <li>表紙と裏表紙は別紙に印刷します（A4横・フチなし、1枚で2冊分）。4つに切り分けてから、ページと同じ大きさに断ちます</li>
+      <li id="helpCover">表紙と裏表紙は別紙に印刷します（A4横・フチなし、1枚で2冊分）。4つに切り分けてから、ページと同じ大きさに断ちます</li>
     </ol>
   </details>
 
@@ -228,8 +235,9 @@ details.help h3{font-size:13px;margin:14px 0 4px}
   <div class="pv-bar">
     <div class="bar">
       <h1>製本プレビュー</h1>
-      <span class="info" style="color:#bbb">断ち落としたあとの仕上がりです。</span>
+      <span class="info" id="bkNote" style="color:#bbb">断ち落としたあとの仕上がりです。</span>
       <span class="spacer"></span>
+      <button class="btn" id="bkShare" title="このプレビューだけを、写真入りのHTMLファイル1つにして書き出します">共有用に書き出す</button>
       <button class="btn" id="bkClose">編集に戻る</button>
     </div>
   </div>
@@ -251,13 +259,39 @@ details.help h3{font-size:13px;margin:14px 0 4px}
 
 <script>
 (() => {
+// untouched copy of this page, taken before anything is rendered; the shared viewer file is built from it
+const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const SHARED = document.getElementById('zineData'); // present only in an exported viewer file
+const VIEWER = !!SHARED;
 const PX = 96 / 25.4;          // px per mm (CSS)
-const SW = 297, SH = 105;      // strip size (mm)
+const SW = 297;                // strip width (mm)
+// 判型: a6 = two 297x105 strips per A4 (landscape pages 146x103.5), a5 = the whole A4 is one strip (portrait pages 146x208.5)
+const FORMATS = {
+  a6: { sh: 105, perSheet: 2, height: 103.5, hMin: 100, hMax: 105 },
+  a5: { sh: 210, perSheet: 1, height: 208.5, hMin: 205, hMax: 210 },
+};
+let SH = 105;                  // strip height (mm), set by applyFormat()
+let PER = 2;                   // strips per A4 sheet
 const SPINE = SW / 2;          // fold line
 const FE = 2.5;                // fore-edge trim (each end)
 
-const state = { template: 'std', toji: 15, tojiGap: 0, margin: 8, height: 103.5, guides: true, marks: false, spreads: [], sel: null };
+const state = { format: 'a6', template: 'std', toji: 15, tojiGap: 0, margin: 8, height: 103.5, guides: true, marks: false, spreads: [], sel: null };
 const isWa = () => state.template === 'wa';
+function applyFormat() {
+  if (!FORMATS[state.format]) state.format = 'a6';
+  const f = FORMATS[state.format];
+  SH = f.sh; PER = f.perSheet;
+  document.documentElement.style.setProperty('--sh', SH + 'mm');
+  const h = document.getElementById('height');
+  if (h) { h.min = f.hMin; h.max = f.hMax; }
+  const cut = document.getElementById('helpCut'), cov = document.getElementById('helpCover');
+  if (cut) cut.textContent = PER === 2
+    ? 'A4を横の中心線で上下2本の帯に切ります（上が先の見開き、下が次の見開き）'
+    : 'A5縦では切る必要はありません。A4 1枚がそのまま見開き1つ（和綴じでは紙1枚）になります';
+  if (cov) cov.textContent = PER === 2
+    ? '表紙と裏表紙は別紙に印刷します（A4横・フチなし、1枚で2冊分）。4つに切り分けてから、ページと同じ大きさに断ちます'
+    : '表紙と裏表紙は別紙に印刷します（A4横・フチなし、1枚で1冊分）。縦の中心線で2つに切り分けてから、ページと同じ大きさに断ちます';
+}
 let uid = 0;
 const newSpread = (layout = 'A') => ({ id: ++uid, layout, photos: [null, null] });
 state.spreads.push(newSpread(), newSpread());
@@ -293,22 +327,50 @@ function slotsFor(layout) {
     [layout[3], layout[4]].forEach((k, i) => {
       const x0 = i * CELL;
       if (k === 'F') out.push({ i, x: x0, y: 0, w: CELL, h: SH });
-      if (k === 'M') out.push({ i, x: x0 + ox + m, y: T + m, w: PW - 2 * m, h: H - 2 * m });
+      if (k === 'M') out.push({ i, fit: true, x: x0 + ox + m, y: T + m, w: PW - 2 * m, h: H - 2 * m });
     });
     return out;
   }
   switch (layout) {
-    case 'A': return [{ i: 0, ...leftBox }, { i: 1, ...rightBox }];
+    case 'A': return [{ i: 0, fit: true, ...leftBox }, { i: 1, fit: true, ...rightBox }];
     case 'B': return [{ i: 0, x: 0, y: 0, w: SW, h: SH }];
-    case 'C': return [{ i: 0, x: L + m, y: T + m, w: R - L - 2 * m, h: H - 2 * m }];
-    case 'L': return [{ i: 0, ...leftBox }];
-    case 'R': return [{ i: 0, ...rightBox }];
+    case 'C': return [{ i: 0, fit: true, x: L + m, y: T + m, w: R - L - 2 * m, h: H - 2 * m }];
+    case 'L': return [{ i: 0, fit: true, ...leftBox }];
+    case 'R': return [{ i: 0, fit: true, ...rightBox }];
     case 'LF': return [isWa() ? { i: 0, x: 0, y: 0, w: S + FE, h: SH } : { i: 0, x: 0, y: 0, w: S, h: SH }];
     case 'RF': return [isWa() ? { i: 0, x: S - FE, y: 0, w: SW - S + FE, h: SH } : { i: 0, x: S, y: 0, w: SW - S, h: SH }];
   }
   return [];
 }
 
+// Margin slots: shrink the frame to the photo's own shape, centred in the slot, so nothing is cut at zoom 1.
+// Per photo, both formats: fs = size (0.3–1 of the fitted frame).
+// A5 portrait pages: fh = frame height against the photo's own height (<1 crops top/bottom, >1 crops the sides;
+//   capped at the slot height), py = vertical position (−1 top … 1 bottom).
+// A6 landscape pages: fw = frame width against the photo's own width (<1 crops the sides, >1 crops top/bottom;
+//   capped at the slot width), px = horizontal position (−1 left … 1 right).
+const FS_MIN = 0.3, FH_MIN = 0.5;
+const frameAdjustable = (s) => !!(s && s.fit);
+function naturalFrame(s, p) {
+  const a = p.w / p.h;
+  return a > s.w / s.h ? { w: s.w, h: s.w / a } : { w: s.h * a, h: s.h };
+}
+function fhMax(s, p) { return Math.max(1, s.h / (naturalFrame(s, p).h * (p.fs ?? 1))); }
+function fwMax(s, p) { return Math.max(1, s.w / (naturalFrame(s, p).w * (p.fs ?? 1))); }
+function frameFor(s, p) {
+  if (!s.fit || !p) return s;
+  let { w, h } = naturalFrame(s, p), px = 0, py = 0;
+  const fs = clamp(p.fs ?? 1, FS_MIN, 1);
+  w *= fs; h *= fs;
+  if (state.format === 'a5') {
+    h = Math.min(s.h, h * clamp(p.fh ?? 1, FH_MIN, Infinity));
+    py = clamp(p.py ?? 0, -1, 1);
+  } else {
+    w = Math.min(s.w, w * clamp(p.fw ?? 1, FH_MIN, Infinity));
+    px = clamp(p.px ?? 0, -1, 1);
+  }
+  return { ...s, x: s.x + (s.w - w) * (px + 1) / 2, y: s.y + (s.h - h) * (py + 1) / 2, w, h };
+}
 function geom(p, s) {
   const a = p.w / p.h, r = s.w / s.h;
   let W, H;
@@ -345,14 +407,14 @@ function coverGuidesSvg(oy = 0, w = SW, h = SH, sheet = false) {
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.style.cssText = `position:absolute;left:0;top:0;width:${w}mm;height:${h}mm;pointer-events:none`;
   let out = '';
-  const rows = sheet ? [0, SH] : [oy];
+  const rows = sheet ? Array.from({ length: PER }, (_, k) => k * SH) : [oy];
   rows.forEach(ry => [0, CELL].forEach(x0 => {
     const fx = x0 + ox, fy = ry + T;
     if (sheet) out += `<rect x="${fx}" y="${fy}" width="${PW}" height="${state.height}" fill="none" stroke="#e0302a" stroke-width="0.25" stroke-dasharray="1 1"/>`;
     else out += `<path d="M${x0} ${ry}h${CELL}v${SH}h${-CELL}z M${fx} ${fy}v${state.height}h${PW}v${-state.height}z" fill="rgba(220,60,50,.22)" fill-rule="evenodd"/>`;
   }));
   out += `<line x1="${CELL}" y1="0" x2="${CELL}" y2="${h}" stroke="${sheet ? '#e0302a' : '#555'}" stroke-width="0.35"/>`;
-  if (sheet) out += `<line x1="0" y1="${SH}" x2="${SW}" y2="${SH}" stroke="#e0302a" stroke-width="0.4"/>`;
+  if (sheet && PER === 2) out += `<line x1="0" y1="${SH}" x2="${SW}" y2="${SH}" stroke="#e0302a" stroke-width="0.4"/>`;
   svg.innerHTML = out;
   return svg;
 }
@@ -405,13 +467,14 @@ function buildStrip(sp, interactive, side) {
     if (side && slotSide(s) !== 'both' && slotSide(s) !== side) continue;
     const box = document.createElement('div');
     box.className = 'slot';
-    setBox(box, s);
     const p = sp.photos[s.i];
+    const f = frameFor(s, p);
+    setBox(box, f);
     const key = sp.id + '-' + s.i;
     if (p) {
       const img = new Image();
       img.src = p.url; img.alt = ''; img.draggable = false;
-      const g = placeImg(img, p, s);
+      const g = placeImg(img, p, f);
       box.appendChild(img);
       if (interactive) {
         box.classList.add('has');
@@ -420,8 +483,8 @@ function buildStrip(sp, interactive, side) {
         badge.className = 'badge';
         box.appendChild(badge);
         updateBadge(badge, g.dpi);
-        imgRefs.set(key, { img, s, box, badge });
-        attachDrag(box, sp, s);
+        imgRefs.set(key, { img, s: f, box, badge });
+        attachDrag(box, sp, f);
       }
     } else if (interactive) {
       box.classList.add('empty');
@@ -469,12 +532,12 @@ function attachDrag(box, sp, s) {
     const start = { x: e.clientX, y: e.clientY, fx: p.fx, fy: p.fy };
     box.setPointerCapture(e.pointerId);
     const move = (ev) => {
-      const g = geom(p, s);
+      const g = geom(p, ref.s);
       const dxmm = (ev.clientX - start.x) / (PX * scale);
       const dymm = (ev.clientY - start.y) / (PX * scale);
       if (g.mx > 0.01) p.fx = clamp(start.fx + dxmm / g.mx, -1, 1);
       if (g.my > 0.01) p.fy = clamp(start.fy + dymm / g.my, -1, 1);
-      placeImg(ref.img, p, s);
+      placeImg(ref.img, p, ref.s);
     };
     const up = () => { box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); };
     box.addEventListener('pointermove', move);
@@ -571,7 +634,6 @@ function renderCtrl(c, sp) {
   const p = sel !== null ? sp.photos[sel] : null;
   const visible = p && slotsFor(sp.layout).some(s => s.i === sel);
   if (visible) {
-    const s = slotsFor(sp.layout).find(s => s.i === sel);
     const lab = document.createElement('label');
     lab.textContent = 'ズーム';
     const r = document.createElement('input');
@@ -579,13 +641,43 @@ function renderCtrl(c, sp) {
     r.addEventListener('input', () => {
       p.zoom = +r.value;
       const ref = imgRefs.get(sp.id + '-' + sel);
-      if (ref) updateBadge(ref.badge, placeImg(ref.img, p, s).dpi);
+      if (ref) updateBadge(ref.badge, placeImg(ref.img, p, ref.s).dpi);
     });
-    const reset = btn('中央に戻す', () => { p.zoom = 1; p.fx = 0; p.fy = 0; render(); });
+    const slot = slotsFor(sp.layout).find(x => x.i === sel);
+    const adj = frameAdjustable(slot);
+    const reset = btn(adj ? '元に戻す' : '中央に戻す', () => { p.zoom = 1; p.fx = 0; p.fy = 0; p.fs = 1; p.fh = 1; p.py = 0; p.fw = 1; p.px = 0; render(); });
     const remove = btn('写真を外す', () => { sp.photos[sel] = null; state.sel = null; render(); });
     const name = document.createElement('span');
     name.className = 'hint'; name.textContent = p.name;
-    c.append(lab, r, reset, remove, name);
+    c.append(lab, r);
+    if (adj) {
+      // live update of this one slot while a slider moves
+      const refit = () => {
+        const ref = imgRefs.get(sp.id + '-' + sel);
+        if (!ref) return;
+        ref.s = frameFor(slot, p);
+        setBox(ref.box, ref.s);
+        updateBadge(ref.badge, placeImg(ref.img, p, ref.s).dpi);
+      };
+      const slider = (k, text, min, max, val, title) => {
+        const l = document.createElement('label'); l.textContent = text; l.title = title;
+        const x = document.createElement('input');
+        x.type = 'range'; x.min = min; x.max = max; x.step = 'any'; x.value = val; x.dataset.k = k; x.title = title;
+        x.addEventListener('input', () => { p[k] = +x.value; if (k === 'fs' && fh) fh.max = fhMax(slot, p); if (k === 'fs' && fw) fw.max = fwMax(slot, p); refit(); });
+        c.append(l, x);
+        return x;
+      };
+      let fh = null, fw = null;
+      slider('fs', '大きさ', FS_MIN, 1, p.fs ?? 1, '写真を切らずに小さくします');
+      if (state.format === 'a5') {
+        fh = slider('fh', '枠の高さ', FH_MIN, fhMax(slot, p), p.fh ?? 1, '枠を上下に伸ばす・縮める。伸ばすと左右が、縮めると上下が切り抜かれます');
+        slider('py', '上下位置', -1, 1, p.py ?? 0, 'ページの中での上下の位置');
+      } else {
+        fw = slider('fw', '枠の幅', FH_MIN, fwMax(slot, p), p.fw ?? 1, '枠を左右に伸ばす・縮める。縮めると左右が、伸ばすと上下が切り抜かれます');
+        slider('px', '左右位置', -1, 1, p.px ?? 0, 'ページの中での左右の位置');
+      }
+    }
+    c.append(reset, remove, name);
   } else {
     const h = document.createElement('span');
     h.className = 'hint';
@@ -662,8 +754,8 @@ function buildCard(sp, idx) {
       const t = idx === 0 ? '1ページ' : idx === last ? `${2 * idx}ページ` : `${2 * idx}–${2 * idx + 1}ページ`;
       head.innerHTML = `<span class="no"><b>${t}</b>　<span class="hint">${idx === 0 ? '最初のページ' : idx === last ? '最後のページ' : '見開き'}</span></span>`;
     } else {
-      const sheetNo = Math.floor(idx / 2) + 1, pos = idx % 2 === 0 ? '上' : '下';
-      head.innerHTML = `<span class="no"><b>見開き ${idx + 1}</b>　<span class="hint">A4 ${sheetNo}枚目・${pos}</span></span>`;
+      const sheetNo = Math.floor(idx / PER) + 1, pos = PER === 1 ? '' : idx % 2 === 0 ? '・上' : '・下';
+      head.innerHTML = `<span class="no"><b>見開き ${idx + 1}</b>　<span class="hint">A4 ${sheetNo}枚目${pos}</span></span>`;
     }
   }
   const lays = document.createElement('div');
@@ -728,9 +820,9 @@ function render() {
   state.spreads.forEach((sp, idx) => list.appendChild(buildCard(sp, idx)));
   if (isWa()) {
     const leaves = state.spreads.length - 1;
-    $('count').textContent = `${leaves * 2}ページ（紙 ${leaves}枚）　/　本文A4 ${Math.ceil(leaves / 2)}枚＋表紙1枚`;
+    $('count').textContent = `${leaves * 2}ページ（紙 ${leaves}枚）　/　本文A4 ${Math.ceil(leaves / PER)}枚＋表紙1枚`;
   } else {
-    const sheets = Math.ceil(state.spreads.length / 2);
+    const sheets = Math.ceil(state.spreads.length / PER);
     $('count').textContent = `見開き ${state.spreads.length}　/　本文A4 ${sheets}枚＋表紙1枚`;
   }
   $('tojiField').style.display = isWa() ? '' : 'none';
@@ -781,22 +873,22 @@ function buildSheet(i) {
   if (isWa()) {
     const sheet = document.createElement('div');
     sheet.className = 'sheet';
-    [i, i + 1].forEach((j, k) => { const st = buildWaStrip(j); st.style.top = mm(k * SH); sheet.appendChild(st); });
+    for (let k = 0; k < PER; k++) { const st = buildWaStrip(i + k); st.style.top = mm(k * SH); sheet.appendChild(st); }
     return sheet;
   }
   const sheet = document.createElement('div');
   sheet.className = 'sheet';
-  [list[i], list[i + 1]].forEach((sp, k) => {
-    const st = buildStrip(sp, false);
+  for (let k = 0; k < PER; k++) {
+    const st = buildStrip(list[i + k], false);
     st.style.top = mm(k * SH);
     sheet.appendChild(st);
-  });
+  }
   return sheet;
 }
 function buildCoverSheet() {
   const sheet = document.createElement('div');
   sheet.className = 'sheet';
-  [0, 1].forEach(k => { const st = buildStrip(state.cover, false); st.style.top = mm(k * SH); sheet.appendChild(st); });
+  for (let k = 0; k < PER; k++) { const st = buildStrip(state.cover, false); st.style.top = mm(k * SH); sheet.appendChild(st); }
   return sheet;
 }
 let printTarget = 'body';
@@ -804,7 +896,7 @@ function buildPrint() {
   const root = $('print');
   root.innerHTML = '';
   if (printTarget === 'cover') root.appendChild(buildCoverSheet());
-  else for (let i = 0; i < bodyStrips(); i += 2) root.appendChild(buildSheet(i));
+  else for (let i = 0; i < bodyStrips(); i += PER) root.appendChild(buildSheet(i));
 }
 function doPrint(target) { printTarget = target; buildPrint(); setTimeout(() => { window.print(); printTarget = 'body'; }, 50); }
 $('printBtn').addEventListener('click', () => doPrint('body'));
@@ -821,8 +913,8 @@ function sheetLinesSvg() {
   svg.setAttribute('viewBox', `0 0 ${SW} 210`);
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.style.cssText = 'position:absolute;left:0;top:0;width:297mm;height:210mm;pointer-events:none';
-  let h = `<line x1="0" y1="${SH}" x2="${SW}" y2="${SH}" stroke="#e0302a" stroke-width="0.4"/>`;
-  [0, SH].forEach(oy => {
+  let h = PER === 2 ? `<line x1="0" y1="${SH}" x2="${SW}" y2="${SH}" stroke="#e0302a" stroke-width="0.4"/>` : '';
+  Array.from({ length: PER }, (_, k) => k * SH).forEach(oy => {
     h += `<line x1="${SPINE}" y1="${oy}" x2="${SPINE}" y2="${oy + SH}" stroke="#2a6df4" stroke-width="0.35" stroke-dasharray="2 1.4"/>`;
     h += `<rect x="${FE}" y="${oy + T}" width="${SW - 2 * FE}" height="${state.height}" fill="none" stroke="#e0302a" stroke-width="0.25" stroke-dasharray="1 1"/>`;
     if (isWa()) [FE + state.toji, SW - FE - state.toji].forEach(x => {
@@ -836,13 +928,13 @@ function renderPreview() {
   const root = $('pvList');
   root.innerHTML = '';
   const n = bodyStrips();
-  for (let i = 0; i < n; i += 2) {
+  for (let i = 0; i < n; i += PER) {
     const item = document.createElement('div');
     item.className = 'pv-item';
     const lab = document.createElement('div');
     lab.className = 'pv-label';
     const nm = (j) => j >= n ? '（空き）' : isWa() ? `${2 * j + 1}・${2 * j + 2}ページ` : `見開き ${j + 1}`;
-    lab.innerHTML = `<b>A4 ${i / 2 + 1}枚目</b><span>上：${nm(i)}</span><span>下：${nm(i + 1)}</span>`;
+    lab.innerHTML = PER === 2 ? `<b>A4 ${i / 2 + 1}枚目</b><span>上：${nm(i)}</span><span>下：${nm(i + 1)}</span>` : `<b>A4 ${i + 1}枚目</b><span>${nm(i)}</span>`;
     const paper = document.createElement('div');
     paper.className = 'pv-paper';
     const sheet = buildSheet(i);
@@ -856,7 +948,7 @@ function renderPreview() {
     item.className = 'pv-item';
     const lab = document.createElement('div');
     lab.className = 'pv-label';
-    lab.innerHTML = `<b>表紙（別紙）</b><span>左：表紙　右：裏表紙　上下で2冊分</span>`;
+    lab.innerHTML = `<b>表紙（別紙）</b><span>左：表紙　右：裏表紙　${PER === 2 ? '上下で2冊分' : '1冊分'}</span>`;
     const paper = document.createElement('div');
     paper.className = 'pv-paper';
     const sheet = buildCoverSheet();
@@ -865,7 +957,7 @@ function renderPreview() {
     item.append(lab, paper);
     root.appendChild(item);
   }
-  $('pvCount').textContent = `本文A4 ${Math.ceil(n / 2)}枚＋表紙1枚`;
+  $('pvCount').textContent = `本文A4 ${Math.ceil(n / PER)}枚＋表紙1枚`;
   fitPreview();
 }
 function fitPreview() {
@@ -973,7 +1065,7 @@ function fitBook() {
   book.style.transform = `scale(${sc})`;
 }
 function openBook() { bk.k = 0; bk.busy = false; $('book').classList.add('open'); document.body.style.overflow = 'hidden'; fitBook(); bkRender(); }
-function closeBook() { $('book').classList.remove('open'); if (!$('preview').classList.contains('open')) document.body.style.overflow = ''; }
+function closeBook() { if (VIEWER) return; $('book').classList.remove('open'); if (!$('preview').classList.contains('open')) document.body.style.overflow = ''; }
 $('bookBtn').addEventListener('click', openBook);
 $('bkClose').addEventListener('click', closeBook);
 $('bkPrev').addEventListener('click', () => bkGo(-1));
@@ -991,7 +1083,93 @@ $('bkStage').addEventListener('click', (e) => {
 });
 window.addEventListener('resize', () => { if ($('book').classList.contains('open')) fitBook(); });
 
+// ---------- shared viewer (book preview only, as one HTML file) ----------
+// The exported file is this same page plus a <script id="zineData"> holding the layout and
+// screen-sized JPEG copies of the photos. Nothing is uploaded: the person sends the file themselves.
+const SHARE_PX = 2000; // long side of the photo copies in the shared file
+function shrinkPhoto(p) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, SHARE_PX / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+      c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => reject(new Error('photo'));
+    img.src = p.url;
+  });
+}
+async function exportShare() {
+  if (!hasPhotos()) { toast('まだ写真が入っていません'); return; }
+  const btnEl = $('bkShare');
+  btnEl.disabled = true; toast('共有用のファイルを作っています…');
+  try {
+    const photos = [], index = new Map();
+    allPhotoHolders().forEach(sp => sp.photos.forEach(p => { if (p && !index.has(p)) { index.set(p, photos.length); photos.push(p); } }));
+    const data = [];
+    for (const p of photos) data.push(await shrinkPhoto(p));
+    const ref = (p) => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy, fs: p.fs ?? 1, fh: p.fh ?? 1, py: p.py ?? 0, fw: p.fw ?? 1, px: p.px ?? 0 } : null;
+    const payload = {
+      app: 'OPOTO Zine Kit', kind: 'viewer', v: 1,
+      settings: { format: state.format, template: state.template, toji: state.toji, tojiGap: state.tojiGap, margin: state.margin, height: state.height },
+      // w/h stay the original pixel size so the crop geometry is exactly the same as in the editor
+      photos: photos.map((p, i) => ({ w: p.w, h: p.h, data: data[i] })),
+      cover: { layout: state.cover.layout, photos: state.cover.photos.map(ref) },
+      spreads: state.spreads.map(sp => ({ layout: sp.layout, photos: sp.photos.map(ref) })),
+    };
+    const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+    const tag = '<script type="application/json" id="zineData">' + json + '</' + 'script>\n';
+    const html = SOURCE.replace('</' + 'head>', tag + '</' + 'head>');
+    const name = `zine-view-${stamp()}.html`;
+    const blob = new Blob([html], { type: 'text/html' });
+    const touchOnly = matchMedia('(pointer: coarse)').matches && !window.showSaveFilePicker;
+    if (touchOnly && navigator.canShare) {
+      try {
+        const file = new File([blob], name, { type: 'text/html' });
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); toast('書き出しました'); return; }
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`「${name}」を書き出しました（${(blob.size / 1048576).toFixed(1)}MB）。AirDropやLINEでそのまま送れます`);
+  } catch (err) {
+    alert('共有用のファイルを作れませんでした。写真をいくつか外して、もう一度試してください。');
+  } finally {
+    btnEl.disabled = false;
+  }
+}
+$('bkShare').addEventListener('click', exportShare);
+
+function dataUrlToObjectUrl(d) {
+  const [head, b64] = d.split(',');
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: head.slice(5).split(';')[0] }));
+}
+function startViewer() {
+  const d = JSON.parse(SHARED.textContent);
+  document.documentElement.classList.add('viewer');
+  const photos = d.photos.map(e => ({ url: dataUrlToObjectUrl(e.data), w: e.w, h: e.h, name: '' }));
+  const inst = (r) => r ? { ...photos[r.ref], zoom: r.zoom ?? 1, fx: r.fx ?? 0, fy: r.fy ?? 0, fs: r.fs ?? 1, fh: r.fh ?? 1, py: r.py ?? 0, fw: r.fw ?? 1, px: r.px ?? 0 } : null;
+  Object.assign(state, { format: 'a6' }, d.settings || {});
+  applyFormat();
+  state.cover = { id: 0, cover: true, layout: d.cover.layout, photos: d.cover.photos.map(inst) };
+  state.spreads = d.spreads.map(x => ({ id: ++uid, layout: x.layout, photos: x.photos.map(inst) }));
+  document.title = 'Zine';
+  $('bkNote').textContent = 'クリック・スワイプ・←→キーでページをめくれます。';
+  openBook();
+}
+
 // ---------- settings ----------
+applyFormat();
+$('format').value = state.format;
 $('template').value = state.template;
 $('toji').value = state.toji;
 $('tojiGap').value = state.tojiGap;
@@ -1002,7 +1180,11 @@ $('margin').value = state.margin;
 $('height').value = state.height;
 $('guides').checked = state.guides;
 $('margin').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.margin = clamp(v, 0, 25); render(); } });
-$('height').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.height = clamp(v, 100, 105); render(); } });
+$('height').addEventListener('input', (e) => { const v = parseFloat(e.target.value), f = FORMATS[state.format]; if (!isNaN(v)) { state.height = clamp(v, f.hMin, f.hMax); render(); } });
+$('format').addEventListener('change', (e) => {
+  state.format = e.target.value; state.height = FORMATS[state.format].height; state.sel = null;
+  applyFormat(); syncSettingsUI(); render();
+});
 $('guides').addEventListener('change', (e) => { state.guides = e.target.checked; render(); });
 
 // ---------- project file (.opzine) ----------
@@ -1014,8 +1196,8 @@ function signature() {
   const ids = new Map(); let n = 0;
   const pid = (p) => p ? (ids.has(p) ? ids.get(p) : (ids.set(p, ++n), n)) : 0;
   return JSON.stringify({
-    t: state.template, j: state.toji, jg: state.tojiGap, m: state.margin, h: state.height,
-    s: allPhotoHolders().map(sp => [sp.layout, sp.photos.map(p => p ? [pid(p), p.zoom, p.fx, p.fy] : 0)]),
+    f: state.format, t: state.template, j: state.toji, jg: state.tojiGap, m: state.margin, h: state.height,
+    s: allPhotoHolders().map(sp => [sp.layout, sp.photos.map(p => p ? [pid(p), p.zoom, p.fx, p.fy, p.fs ?? 1, p.fh ?? 1, p.py ?? 0, p.fw ?? 1, p.px ?? 0] : 0)]),
   });
 }
 const hasPhotos = () => allPhotoHolders().some(sp => sp.photos.some(Boolean));
@@ -1030,11 +1212,11 @@ async function saveProject() {
   allPhotoHolders().forEach(sp => sp.photos.forEach(p => { if (p && !index.has(p)) { index.set(p, photos.length); photos.push(p); } }));
   let offset = 0;
   const header = {
-    app: 'OPOTO Zine Kit', v: 1,
-    settings: { template: state.template, toji: state.toji, tojiGap: state.tojiGap, margin: state.margin, height: state.height },
+    app: 'OPOTO Zine Kit', v: 3, // v2: settings.format (none -> a6). v3: per photo fs/fh/py/fw/px (none -> 1/1/0/1/0)
+    settings: { format: state.format, template: state.template, toji: state.toji, tojiGap: state.tojiGap, margin: state.margin, height: state.height },
     photos: photos.map(p => { const e = { offset, size: p.blob.size, type: p.blob.type, name: p.name, w: p.w, h: p.h }; offset += p.blob.size; return e; }),
-    cover: { layout: state.cover.layout, photos: state.cover.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy } : null) },
-    spreads: state.spreads.map(sp => ({ layout: sp.layout, photos: sp.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy } : null) })),
+    cover: { layout: state.cover.layout, photos: state.cover.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy, fs: p.fs ?? 1, fh: p.fh ?? 1, py: p.py ?? 0, fw: p.fw ?? 1, px: p.px ?? 0 } : null) },
+    spreads: state.spreads.map(sp => ({ layout: sp.layout, photos: sp.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy, fs: p.fs ?? 1, fh: p.fh ?? 1, py: p.py ?? 0, fw: p.fw ?? 1, px: p.px ?? 0 } : null) })),
   };
   const hb = new TextEncoder().encode(JSON.stringify(header));
   const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, hb.length);
@@ -1079,9 +1261,10 @@ async function openProject(file) {
       const blob = new Blob([buf.slice(base + e.offset, base + e.offset + e.size)], { type: e.type });
       return { url: URL.createObjectURL(blob), blob, w: e.w, h: e.h, name: e.name };
     });
-    const inst = (r) => r ? { ...photos[r.ref], zoom: r.zoom ?? 1, fx: r.fx ?? 0, fy: r.fy ?? 0 } : null;
+    const inst = (r) => r ? { ...photos[r.ref], zoom: r.zoom ?? 1, fx: r.fx ?? 0, fy: r.fy ?? 0, fs: r.fs ?? 1, fh: r.fh ?? 1, py: r.py ?? 0, fw: r.fw ?? 1, px: r.px ?? 0 } : null;
     resetPhotos();
-    Object.assign(state, header.settings || {});
+    Object.assign(state, { format: 'a6' }, header.settings || {});
+    applyFormat();
     state.cover = { id: 0, cover: true, layout: header.cover.layout, photos: header.cover.photos.map(inst) };
     state.spreads = header.spreads.map(x => ({ id: ++uid, layout: x.layout, photos: x.photos.map(inst) }));
     state.sel = null;
@@ -1107,7 +1290,7 @@ function newProject() {
   render();
 }
 function syncSettingsUI() {
-  $('template').value = state.template; $('toji').value = state.toji; $('tojiGap').value = state.tojiGap;
+  $('format').value = state.format; $('template').value = state.template; $('toji').value = state.toji; $('tojiGap').value = state.tojiGap;
   $('margin').value = state.margin; $('height').value = state.height;
 }
 function toast(msg) {
@@ -1125,14 +1308,15 @@ $('fileProject').addEventListener('change', (e) => { if (e.target.files[0]) open
 $('newBtn').addEventListener('click', newProject);
 $('setToggle').addEventListener('click', () => $('settings').classList.toggle('open'));
 window.addEventListener('keydown', (e) => {
+  if (VIEWER) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('saveBtn').click(); }
 });
 
 window.addEventListener('beforeunload', (e) => {
-  if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+  if (!VIEWER && isDirty()) { e.preventDefault(); e.returnValue = ''; }
 });
 
-render();
+if (VIEWER) startViewer(); else render();
 })();
 </script>
 </body>

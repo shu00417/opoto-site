@@ -1,0 +1,26 @@
+---
+// ZINEの1ページ（紙面）。位置は data/zine-layout.ts が計算した％。
+import type { Page } from '../data/zine-layout';
+interface Props { page: Page; /** 読む直前に読み込む（data-src にしておく） */ defer?: boolean; alt?: string }
+const { page, defer = false, alt = '' } = Astro.props;
+---
+
+<span class:list={['zp', `zp-${page.side}`, page.thread && 'zp-thread']}>
+  {page.items.map((it) => (
+    <span class="zp-slot" style={it.box}>
+      <img src={defer ? undefined : it.src} data-src={defer ? it.src : undefined} alt={alt} style={it.img} draggable="false" />
+    </span>
+  ))}
+</span>
+
+<style>
+  .zp { position: absolute; inset: 0; display: block; overflow: hidden; background: #fff; }
+  .zp-slot { position: absolute; display: block; overflow: hidden; }
+  .zp-slot img { position: absolute; max-width: none; user-select: none; -webkit-user-drag: none; }
+  .zp::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .zp-L::after { background: linear-gradient(to left, rgba(0, 0, 0, 0.13), transparent 7%); }
+  .zp-R::after { background: linear-gradient(to right, rgba(0, 0, 0, 0.13), transparent 7%); }
+  .zp-thread::before { content: ''; position: absolute; top: 8%; bottom: 8%; border-left: 2px dotted rgba(40, 40, 40, 0.5); z-index: 1; }
+  .zp-L.zp-thread::before { right: 4.8%; }
+  .zp-R.zp-thread::before { left: 4.8%; }
+</style>

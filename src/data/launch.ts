@@ -6,3 +6,6 @@ export const printsLive = true; // 【一時的】確認用。確認後 false �
 
 // いまの肖像（/studio/portrait/）と、法人・個人事業主の方へ（/studio/business/）への入口
 export const newPagesLive = true; // 【一時的】確認用。確認後 false に戻す
+
+// ZINE KITの紹介と「みんなのZINE」（/zine/）への入口。プリントとワークショップのページからの案内
+export const zineLive = true; // 【一時的】確認用。確認後 false に戻す

@@ -1,0 +1,132 @@
+---
+// みんなのZINE：1冊をめくって読むページ
+import Layout from '../../layouts/Layout.astro';
+import ZinePage from '../../components/ZinePage.astro';
+import { layoutZine } from '../../data/zine-layout';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const zines = await getCollection('zines', ({ data }) => !data.draft);
+  return zines.map((zine) => ({ params: { slug: zine.id }, props: { zine } }));
+}
+const { zine } = Astro.props;
+const { title, author, comment } = zine.data;
+const { leaves, labels, pageRatio } = layoutZine(zine.data);
+const btn = 'inline-flex items-center justify-center min-w-24 border border-white/30 px-5 py-2.5 text-[13px] tracking-wider transition-colors hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent';
+---
+
+<Layout noindex title={`${title}｜みんなのZINE`} description={`${author}さんのZINE「${title}」。ZINE KITで作られた一冊を、ページをめくって読めます。`}>
+  <section class="bg-sumi text-paper">
+    <div class="max-w-6xl mx-auto px-4 md:px-10 pt-8 md:pt-10 pb-16 md:pb-20">
+      <a href="/zine/#shelf" class="px-2 md:px-0 font-heading-en text-[15px] tracking-wider text-white/70 hover:text-white transition-colors">← <span class="font-body text-[13px]">みんなのZINE</span></a>
+
+      <div id="zine" class="mt-8 md:mt-8" style={`--r:${(pageRatio * 2).toFixed(4)}`} data-labels={JSON.stringify(labels)} role="group" aria-label={`ZINE「${title}」`}>
+        <div class="zine-stage">
+          <div class="zine-book is-first">
+            {leaves.map((leaf, i) => (
+              <div class="zine-leaf" data-leaf={i}>
+                <div class="zine-face"><ZinePage page={leaf.front} defer={i > 0} alt={i === 0 ? `「${title}」の表紙` : ''} /></div>
+                <div class="zine-face zine-back"><ZinePage page={leaf.back} defer /></div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="mt-8 md:mt-10 flex items-center justify-center gap-4 md:gap-6">
+          <button type="button" class={btn} data-prev disabled>← 戻る</button>
+          <span class="min-w-20 text-center font-heading-en text-[15px] tracking-wider" data-index aria-live="polite">{labels[0]}</span>
+          <button type="button" class={btn} data-next>めくる →</button>
+        </div>
+      </div>
+
+      <div class="mt-12 md:mt-14 text-center">
+        <h1 class="font-heading-ja text-xl md:text-2xl tracking-[0.15em]">{title}</h1>
+        <p class="mt-3 text-[13px] text-white/70">{author}</p>
+        {comment && <p class="mt-5 max-w-xl mx-auto text-[13px] leading-[2] text-white/75">{comment}</p>}
+        <p class="mt-6 text-xs text-white/50">写真の著作権は作者にあります。無断での転載・使用はご遠慮ください。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-20 text-center">
+    <p class="font-heading-ja text-[15px] tracking-[0.12em] leading-[2]">この一冊は、ZINE KITで作られました。</p>
+    <a href="/zine/" class="mt-4 inline-flex items-center gap-2 text-[13px] tracking-wider group"><span class="transition-transform group-hover:translate-x-1">→</span> 自分でも作ってみる</a>
+  </section>
+</Layout>
+
+<style>
+  .zine-stage { display: flex; justify-content: center; overflow: hidden; padding: 12px 0 28px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .zine-book { position: relative; width: min(100%, calc((100svh - 260px) * var(--r))); min-width: min(100%, 300px); aspect-ratio: var(--r); perspective: 2400px; transition: transform 0.7s ease-in-out; }
+  /* 表紙・裏表紙は片側だけなので、画面の中央に寄せる */
+  .zine-book.is-first { transform: translateX(-25%); }
+  .zine-book.is-last { transform: translateX(25%); }
+  .zine-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.35, 1); visibility: hidden; }
+  .zine-leaf:first-child { visibility: visible; }
+  .zine-leaf.is-turned { transform: rotateY(-180deg); }
+  .zine-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+  .zine-back { transform: rotateY(180deg); }
+  @media (prefers-reduced-motion: reduce) { .zine-book, .zine-leaf { transition: none; } }
+</style>
+
+<script>
+  const root = document.getElementById('zine');
+  if (root) {
+    const book = root.querySelector<HTMLElement>('.zine-book')!;
+    const stage = root.querySelector<HTMLElement>('.zine-stage')!;
+    const leaves = Array.from(root.querySelectorAll<HTMLElement>('.zine-leaf'));
+    const labels: string[] = JSON.parse(root.dataset.labels ?? '[]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const index = root.querySelector<HTMLElement>('[data-index]')!;
+    const last = leaves.length;
+    let k = 0; // いま開いている見開き（0＝表紙、last＝裏表紙）
+    let timer = 0;
+
+    const show = (moving = -1) => {
+      leaves.forEach((leaf, i) => {
+        const turned = i < k;
+        leaf.classList.toggle('is-turned', turned);
+        leaf.style.zIndex = String(i === moving ? last + 1 : turned ? i : last - i);
+        // 見えているページと、めくっている途中のページだけ描く
+        leaf.style.visibility = i === moving || i === k - 1 || i === k || (moving >= 0 && Math.abs(i - moving) === 1) ? 'visible' : 'hidden';
+        // 少し先のページまで、写真を先に読み込む
+        if (Math.abs(i - k) <= 2) leaf.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => { img.src = img.dataset.src!; img.removeAttribute('data-src'); });
+      });
+      book.classList.toggle('is-first', k === 0);
+      book.classList.toggle('is-last', k === last);
+      prev.disabled = k === 0;
+      next.disabled = k === last;
+      index.textContent = labels[k] ?? '';
+    };
+    const go = (dir: 1 | -1) => {
+      const to = k + dir;
+      if (to < 0 || to > last) return;
+      const moving = dir > 0 ? k : to;
+      k = to;
+      show(moving);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => show(), 850);
+    };
+    show();
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+    let startX: number | null = null;
+    let swiped = false;
+    stage.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; swiped = false; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
+    });
+    stage.addEventListener('click', (e) => {
+      if (swiped) { swiped = false; return; }
+      const r = stage.getBoundingClientRect();
+      go(e.clientX > r.left + r.width / 2 ? 1 : -1);
+    });
+  }
+</script>

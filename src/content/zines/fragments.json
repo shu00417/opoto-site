@@ -1,0 +1,617 @@
+{
+ "title": "fragments",
+ "author": "Shuji Yoshida",
+ "comment": "",
+ "date": "2026-12-20",
+ "draft": false,
+ "settings": {
+  "format": "a6",
+  "template": "std",
+  "toji": 15,
+  "tojiGap": 0,
+  "margin": 8,
+  "height": 103.5
+ },
+ "photos": [
+  {
+   "src": "/zines/fragments/01.webp",
+   "w": 3582,
+   "h": 2530
+  },
+  {
+   "src": "/zines/fragments/02.webp",
+   "w": 5084,
+   "h": 5084
+  },
+  {
+   "src": "/zines/fragments/03.webp",
+   "w": 8144,
+   "h": 3007
+  },
+  {
+   "src": "/zines/fragments/04.webp",
+   "w": 6473,
+   "h": 4311
+  },
+  {
+   "src": "/zines/fragments/05.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/06.webp",
+   "w": 7848,
+   "h": 2898
+  },
+  {
+   "src": "/zines/fragments/07.webp",
+   "w": 8144,
+   "h": 3008
+  },
+  {
+   "src": "/zines/fragments/08.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/09.webp",
+   "w": 7734,
+   "h": 5151
+  },
+  {
+   "src": "/zines/fragments/10.webp",
+   "w": 7882,
+   "h": 2911
+  },
+  {
+   "src": "/zines/fragments/11.webp",
+   "w": 7379,
+   "h": 4915
+  },
+  {
+   "src": "/zines/fragments/12.webp",
+   "w": 7931,
+   "h": 5282
+  },
+  {
+   "src": "/zines/fragments/13.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/14.webp",
+   "w": 4512,
+   "h": 3008
+  },
+  {
+   "src": "/zines/fragments/15.webp",
+   "w": 8144,
+   "h": 3008
+  },
+  {
+   "src": "/zines/fragments/16.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/17.webp",
+   "w": 7722,
+   "h": 5143
+  },
+  {
+   "src": "/zines/fragments/18.webp",
+   "w": 3657,
+   "h": 2436
+  },
+  {
+   "src": "/zines/fragments/19.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/20.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/21.webp",
+   "w": 7692,
+   "h": 5123
+  },
+  {
+   "src": "/zines/fragments/22.webp",
+   "w": 7941,
+   "h": 5289
+  },
+  {
+   "src": "/zines/fragments/23.webp",
+   "w": 6377,
+   "h": 4251
+  },
+  {
+   "src": "/zines/fragments/24.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/25.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/26.webp",
+   "w": 7594,
+   "h": 5058
+  },
+  {
+   "src": "/zines/fragments/27.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/28.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/29.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/30.webp",
+   "w": 8144,
+   "h": 5424
+  },
+  {
+   "src": "/zines/fragments/31.webp",
+   "w": 7849,
+   "h": 5228
+  }
+ ],
+ "cover": {
+  "layout": "CV:FF",
+  "photos": [
+   {
+    "ref": 0,
+    "zoom": 1,
+    "fx": 0,
+    "fy": 0,
+    "fs": 1,
+    "fh": 1,
+    "py": 0,
+    "fw": 1,
+    "px": 0
+   },
+   {
+    "ref": 1,
+    "zoom": 1,
+    "fx": 0,
+    "fy": 0,
+    "fs": 1,
+    "fh": 1,
+    "py": 0,
+    "fw": 1,
+    "px": 0
+   }
+  ]
+ },
+ "spreads": [
+  {
+   "layout": "C",
+   "photos": [
+    {
+     "ref": 2,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 3,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 4,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 5,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 6,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 7,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 8,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 9,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 10,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 11,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 12,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 13,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 14,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 15,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 16,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 17,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 18,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 19,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 20,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 21,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 22,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 23,
+     "zoom": 1,
+     "fx": 0,
+     "fy": -0.14169328551437627,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 24,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 25,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 26,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 27,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 28,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 29,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 30,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  }
+ ]
+}

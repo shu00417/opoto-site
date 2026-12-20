@@ -55,4 +55,27 @@ const contents = defineCollection({
   }),
 });
 
-export const collections = { works, exhibitions, events, contents };
+// みんなのZINE。scripts/import-zine.mjs が作る（手で書かない）。題名・作者名・ひとこと・draft は直してよい
+const zinePhoto = z.object({
+  ref: z.number().int(), zoom: z.number(), fx: z.number(), fy: z.number(),
+  fs: z.number(), fh: z.number(), py: z.number(), fw: z.number(), px: z.number(),
+}).nullable();
+const zines = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/zines' }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    comment: z.string().default(''),
+    date: z.coerce.date(),
+    draft: z.boolean().default(false),
+    settings: z.object({
+      format: z.enum(['a6', 'a5']), template: z.enum(['std', 'wa']),
+      toji: z.number(), tojiGap: z.number(), margin: z.number(), height: z.number(),
+    }),
+    photos: z.array(z.object({ src: z.string(), w: z.number(), h: z.number() })),
+    cover: z.object({ layout: z.string(), photos: z.array(zinePhoto) }),
+    spreads: z.array(z.object({ layout: z.string(), photos: z.array(zinePhoto) })),
+  }),
+});
+
+export const collections = { works, exhibitions, events, contents, zines };
