@@ -72,7 +72,6 @@ const shigotobito = (await getCollection('contents', ({ data }) => !data.draft &
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
-const program = '法人・個人事業主の撮影（PHOTOGRAPHY）';
 ---
 
 <Layout noindex title="法人・個人事業主の撮影プラン" description="鳥取のOPOTOによる、法人・個人事業主向けの撮影プラン。月額の定期撮影から、プロフィール・商品・店内の単発撮影まで。">
@@ -132,13 +131,13 @@ const program = '法人・個人事業主の撮影（PHOTOGRAPHY）';
       <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">採用・広報・店舗の発信など、写真が継続して必要な会社に向けた月額プランと、単発の撮影をご用意しています。</p>
 
       <h3 class="reveal mt-12 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Monthly　月額プラン</h3>
-      <PlanList plans={companyMonthly} suffix="（法人）" />
+      <PlanList plans={companyMonthly} suffix="（法人）" category="business" />
       <ul class="mt-5 space-y-1 text-xs text-muted leading-relaxed">
         {monthlyNotes.map((n) => <li>※{n}</li>)}
       </ul>
 
       <h3 class="reveal mt-14 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Single　単発撮影</h3>
-      <PlanList plans={companySpot} suffix="（法人）" />
+      <PlanList plans={companySpot} suffix="（法人）" category="business" />
     </div>
   </section>
 
@@ -147,7 +146,7 @@ const program = '法人・個人事業主の撮影（PHOTOGRAPHY）';
     <SectionHead en="For Small Business" ja="個人事業主のお客様" />
     <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">お店のはじまりや、SNS・Webサイトの見直しに。プロフィール・商品・店内をまとめて撮れるパックと、必要なものだけを選べる単品プランがあります。</p>
     <div class="mt-10">
-      <PlanList plans={soloPlans} suffix="（個人事業主）" />
+      <PlanList plans={soloPlans} suffix="（個人事業主）" category="business" />
     </div>
   </section>
 
@@ -210,7 +209,7 @@ const program = '法人・個人事業主の撮影（PHOTOGRAPHY）';
     </section>
   )}
 
-  <ContactCta href={`/contact/?category=studio&program=${encodeURIComponent(program)}`} text="撮影内容やプランの選び方など、まずはお気軽にご相談ください。公式LINEからもご連絡いただけます。" />
+  <ContactCta href={`/contact/?category=business`} text="撮影内容やプランの選び方など、まずはお気軽にご相談ください。公式LINEからもご連絡いただけます。" />
 
   <style>
     .biz-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }

@@ -49,7 +49,7 @@ const faqs = [
   { q: '高齢のペットでも撮影できますか？', a: 'はい。体調やペースに合わせて、無理のない範囲で撮影します。休憩をはさみながら進めますので、ご安心ください。' },
 ];
 
-const program = 'いまの肖像（PHOTOGRAPHY）';
+const program = 'いまの肖像';
 ---
 
 <Layout noindex title="いまの肖像｜ポートレート撮影" description="鳥取のOPOTOによる肖像写真「いまの肖像」。いまの姿を、額装プリントで残すポートレート撮影。ご夫婦・ご家族、シニアペットとの撮影も。">
@@ -75,7 +75,7 @@ const program = 'いまの肖像（PHOTOGRAPHY）';
       </p>
       <div class="reveal flex flex-wrap gap-3 mt-8">
         <a href="#plan" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">料金・プランを見る</a>
-        <a href={`/contact/?category=studio&program=${encodeURIComponent(program)}`} class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">ご相談・ご予約はこちら</a>
+        <a href={`/contact/?category=family&program=${encodeURIComponent(program)}`} class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">ご相談・ご予約はこちら</a>
       </div>
     </div>
     <div class="md:col-span-5 md:col-start-8">
@@ -157,5 +157,5 @@ const program = 'いまの肖像（PHOTOGRAPHY）';
     </div>
   </section>
 
-  <ContactCta href={`/contact/?category=studio&program=${encodeURIComponent(program)}`} text="ご本人へのお気遣いや撮影場所のことなど、どんなことでもお気軽にご相談ください。公式LINEからもご連絡いただけます。" />
+  <ContactCta href={`/contact/?category=family&program=${encodeURIComponent(program)}`} text="ご本人へのお気遣いや撮影場所のことなど、どんなことでもお気軽にご相談ください。公式LINEからもご連絡いただけます。" />
 </Layout>

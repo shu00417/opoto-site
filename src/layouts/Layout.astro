@@ -20,6 +20,19 @@ const canonicalURL = new URL(Astro.url.pathname, 'https://opoto.jp');
 const ogImage = 'https://opoto.jp/og-image.jpg';
 const isContactPage = Astro.url.pathname.startsWith('/contact');
 
+// 右端の「ご相談・お問い合わせ」から、見ていたページに合う内容を選んだ状態でフォームを開く
+const contactTopics: [string, string][] = [
+  ['/studio/business', 'business'],
+  ['/studio', 'family'],
+  ['/prints', 'print'],
+  ['/gallery', 'gallery'],
+  ['/exhibitions', 'gallery'],
+  ['/workshop', 'workshop'],
+  ['/event', 'workshop'],
+];
+const contactTopic = contactTopics.find(([path]) => Astro.url.pathname.startsWith(path))?.[1];
+const sideContactHref = contactTopic ? `/contact/?category=${contactTopic}` : '/contact/';
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -142,7 +155,7 @@ const navItems = [
     <!-- 右端の縦書きお問い合わせタブ（PCのみ。お問い合わせページでは出さない） -->
     {!isContactPage && (
       <a
-        href="/contact/"
+        href={sideContactHref}
         id="side-contact"
         class="fixed right-0 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col items-center gap-3 bg-sumi text-paper px-3 py-6 font-heading-ja text-xs tracking-[0.35em] hover:bg-bengara transition-[background-color,opacity] duration-700"
       >

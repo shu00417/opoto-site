@@ -91,7 +91,7 @@ const flow = [
   { step: '04', title: 'お渡し', text: 'データやプリントをお渡しします。' },
 ];
 
-const consultHref = (name: string) => `/contact/?category=studio&program=${encodeURIComponent(`${name}（PHOTOGRAPHY）`)}`;
+const consultHref = (name: string) => `/contact/?category=family&program=${encodeURIComponent(name)}`;
 const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors';
 const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group';
 ---
@@ -106,7 +106,7 @@ const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] trackin
       </p>
       <div class="reveal flex flex-wrap gap-3 mt-8">
         <a href="#menu" class={btn}>料金・プランを見る</a>
-        <a href="/contact/?category=studio" class={btn}>ご相談・ご予約はこちら</a>
+        <a href="/contact/?category=family" class={btn}>ご相談・ご予約はこちら</a>
       </div>
     </div>
     <div class="md:col-span-5 md:col-start-8">
@@ -298,7 +298,7 @@ const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] trackin
     </dl>
   </section>
 
-  <ContactCta text="撮影プランや料金については、お気軽にお問い合わせください。公式LINEからもご連絡いただけます。" />
+  <ContactCta href="/contact/?category=family" text="撮影プランや料金については、お気軽にお問い合わせください。公式LINEからもご連絡いただけます。" />
 
   <style>
     /* WORKS：同じ大きさのプリントを、机に並べたように（スマホ2列・PC4列） */

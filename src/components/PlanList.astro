@@ -13,10 +13,12 @@ interface Props {
   plans: Plan[];
   /** お問い合わせに渡すプラン名の接尾辞（例: '（法人）'） */
   suffix?: string;
+  /** お問い合わせフォームで選んでおく内容（contact.astro の topics の key） */
+  category?: 'family' | 'business';
   dark?: boolean;
 }
-const { plans, suffix = '', dark = false } = Astro.props;
-const consultHref = (name: string) => `/contact/?category=studio&program=${encodeURIComponent(`${name}${suffix}`)}`;
+const { plans, suffix = '', category = 'family', dark = false } = Astro.props;
+const consultHref = (name: string) => `/contact/?category=${category}&program=${encodeURIComponent(`${name}${suffix}`)}`;
 ---
 
 <div class:list={['border-t', dark ? 'border-white/15' : 'border-ink/15']}>

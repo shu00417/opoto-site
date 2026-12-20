@@ -1,6 +1,74 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import SectionHead from '../components/SectionHead.astro';
+import { newPagesLive } from '../data/launch';
+
+// ご相談の内容ごとの質問。選んだ内容の質問だけが表示・送信される（すべて任意）。
+// key は各ページからのリンク（/contact/?category=key）と対応している。
+interface Field {
+  name: string;
+  options?: string[];
+  placeholder?: string;
+}
+const topics: { key: string; label: string; fields: Field[] }[] = [
+  {
+    key: 'family',
+    label: '記念・家族の撮影',
+    fields: [
+      {
+        name: '撮影の種類',
+        options: [
+          '成人式・振袖', '七五三', '家族写真', 'ウェディング',
+          ...(newPagesLive ? ['いまの肖像（ポートレート）'] : []),
+          'その他・未定',
+        ],
+      },
+      { name: '撮影する人数', placeholder: '例：大人2名、子ども1名' },
+      { name: '撮影場所', options: ['スタジオ', 'ロケーション（屋外など）', '未定・相談したい'] },
+      { name: '撮影の希望日', placeholder: '例：3月中旬の土日、未定' },
+    ],
+  },
+  {
+    key: 'business',
+    label: 'お店・会社・お仕事の撮影',
+    fields: [
+      { name: '会社名・屋号' },
+      { name: '撮りたいもの', placeholder: '例：店内、商品、スタッフ' },
+      { name: '写真の使い道', placeholder: '例：ホームページ、SNS、チラシ' },
+      { name: '撮影の希望時期', placeholder: '例：4月中、未定' },
+    ],
+  },
+  {
+    key: 'print',
+    label: 'プリント・額装・アルバム',
+    fields: [
+      { name: '希望のかたち', options: ['プリント', '額装', '和綴じアルバム', '未定・相談したい'] },
+      { name: 'サイズと枚数', placeholder: '例：A4を2枚、未定' },
+    ],
+  },
+  {
+    key: 'gallery',
+    label: 'ギャラリーの利用',
+    fields: [
+      { name: '展示の内容', placeholder: '例：写真の個展、3名のグループ展' },
+      { name: '展示の希望時期', placeholder: '例：来年の春ごろ、未定' },
+      { name: '展示の日数', placeholder: '例：6日間、未定' },
+    ],
+  },
+  {
+    key: 'workshop',
+    label: 'ワークショップ',
+    fields: [
+      { name: '参加人数', placeholder: '例：1名' },
+      { name: '第一希望日', placeholder: '例：3月14日（日）午後' },
+      { name: '第二希望日' },
+    ],
+  },
+  { key: 'other', label: 'その他', fields: [] },
+];
+
+const fieldLabel = 'flex items-baseline gap-2 font-heading-ja text-[13px] tracking-[0.12em] mb-2';
+const input = 'w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors placeholder:text-muted/60';
 ---
 
 <Layout title="CONTACT" description="OPOTOへのお問い合わせはこちらから。">
@@ -8,7 +76,7 @@ import SectionHead from '../components/SectionHead.astro';
   <section class="max-w-5xl mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-12 md:pb-16">
     <SectionHead as="h1" en="Contact" ja="お問い合わせ。" />
     <p class="reveal mt-6 max-w-2xl text-[13px] md:text-sm leading-[2.1] text-ink/80">
-      撮影のご相談・ご予約、ギャラリーのご利用、その他お問い合わせは、以下のフォームからお送りください。
+      撮影のご相談・ご予約、ギャラリーのご利用、その他お問い合わせは、以下のフォームからお送りください。<br class="hidden md:inline" />まだ決まっていないことは、空欄のままで大丈夫です。
     </p>
   </section>
 
@@ -49,111 +117,140 @@ import SectionHead from '../components/SectionHead.astro';
 
   <!-- FORM -->
   <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24">
-    <form method="POST" action="https://formspree.io/f/mbdevnrg" class="max-w-xl space-y-8">
+    <form method="POST" action="https://formspree.io/f/mbdevnrg" id="contact-form" class="max-w-2xl space-y-8">
       <input type="hidden" name="_next" value="https://opoto.jp/thanks" />
-      <input type="hidden" name="_subject" id="subject-field" value="" />
+      <input type="hidden" name="_subject" id="subject-field" value="お問い合わせ" />
+
+      <!-- ご相談の内容 -->
+      <fieldset>
+        <legend class={fieldLabel}>ご相談の内容</legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {topics.map((t) => (
+            <label class="flex items-center gap-3 border border-ink/20 bg-paper px-4 py-3 text-[13px] leading-relaxed cursor-pointer transition-colors hover:border-ink has-[:checked]:bg-sumi has-[:checked]:border-sumi has-[:checked]:text-paper has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bengara">
+              <input type="radio" name="ご相談の内容" value={t.label} data-topic={t.key} class="sr-only" />
+              <span class="h-1.5 w-1.5 rounded-full bg-current opacity-40 shrink-0" aria-hidden="true"></span>
+              {t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <!-- プラン・プログラム名（各ページの「相談する」から来たとき、またはワークショップのとき） -->
+      <fieldset id="program-group" hidden disabled>
+        <label for="program" class={fieldLabel}><span id="program-label">ご希望のプラン</span><span class="text-xs text-muted">任意</span></label>
+        <input type="text" id="program" name="ご希望のプラン" class={input} />
+      </fieldset>
+
+      <!-- 内容ごとの質問 -->
+      {topics.filter((t) => t.fields.length > 0).map((t) => (
+        <fieldset data-group={t.key} hidden disabled class="space-y-6">
+          <legend class="sr-only">{t.label}について</legend>
+          {t.fields.map((f, i) => (
+            <div>
+              <label for={`${t.key}-${i}`} class={fieldLabel}>{f.name}<span class="text-xs text-muted">任意</span></label>
+              {f.options ? (
+                <select id={`${t.key}-${i}`} name={f.name} class={input}>
+                  <option value="">選んでください</option>
+                  {f.options.map((o) => <option>{o}</option>)}
+                </select>
+              ) : (
+                <input type="text" id={`${t.key}-${i}`} name={f.name} placeholder={f.placeholder} class={input} />
+              )}
+            </div>
+          ))}
+        </fieldset>
+      ))}
 
       <div>
-        <label for="name" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">NAME</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
-        />
+        <label for="message" class={fieldLabel}>ご相談・ご質問<span id="message-mark" class="text-xs text-bengara">必須</span></label>
+        <textarea id="message" name="message" rows="6" required class={input}></textarea>
       </div>
 
       <div>
-        <label for="email" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">EMAIL</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          required
-          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
-        />
+        <label for="name" class={fieldLabel}>お名前<span class="text-xs text-bengara">必須</span></label>
+        <input type="text" id="name" name="name" autocomplete="name" required class={input} />
       </div>
 
       <div>
-        <label for="category" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">CATEGORY</label>
-        <select
-          id="category"
-          name="category"
-          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
-        >
-          <option>PHOTOGRAPHY(撮影について)</option>
-          <option>GALLERY(ギャラリーについて)</option>
-          <option>WORKSHOP(ワークショップについて)</option>
-          <option>その他</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="message" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">MESSAGE</label>
-        <textarea
-          id="message"
-          name="message"
-          rows="6"
-          required
-          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
-        ></textarea>
+        <label for="email" class={fieldLabel}>メールアドレス<span class="text-xs text-bengara">必須</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" required class={input} />
       </div>
 
       <button
         type="submit"
-        class="inline-flex items-center gap-2 font-heading-en tracking-[0.2em] bg-sumi text-paper px-10 py-3.5 hover:bg-bengara transition-colors"
+        class="inline-flex items-center gap-3 font-heading-ja text-[15px] tracking-[0.2em] bg-sumi text-paper px-10 py-3.5 hover:bg-bengara transition-colors"
       >
-        SEND &rarr;
+        送信する <span class="font-heading-en">&rarr;</span>
       </button>
     </form>
   </section>
 </Layout>
 
 <script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const radios = [...form.querySelectorAll<HTMLInputElement>('input[data-topic]')];
+  const groups = [...form.querySelectorAll<HTMLFieldSetElement>('fieldset[data-group]')];
+  const programGroup = form.querySelector<HTMLFieldSetElement>('#program-group')!;
+  const program = form.querySelector<HTMLInputElement>('#program')!;
+  const programLabel = form.querySelector<HTMLElement>('#program-label')!;
+  const message = form.querySelector<HTMLTextAreaElement>('#message')!;
+  const messageMark = form.querySelector<HTMLElement>('#message-mark')!;
+  const subject = form.querySelector<HTMLInputElement>('#subject-field')!;
+
+  const params = new URLSearchParams(window.location.search);
+  const fromProgram = params.get('program') ?? '';
+  // program だけのリンク（イベントの申し込みなど）はワークショップとして扱う
+  const rawTopic = params.get('category') ?? (fromProgram ? 'workshop' : '');
+  const fromTopic = rawTopic === 'studio' ? 'family' : rawTopic;
+
+  // 隠した質問は disabled にして、送信内容に混ざらないようにする
+  const toggle = (el: HTMLFieldSetElement, on: boolean) => {
+    el.hidden = !on;
+    el.disabled = !on;
+  };
+
+  const update = () => {
+    const current = radios.find((r) => r.checked);
+    const topic = current?.dataset.topic ?? '';
+    groups.forEach((g) => toggle(g, g.dataset.group === topic));
+
+    const isWorkshop = topic === 'workshop';
+    const cameWithProgram = fromProgram !== '' && topic === fromTopic;
+    toggle(programGroup, isWorkshop || cameWithProgram);
+    program.value = cameWithProgram ? fromProgram : '';
+    program.name = isWorkshop ? 'ご希望のプログラム' : 'ご希望のプラン';
+    programLabel.textContent = program.name;
+
+    // ワークショップは日程だけで申し込めるように、本文を任意にする
+    message.required = !isWorkshop;
+    messageMark.textContent = isWorkshop ? '任意' : '必須';
+    messageMark.classList.toggle('text-bengara', !isWorkshop);
+    messageMark.classList.toggle('text-muted', isWorkshop);
+
+    subject.value = current ? `お問い合わせ（${current.value}）` : 'お問い合わせ';
+  };
+
+  radios.forEach((r) => r.addEventListener('change', update));
+
+  // 空欄の質問はメールに載せない
+  form.addEventListener('formdata', (e) => {
+    [...e.formData.entries()].forEach(([key, value]) => {
+      if (value === '') e.formData.delete(key);
+    });
+  });
+
   window.addEventListener('pageshow', () => {
-    const form = document.querySelector('form') as HTMLFormElement;
-    if (!form) return;
     form.reset();
+    const initial = radios.find((r) => r.dataset.topic === fromTopic);
+    if (initial) initial.checked = true;
+    update();
 
-    const params = new URLSearchParams(window.location.search);
-    const program = params.get('program');
-    const category = form.querySelector<HTMLSelectElement>('#category');
-
-    const isStudio = params.get('category') === 'studio';
-    const isGallery = params.get('category') === 'gallery';
-
-    if (program) {
-      const subjectField = form.querySelector<HTMLInputElement>('#subject-field');
-      const message = form.querySelector<HTMLTextAreaElement>('#message');
-      if (isGallery) {
-        if (category) category.value = 'GALLERY(ギャラリーについて)';
-        if (subjectField) subjectField.value = `${program} ご相談`;
-        if (message) {
-          message.value = `【ご相談内容】${program}\n\nご要望・ご質問：\n`;
-        }
-      } else if (isStudio) {
-        if (category) category.value = 'PHOTOGRAPHY(撮影について)';
-        if (subjectField) subjectField.value = `${program} ご相談`;
-        if (message) {
-          message.value = `【ご相談プラン】${program}\n\nご要望・ご質問：\n\n\n撮影のご希望日（任意）：\n`;
-        }
-      } else {
-        if (category) category.value = 'WORKSHOP(ワークショップについて)';
-        if (subjectField) subjectField.value = `${program} お申込み`;
-        if (message) {
-          message.value = `【お申込みプログラム】${program}\n\n参加人数：\n参加希望日 第一希望：\n参加希望日 第二希望：\n参加希望日 第三希望：\n`;
-        }
-      }
-      return;
-    }
-
-    if (isStudio && category) {
-      category.value = 'PHOTOGRAPHY(撮影について)';
-    } else if (isGallery && category) {
-      category.value = 'GALLERY(ギャラリーについて)';
-    } else if (params.get('category') === 'workshop' && category) {
-      category.value = 'WORKSHOP(ワークショップについて)';
+    // プラン名から分かるものは、撮影の種類も選んでおく
+    const kind = form.querySelector<HTMLSelectElement>('#family-0');
+    if (kind && fromTopic === 'family') {
+      const hit = [['肖像', 'いまの肖像'], ['振袖', '成人式']].find(([word]) => fromProgram.includes(word));
+      const option = hit && [...kind.options].find((o) => o.text.startsWith(hit[1]));
+      if (option) kind.value = option.value;
     }
   });
 </script>
