@@ -19,7 +19,7 @@ const zines = (await getCollection('zines', ({ data }) => !data.draft))
 const steps = [
   { no: '01', title: '写真を並べる', text: '写真を入れて、見開きごとに並べ方を選びます。余白を残したり、見開きいっぱいに広げたり。大きさはA6横とA5縦の2種類です。' },
   { no: '02', title: 'めくって確かめる', text: '印刷する前に、画面の上で一冊をめくって確かめられます。順番を入れ替えながら、しっくりくる流れを探します。' },
-  { no: '03', title: '刷って、綴じる', text: '印刷はOPOTOで承ります。刷り上がったら、切って、折って、綴じる。のり留めと和綴じから選べて、作り方はZINE KITの中で見られます。' },
+  { no: '03', title: '刷って、綴じる', text: '印刷して、切って、折って、綴じる。のり留めと和綴じから選べます。ご自分で綴じることも、OPOTOで仕上げることもできます。' },
 ];
 const sendSteps = [
   'ZINE KITの「製本プレビュー」を開き、「共有用に書き出す」を押します。',
@@ -80,15 +80,15 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
       <div class="reveal print mt-14 md:mt-16">
         <div class="p-5 md:p-8 md:flex md:items-center md:justify-between md:gap-10">
           <div>
-            <h3 class="font-heading-ja text-[17px] md:text-lg tracking-[0.15em]">印刷は、OPOTOで。</h3>
-            <p class="mt-3 text-[13px] leading-[2] text-ink/75">ZINE KITの「保存」で作ったファイルをお持ちください。<br class="hidden md:block" />ZINEに合う紙に、顔料インクで一冊分をお刷りします。プリンターがなくても大丈夫です。</p>
+            <h3 class="font-heading-ja text-[17px] md:text-lg tracking-[0.15em]">印刷と製本は、OPOTOで。</h3>
+            <p class="mt-3 text-[13px] leading-[2] text-ink/75">ZINE KITの「保存」で作ったファイルをお持ちください。<br class="hidden md:block" />ZINEに合う紙に顔料インクで刷り、カットして、糊付けや和綴じで一冊に仕上げます。<br class="hidden md:block" />プリンターや道具がなくても大丈夫です。</p>
             <p class="mt-4 text-[13px] leading-[2]"><span class="text-muted mr-3">料金の目安</span>A6サイズ・写真20枚ほどで <span class="font-heading-ja text-[17px] tracking-wider">¥4,000〜</span></p>
-            <p class="text-xs leading-[2] text-muted">※ページ数や紙の種類によって変わります。</p>
+            <p class="text-xs leading-[2] text-muted">※ページ数や紙の種類によって変わります。<br />※ワークショップで一緒に作る場合は、4時間ほどかかります。2日に分けるなど、ご都合に合わせて進められます。</p>
           </div>
           <a href="/workshop/#zine-book" class="mt-5 md:mt-0 shrink-0 inline-flex items-center gap-2 text-[13px] tracking-wider group"><span class="transition-transform group-hover:translate-x-1">→</span> 一緒に作るワークショップ</a>
         </div>
       </div>
-      <p class="reveal mt-6 text-xs leading-[2] text-muted">※ご自宅で印刷することもできます。その場合は、A4のフチなし印刷ができるプリンターをお使いください。</p>
+      <p class="reveal mt-6 text-xs leading-[2] text-muted">※ご自宅で印刷・製本することもできます。作り方はZINE KITの中で見られます。印刷には、A4のフチなし印刷ができるプリンターをお使いください。</p>
     </div>
   </section>
 
