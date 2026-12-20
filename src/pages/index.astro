@@ -89,7 +89,7 @@ const slideClass = 'pp-slide absolute inset-0 h-full w-full object-cover transit
 
 const label = 'flex items-center gap-2 font-heading-en text-xs tracking-[0.25em]';
 const labelJa = 'font-heading-ja text-xs tracking-[0.2em] opacity-60 ml-2';
-// 「できること」以降は、ヒーローの控えめなトーンに合わせて小さめに
+// Service欄以降は、ヒーローの控えめなトーンに合わせて小さめに
 const headingJa = 'font-heading-ja text-xl md:text-2xl leading-snug tracking-[0.25em] mt-4';
 const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group';
 const arrow = 'transition-transform group-hover:translate-x-1';
@@ -157,7 +157,7 @@ const arrow = 'transition-transform group-hover:translate-x-1';
   <section class="bg-sumi text-paper py-20 md:py-28 overflow-hidden">
     <div class="max-w-5xl mx-auto px-6 md:px-10">
       <p class={`reveal ${label} text-white/70`}><span class="pp-dot"></span>Service</p>
-      <h2 class={`reveal ${headingJa}`}>できること</h2>
+      <h2 class={`reveal ${headingJa}`}>撮る、残す、飾る、学ぶ。</h2>
     </div>
 
     {services.map((s, i) => (

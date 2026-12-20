@@ -6,7 +6,7 @@ import { Image } from 'astro:assets';
 import aboutConcept from '../assets/photos/about-concept.jpg';
 import { printsLive } from '../data/launch';
 
-// TOPの「できること」と同じ4項目・同じ順番
+// TOPのService欄と同じ4項目・同じ順番
 const services = [
   {
     en: 'Photography',
@@ -66,7 +66,7 @@ const services = [
   <!-- SERVICE（灰白） -->
   <section class="bg-surface py-20 md:py-28">
     <div class="max-w-5xl mx-auto px-6 md:px-10">
-      <SectionHead en="Service" ja="できること" />
+      <SectionHead en="Service" ja="撮る、残す、飾る、学ぶ。" />
       <div class="mt-10 md:mt-14 grid md:grid-cols-2 gap-6">
         {services.map((b) => (
           <a href={b.href} class="reveal print group block">
