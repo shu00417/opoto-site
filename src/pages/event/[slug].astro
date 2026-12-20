@@ -54,6 +54,7 @@ const statusLabel: Record<string, string> = {
       <p class="flex items-center gap-2 font-heading-en text-xs tracking-[0.25em] text-ink/80"><span class="pp-dot"></span>{statusLabel[data.status]}</p>
       <h1 class="font-heading-ja text-xl md:text-2xl leading-snug tracking-[0.2em] mt-4">{data.title}</h1>
       {data.period && <p class="mt-2 font-heading-en text-[15px] tracking-wider">{data.period}</p>}
+      {data.status === 'past' && <p class="mt-4 text-[13px] text-bengara">このワークショップは終了しました。</p>}
 
       {paragraphs.length > 0 && (
         <div class="mt-8 pt-8 border-t border-ink/15 space-y-5">

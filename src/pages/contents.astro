@@ -26,7 +26,7 @@ const series = [
     lead: '写真とともにある暮らしの風景をお届けする連載です。',
     items: bySeries('photolife'),
   },
-];
+].filter((s) => s.items.length > 0); // 記事がない連載は欄ごと隠す（記事を追加すると自動で出る）
 
 const noteHref = (note?: string) => note ?? 'https://note.com/opoto_tottori';
 ---

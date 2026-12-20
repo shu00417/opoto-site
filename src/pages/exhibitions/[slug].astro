@@ -24,7 +24,8 @@ const paragraphs = data.description
   ? data.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
   : [];
 
-const noteUrl = data.note || 'https://note.com/opoto_tottori';
+// note記事のURLが登録されている展示だけ、リンクを出す
+const noteUrl = data.note;
 
 const statusLabel: Record<string, string> = {
   current: 'Now on view　開催中',
@@ -68,9 +69,9 @@ const statusLabel: Record<string, string> = {
         </div>
       )}
 
-      <div class="mt-10 flex flex-col items-start gap-4">
+      {noteUrl && <div class="mt-10 flex flex-col items-start gap-4">
         <a href={noteUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group"><span class="transition-transform group-hover:translate-x-1">→</span> note でアーカイブを見る</a>
-      </div>
+      </div>}
     </div>
   </section>
 
