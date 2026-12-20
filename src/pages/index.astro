@@ -1,18 +1,29 @@
 ---
+// TOPページ（紙・プリントのトーン、2026-12 リニューアル）
 import Layout from '../layouts/Layout.astro';
-import { Image } from 'astro:assets';
-import topBand1 from '../assets/photos/slide-1.jpg';
-import topBand2 from '../assets/photos/slide-2.jpg';
-import topBand3 from '../assets/photos/slide-3.jpg';
-import topBand4 from '../assets/photos/slide-4.jpg';
-import studioCard from '../assets/photos/studio-card.jpg';
-import galleryCard from '../assets/photos/gallery-card.jpg';
+import ContactCta from '../components/ContactCta.astro';
+import { Image, getImage } from 'astro:assets';
+import heroPc1 from '../assets/photos/hero/hero-pc-1.jpg';
+import heroPc2 from '../assets/photos/hero/hero-pc-2.jpg';
+import heroPc3 from '../assets/photos/hero/hero-pc-3.jpg';
+import heroPc4 from '../assets/photos/hero/hero-pc-4.jpg';
+import heroPc5 from '../assets/photos/hero/hero-pc-5.jpg';
+import heroSp1 from '../assets/photos/hero/hero-sp-1.jpg';
+import heroSp2 from '../assets/photos/hero/hero-sp-2.jpg';
+import studioHero from '../assets/photos/studio-hero.jpg';
+import topBand2 from '../assets/photos/top-band-2.jpg';
+import galleryHero from '../assets/photos/gallery-hero.jpg';
+import galleryRoom from '../assets/photos/gallery-card.jpg';
+import galleryPrint from '../assets/photos/gallery-print.jpg';
+import wsBook from '../assets/photos/workshop-card-4.jpg';
+import wsPrint from '../assets/photos/workshop-card-5.jpg';
+import wsFrame from '../assets/photos/workshop-card-3.jpg';
+import { printsLive } from '../data/launch';
 import { getCollection } from 'astro:content';
 import { workItems } from '../data/works';
 
-// 開催中 → NEXT → UPCOMING の順（同じ状態なら会期順）で先頭の1件を、TOPの「CURRENT EXHIBITION」に出す。該当がなければ欄ごと非表示。
 const exhibitionOrder: Record<string, number> = { current: 0, next: 1, upcoming: 2 };
-const exhibitionLabel: Record<string, string> = { current: '開催中', next: 'NEXT', upcoming: 'UPCOMING' };
+const exhibitionLabel: Record<string, string> = { current: 'Now on view', next: 'Next exhibition', upcoming: 'Upcoming' };
 const featuredExhibition = (await getCollection('exhibitions', ({ data }) => !data.draft))
   .filter((e) => e.data.status !== 'past')
   .sort((a, b) => {
@@ -21,251 +32,308 @@ const featuredExhibition = (await getCollection('exhibitions', ({ data }) => !da
   })[0];
 const featuredCover = featuredExhibition?.data.image ?? featuredExhibition?.data.images?.[0];
 
+const worries = [
+  '子どもの記念写真を撮ってほしいけど、かしこまらず自然な雰囲気で撮ってほしい。',
+  'ヘアセットもまとめて、一緒に撮影をお願いしたい。',
+  'スマホに写真が溜まっているけど、プリントしたことがない。',
+  '自分の作品を誰かに見てもらいたいけど、展示の経験がない。',
+  '自分の撮った写真を飾ってみたいけど、額装や展示方法が分からない。',
+  '写真展をやってみたいけど、何から始めればいいか分からない。',
+  'お気に入りの写真を使って、何か形にしてみたい。',
+];
+
+const services = [
+  {
+    en: 'Photography',
+    ja: '撮る',
+    title: '特別な日も、<br />そうじゃない日も。',
+    text: '成人式の前撮りから家族写真まで。一人ひとりの「今」を、丁寧な対話と光を活かした撮影で残します。スタジオでもロケーションでも、あなたらしい一枚を。',
+    href: '/studio/',
+    main: studioHero,
+    sub: topBand2,
+  },
+  ...(printsLive ? [{
+    en: 'Prints',
+    ja: '残す',
+    title: '撮って終わり、ではなく。<br />手に取れる一枚まで。',
+    text: '写真を紙に刷り、額に収め、綴じて、手に取れるかたちに仕上げます。撮影したお写真はもちろん、お手持ちのデータからのご依頼も承ります。',
+    href: '/prints/',
+    main: galleryPrint,
+    sub: wsBook,
+  }] : []),
+  {
+    en: 'Gallery',
+    ja: '飾る',
+    title: 'さまざまな写真と、<br />その表現に出会う。',
+    text: '写真作品の展示を通じて、作家それぞれの視点や表現と出会えるギャラリーです。',
+    href: '/gallery/',
+    main: galleryHero,
+    sub: galleryRoom,
+  },
+  {
+    en: 'Workshop',
+    ja: '学ぶ',
+    title: '写真を知る、<br />楽しむ、考える。',
+    text: '「カメラを始めたい、始めたばかり」の方から、展示やZine・Book制作を目指す方まで。目的に合ったワークショップで、自分のペースで写真と向き合う時間をご用意しています。',
+    href: '/workshop/',
+    main: wsPrint,
+    sub: wsFrame,
+  },
+];
+
+// ヒーロー写真。横長の画面（PC・横向きタブレット）は16:9、縦長の画面（スマホ・縦向きタブレット）は9:16。
+// 1枚目は両方に共通の枠で、画面の向きに合う方だけを読み込む。2枚目以降はそれぞれの組で切り替える。
+const heroLand = [heroPc2, heroPc3, heroPc4, heroPc5];
+const heroPort = [heroSp2];
+const heroFirstPort = await getImage({ src: heroSp1, width: 1080, quality: 82 });
+const slideClass = 'pp-slide absolute inset-0 h-full w-full object-cover transition-opacity duration-[3000ms] opacity-0';
+
+const label = 'flex items-center gap-2 font-heading-en text-xs tracking-[0.25em]';
+const labelJa = 'font-heading-ja text-xs tracking-[0.2em] opacity-60 ml-2';
+// 「できること」以降は、ヒーローの控えめなトーンに合わせて小さめに
+const headingJa = 'font-heading-ja text-xl md:text-2xl leading-snug tracking-[0.25em] mt-4';
+const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group';
+const arrow = 'transition-transform group-hover:translate-x-1';
 ---
 
-<Layout title="Photo and Culture OPOTO">
-  <!-- HERO IMAGE -->
-  <section class="px-6 mt-6 md:mt-8">
-    <div id="hero-slideshow" class="relative max-w-6xl mx-auto aspect-[16/9] overflow-hidden group">
-      <Image src={topBand1} alt="" width={1200} quality={85} loading="eager" fetchpriority="high" class="hero-slide absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000" />
-      <Image src={topBand4} alt="" width={1200} quality={85} class="hero-slide absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" />
-      <Image src={topBand2} alt="" width={1200} quality={85} class="hero-slide absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" />
-      <Image src={topBand3} alt="" width={1200} quality={85} class="hero-slide absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" />
-
-      <button
-        type="button"
-        data-prev
-        aria-label="前の画像"
-        class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-base/70 text-ink opacity-70 hover:opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        data-next
-        aria-label="次の画像"
-        class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-base/70 text-ink opacity-70 hover:opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-
-      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
-        <span class="hero-dot h-1.5 w-6 rounded-full bg-base transition-opacity duration-300 opacity-100"></span>
-        <span class="hero-dot h-1.5 w-6 rounded-full bg-base transition-opacity duration-300 opacity-40"></span>
-        <span class="hero-dot h-1.5 w-6 rounded-full bg-base transition-opacity duration-300 opacity-40"></span>
-        <span class="hero-dot h-1.5 w-6 rounded-full bg-base transition-opacity duration-300 opacity-40"></span>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    const root = document.getElementById('hero-slideshow');
-    if (root) {
-      const slides = Array.from(root.querySelectorAll<HTMLElement>('.hero-slide'));
-      const dots = Array.from(root.querySelectorAll<HTMLElement>('.hero-dot'));
-      let index = 0;
-      let timer: ReturnType<typeof setInterval>;
-
-      const show = (i: number) => {
-        slides.forEach((slide, idx) => {
-          slide.classList.toggle('opacity-100', idx === i);
-          slide.classList.toggle('opacity-0', idx !== i);
-        });
-        dots.forEach((dot, idx) => {
-          dot.classList.toggle('opacity-100', idx === i);
-          dot.classList.toggle('opacity-40', idx !== i);
-        });
-        index = i;
-      };
-
-      const next = () => show((index + 1) % slides.length);
-      const prev = () => show((index - 1 + slides.length) % slides.length);
-
-      const resetAutoplay = () => {
-        clearInterval(timer);
-        timer = setInterval(next, 5000);
-      };
-
-      root.querySelector('[data-next]')?.addEventListener('click', () => {
-        next();
-        resetAutoplay();
-      });
-      root.querySelector('[data-prev]')?.addEventListener('click', () => {
-        prev();
-        resetAutoplay();
-      });
-
-      resetAutoplay();
-    }
-  </script>
-
-  <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 pt-8 md:pt-16 pb-8 md:pb-16 text-center">
-    <div class="max-w-2xl mx-auto space-y-4 text-muted leading-relaxed">
-      <p>OPOTOはスタジオとギャラリーを通して、<br />地域の方々が気軽に写真と向き合える場所です。</p>
-      <p>暮らしの中にある写真の楽しさや価値に触れられる、<br class="hidden md:inline" />身近な「写真の入口」でありたいと考えています。</p>
-    </div>
-
-    <ul class="mt-8 max-w-2xl mx-auto space-y-2 text-muted leading-relaxed">
-      <li>写真を始めるきっかけを</li>
-      <li>展示を初めて見るきっかけを</li>
-      <li>誰かの作品に触れるきっかけを</li>
-      <li>家族写真を残すきっかけを</li>
-      <li>街を見つめ直すきっかけを</li>
-    </ul>
-
-    <div class="mt-8">
-      <h1 class="font-heading-ja text-lg md:text-4xl leading-tight tracking-tight whitespace-nowrap">
-        "日常の中に、小さなきっかけを"
-      </h1>
-
-      <p class="mt-8 text-muted leading-relaxed">これが私たちの合言葉です。</p>
-    </div>
-  </section>
-
-  <!-- 2事業への導線 -->
-  <section class="max-w-6xl mx-auto px-6 py-24 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-8">SERVICE</h2>
-    <div class="grid md:grid-cols-2 gap-px bg-line border border-line">
-    <a
-      href="/studio/"
-      class="group relative flex flex-col justify-between min-h-[420px] md:min-h-[480px] p-12 overflow-hidden"
-    >
+<Layout overlayHeader title="Photo and Culture OPOTO">
+  <!-- HERO：ライト版と同じ（切り替えはゆっくりめ） -->
+  <section id="pp-hero" class="relative z-[85] h-[88vh] md:h-screen min-h-[520px] overflow-hidden bg-ink">
+    <picture>
+      <source media="(orientation: portrait)" srcset={heroFirstPort.src} />
       <Image
-        src={studioCard}
+        src={heroPc1}
         alt=""
-        width={800}
-        quality={85}
-        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        width={2000}
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+        class="pp-slide pp-first absolute inset-0 h-full w-full object-cover transition-opacity duration-[3000ms] opacity-100"
       />
-      <div class="absolute inset-0 bg-ink/45 group-hover:bg-ink/35 transition-colors"></div>
-      <span class="relative font-heading-en text-sm tracking-widest text-white">PHOTOGRAPHY</span>
-      <div class="relative">
-        <span class="inline-flex items-center gap-2 text-sm font-heading-en text-white group-hover:gap-3 transition-all">
-          VIEW MORE &rarr;
-        </span>
+    </picture>
+    <div class="hero-land">
+      {heroLand.map((src) => <Image src={src} alt="" width={2000} quality={82} loading="lazy" class={slideClass} />)}
+    </div>
+    <div class="hero-port">
+      {heroPort.map((src) => <Image src={src} alt="" width={1080} quality={82} loading="lazy" class={slideClass} />)}
+    </div>
+    <!-- 写真の明るさはそのまま。影は文字が重なる下端と、メニューがある上端の細い帯だけ -->
+    <div class="absolute inset-x-0 bottom-0 h-44 md:h-52 bg-gradient-to-t from-[#1f1c18]/50 to-transparent"></div>
+    <div class="absolute inset-x-0 top-0 h-28 md:h-32 bg-gradient-to-b from-[#1f1c18]/40 to-transparent"></div>
+
+    <!-- 文字は最小限。プリントの余白に入れる書き込みのように（見出し案C） -->
+    <div class="pp-hero-text absolute inset-x-0 bottom-0 px-6 md:px-10 pb-10 md:pb-12 text-white">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 border-t border-white/40 pt-5">
+        <p class="font-logo text-[11px] md:text-sm tracking-[0.45em]">PHOTO AND CULTURE OPOTO</p>
+        <h2 class="font-heading-ja text-xs md:text-sm tracking-[0.25em]">鳥取・川端の、写真のスタジオとギャラリー</h2>
       </div>
-    </a>
-    <a
-      href="/gallery/"
-      class="group relative flex flex-col justify-between min-h-[420px] md:min-h-[480px] p-12 overflow-hidden"
-    >
-      <Image
-        src={galleryCard}
-        alt=""
-        width={800}
-        quality={85}
-        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-      />
-      <div class="absolute inset-0 bg-ink/45 group-hover:bg-ink/35 transition-colors"></div>
-      <span class="relative font-heading-en text-sm tracking-widest text-white">GALLERY</span>
-      <div class="relative">
-        <span class="inline-flex items-center gap-2 text-sm font-heading-en text-white group-hover:gap-3 transition-all">
-          VIEW MORE &rarr;
-        </span>
-      </div>
-    </a>
     </div>
   </section>
 
-  <!-- CURRENT EXHIBITION -->
+  <!-- CONCEPT（灰白） -->
+  <section class="bg-surface overflow-hidden">
+    <div class="max-w-6xl mx-auto px-6 md:px-10 py-24 md:py-40 grid md:grid-cols-[auto_minmax(0,1fr)] gap-14 md:gap-24">
+      <div class="reveal">
+        <p class={`${label} mb-8 md:mb-10`}><span class="pp-dot"></span>Concept<span class={labelJa}>はじめに</span></p>
+        <h1 class="font-heading-ja text-xl md:text-[1.75rem] leading-[1.9] md:leading-[2.1] tracking-[0.14em] md:[writing-mode:vertical-rl] md:h-[19em]">
+          OPOTOは、写真にまつわる<br />ちょっとした困りごとを<br class="md:hidden" />相談できる場所です。
+        </h1>
+      </div>
+
+      <div class="reveal md:pt-20">
+        <p class="font-heading-ja text-sm tracking-wider text-ink/70">例えば、こんなことはありませんか？</p>
+        <ul class="mt-8 space-y-4 font-heading-ja text-sm md:text-[15px] leading-loose tracking-wide">
+          {worries.map((w) => <li>「{w.replace(/。$/, '')}」</li>)}
+        </ul>
+        <p class="mt-10 text-sm leading-loose text-ink/70">
+          ここに挙げたこと以外でも、写真にまつわることならお気軽にご相談ください。<br class="hidden md:inline" />
+          OPOTOでは、撮影・プリント・展示など、写真に関するさまざまなご相談をお受けしています。
+        </p>
+        <a href="/contact/" class={`${more} mt-10`}><span class={arrow}>→</span> Contact</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICE（墨）：写真はプリントのように白い余白付き -->
+  <section class="bg-sumi text-paper py-20 md:py-28 overflow-hidden">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <p class={`reveal ${label} text-white/70`}><span class="pp-dot"></span>Service</p>
+      <h2 class={`reveal ${headingJa}`}>できること</h2>
+    </div>
+
+    {services.map((s, i) => (
+      <div class="max-w-5xl mx-auto px-6 md:px-10 mt-16 md:mt-24 grid md:grid-cols-12 gap-8 md:gap-6 items-center">
+        <div class:list={['relative md:col-span-6 pb-[9%]', i % 2 === 1 && 'md:order-2 md:col-start-7']}>
+          <div class:list={['reveal-img print print-dark w-[76%]', i % 2 === 1 ? 'ml-auto rotate-[0.5deg]' : '-rotate-[0.5deg]']}>
+            <Image src={s.main} alt="" width={900} quality={80} class="w-full aspect-[4/5] object-cover" />
+          </div>
+          <div class:list={['reveal-img print print-dark absolute bottom-0 w-[38%]', i % 2 === 1 ? 'left-0 -rotate-[1.5deg]' : 'right-0 rotate-[1.5deg]']}>
+            <Image src={s.sub} alt="" width={500} quality={80} class="w-full aspect-[4/5] object-cover" />
+          </div>
+        </div>
+        <div class:list={['reveal md:col-span-5 pt-4 md:pt-0', i % 2 === 1 ? 'md:order-1 md:col-start-1' : 'md:col-start-8']}>
+          <p class="flex items-center gap-3 font-heading-en text-xs tracking-[0.25em] text-white/55">
+            0{i + 1}<span class="h-px w-6 bg-white/30"></span>{s.en}
+            <span class="font-heading-ja tracking-[0.4em] text-[#c9a79c]">{s.ja}</span>
+          </p>
+          <h3 class="font-heading-ja text-lg md:text-xl leading-relaxed tracking-[0.15em] mt-4" set:html={s.title} />
+          <p class="mt-4 text-[13px] leading-[2] text-white/70">{s.text}</p>
+          <a href={s.href} class={`${more} mt-6`}><span class={arrow}>→</span> View More</a>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <!-- EXHIBITION（生成り）：告知画像を一枚のプリントとして置く -->
   {featuredExhibition && (
-    <section class="max-w-6xl mx-auto px-6 py-24 border-t-[0.5px] border-line">
-      <h2 class="font-heading-en text-2xl tracking-wide mb-8">CURRENT EXHIBITION</h2>
-      <a
-        href="/exhibitions/"
-        class="group grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8 md:gap-12 items-center"
-      >
-        <div class="bg-surface border border-line overflow-hidden max-w-[320px]">
-          {featuredCover ? (
-            <img src={featuredCover} alt={featuredExhibition.data.title} class="w-full h-auto" loading="lazy" />
-          ) : (
-            <div class="aspect-[4/3] w-full flex items-center justify-center text-muted text-sm">準備中</div>
-          )}
+    <section class="overflow-hidden">
+      <div class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28 grid md:grid-cols-12 gap-10 md:gap-8 items-center">
+        <div class="reveal md:col-span-4">
+          <p class={label}><span class="pp-dot"></span>Exhibition</p>
+          <h2 class={headingJa}>展示のご案内</h2>
+          <p class="mt-4 text-[13px] leading-[2] text-ink/70">OPOTOギャラリーで開催する<br class="hidden md:inline" />展覧会のご案内です。</p>
+          <a href="/exhibitions/" class={`${more} mt-6`}><span class={arrow}>→</span> All Exhibitions</a>
         </div>
-        <div>
-          <span class="font-heading-en text-xs tracking-widest text-muted">
-            {exhibitionLabel[featuredExhibition.data.status]}
-          </span>
-          <h3 class="font-heading-ja text-2xl mt-3 mb-4">{featuredExhibition.data.title}</h3>
-          {featuredExhibition.data.period && (
-            <p class="text-sm text-muted mb-8">{featuredExhibition.data.period}</p>
-          )}
-          <span class="inline-flex items-center gap-2 text-sm font-heading-en group-hover:gap-3 transition-all">
-            VIEW MORE &rarr;
-          </span>
+        <a href="/exhibitions/" class="md:col-span-5 relative block group py-3 mx-4 md:mx-0">
+          <span class="absolute inset-x-6 inset-y-0 bg-[#ddd7cb] rotate-[2.5deg] shadow-[0_10px_30px_-10px_rgba(60,45,30,0.3)]" aria-hidden="true"></span>
+          <div class="reveal-img print relative -rotate-[1deg] transition-transform duration-700 group-hover:rotate-0">
+            {featuredCover ? (
+              <img src={featuredCover} alt={featuredExhibition.data.title} loading="lazy" class="w-full h-auto" />
+            ) : (
+              <div class="aspect-[4/3] bg-surface"></div>
+            )}
+          </div>
+        </a>
+        <div class="reveal md:col-span-3">
+          <p class="font-heading-en text-xs tracking-[0.25em] text-ink/55">{exhibitionLabel[featuredExhibition.data.status]}</p>
+          {featuredExhibition.data.period && <p class="mt-3 font-heading-en text-[15px] tracking-wider">{featuredExhibition.data.period}</p>}
+          <p class="font-heading-ja text-lg md:text-xl leading-relaxed tracking-[0.15em] mt-1">{featuredExhibition.data.title}</p>
         </div>
-      </a>
+      </div>
     </section>
   )}
 
-  <!-- WORKS -->
-  <section class="max-w-6xl mx-auto px-6 py-24 border-t-[0.5px] border-line">
-    <div class="flex items-end justify-between mb-8">
-      <h2 class="font-heading-en text-2xl tracking-wide">WORKS</h2>
-      <a href="/studio/#works" class="text-sm font-heading-en text-muted hover:text-ink transition-colors">VIEW ALL &rarr;</a>
-    </div>
-    <p class="text-muted mb-8">OPOTOがこれまで関わらせていただいた、撮影の記録です。</p>
-    <div id="works-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {workItems.map(({ img, title, note }) => (
-        <button
-          type="button"
-          data-works-item
-          data-lightbox-trigger
-          data-image={img.src}
-          data-title={title}
-          data-description={note}
-          aria-label={title ? `${title}（画像を拡大表示）` : '画像を拡大表示'}
-          class="group block w-full text-left hidden"
-        >
-          <div class="relative aspect-[4/5] bg-surface border border-line overflow-hidden">
-            <Image
-              src={img}
-              alt={title}
-              width={600}
-              quality={80}
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
-            />
-            {title && (
-              <span class="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/60 px-3 py-2 text-xs leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                {title}
+  <!-- WORKS（灰白）：テーブルに並べたプリントのように -->
+  <section class="bg-surface py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <div class="reveal flex items-end justify-between gap-6">
+        <div>
+          <p class={label}><span class="pp-dot"></span>Works</p>
+          <h2 class={headingJa}>撮影の記録</h2>
+        </div>
+        <a href="/studio/#works" class={`${more} shrink-0`}><span class={arrow}>→</span> View More</a>
+      </div>
+      <p class="reveal mt-4 text-[13px] text-ink/70">OPOTOがこれまで関わらせていただいた、撮影の記録です。</p>
+
+      <div id="works-scatter" class="works-scatter mt-10 md:mt-14">
+        {workItems.map(({ img, title, note }) => (
+          <button
+            type="button"
+            data-works-item
+            data-lightbox-trigger
+            data-image={img.src}
+            data-title={title}
+            data-description={note}
+            aria-label={title ? `${title}（画像を拡大表示）` : '画像を拡大表示'}
+            class="works-item group block w-full text-left hidden"
+          >
+            <span class="print block">
+              <span class="works-frame block overflow-hidden">
+                <Image src={img} alt={title} width={700} quality={80} loading="lazy" class="h-full w-full object-cover" />
               </span>
-            )}
-          </div>
-        </button>
-      ))}
+            </span>
+            {title && <span class="mt-3 block font-heading-en text-xs italic tracking-wide text-ink/55">{title}</span>}
+          </button>
+        ))}
+      </div>
     </div>
     <script>
       import { pickWorks } from '../scripts/pick-works';
-      pickWorks('[data-works-item]', 4, 'opoto-top-works-last');
+      pickWorks('[data-works-item]', 6, 'opoto-top-works-last');
+      const grid = document.getElementById('works-scatter');
+      if (grid) {
+        const shown = Array.from(grid.querySelectorAll<HTMLElement>('[data-works-item]:not(.hidden)'));
+        shown.reverse().forEach((el) => grid.prepend(el));
+      }
     </script>
   </section>
 
-  <!-- ABOUT -->
-  <section class="max-w-6xl mx-auto px-6 py-24 border-t-[0.5px] border-line">
-    <div class="max-w-2xl">
-      <h2 class="font-heading-en text-2xl tracking-wide mb-8">ABOUT</h2>
-      <p class="text-muted mb-8">OPOTOという名前に込めた想い。</p>
-      <a href="/about/" class="inline-flex items-center gap-2 text-sm font-heading-en hover:gap-3 transition-all">
-        ABOUT OPOTO &rarr;
-      </a>
-    </div>
-    <div class="max-w-2xl mt-12">
-      <div class="aspect-video w-full">
-        <iframe
-          class="w-full h-full"
-          src="https://www.youtube.com/embed/YQf5N7866X4"
-          title="【とっとりIJU人】Photo and Culture OPOTO　取材していただきました。"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-        ></iframe>
+  <!-- ABOUT（墨）：左に見出し、右に取材動画 -->
+  <section class="bg-sumi text-paper">
+    <div class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28 grid md:grid-cols-12 gap-10 md:gap-8 items-center">
+      <div class="reveal md:col-span-5">
+        <p class={`${label} text-white/70`}><span class="pp-dot"></span>About</p>
+        <h2 class={headingJa}>OPOTOという名前に<br />込めた想い。</h2>
+        <a href="/about/" class={`${more} mt-6`}><span class={arrow}>→</span> About OPOTO</a>
       </div>
-      <p class="text-muted text-sm mt-4">「とっとりIJU人」にてOPOTOを取材していただきました。</p>
+      <div class="reveal md:col-span-7 md:col-start-6 md:pl-2">
+        <div class="aspect-video w-full">
+          <iframe
+            class="w-full h-full"
+            src="https://www.youtube.com/embed/YQf5N7866X4"
+            title="【とっとりIJU人】Photo and Culture OPOTO　取材していただきました。"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <p class="mt-3 text-xs text-white/60">「とっとりIJU人」にてOPOTOを取材していただきました。</p>
+      </div>
     </div>
   </section>
+
+  <ContactCta />
+
+  <script>
+    // 画面の向き（縦長／横長）に合う組の写真だけを、ゆっくり切り替える
+    const portrait = window.matchMedia('(orientation: portrait)');
+    const first = document.querySelector<HTMLElement>('#pp-hero .pp-first');
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const start = () => {
+      if (timer) clearInterval(timer);
+      const set = document.querySelector('#pp-hero ' + (portrait.matches ? '.hero-port' : '.hero-land'));
+      const slides = [first, ...Array.from(set?.querySelectorAll<HTMLElement>('.pp-slide') ?? [])].filter(Boolean) as HTMLElement[];
+      document.querySelectorAll<HTMLElement>('#pp-hero .pp-slide').forEach((el) => el.classList.replace('opacity-100', 'opacity-0'));
+      first?.classList.replace('opacity-0', 'opacity-100');
+      let current = 0;
+      if (slides.length > 1) {
+        timer = setInterval(() => {
+          slides[current].classList.replace('opacity-100', 'opacity-0');
+          current = (current + 1) % slides.length;
+          slides[current].classList.replace('opacity-0', 'opacity-100');
+        }, 7000);
+      }
+    };
+    start();
+    portrait.addEventListener('change', start);
+  </script>
+
+  <style>
+    /* ヒーローの文字：明るい写真の上でも読めるよう、ごく薄い影 */
+    .pp-hero-text { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
+
+    /* ヒーロー：縦長の画面では縦位置の写真の組、横長の画面では横位置の写真の組を使う */
+    .hero-port { display: none; }
+    @media (orientation: portrait) {
+      .hero-land { display: none; }
+      .hero-port { display: block; }
+    }
+
+    /* WORKS：同じ大きさのプリントを、机に並べたように詰めて置く（スマホ2列・PC3列） */
+    .works-scatter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+    .works-scatter .works-frame { aspect-ratio: 4 / 5; }
+    .works-scatter > :nth-child(1) .print { transform: rotate(-0.8deg); }
+    .works-scatter > :nth-child(2) .print { transform: rotate(0.6deg); }
+    .works-scatter > :nth-child(3) .print { transform: rotate(0.9deg); }
+    .works-scatter > :nth-child(4) .print { transform: rotate(-0.5deg); }
+    .works-scatter > :nth-child(5) .print { transform: rotate(-1deg); }
+    .works-scatter > :nth-child(6) .print { transform: rotate(0.7deg); }
+    .works-scatter > * .print { transition: transform 0.7s ease; }
+    .works-scatter > *:hover .print { transform: rotate(0deg) translateY(-3px); }
+    @media (min-width: 768px) {
+      .works-scatter { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+      /* 真ん中の列だけ少し下げて、整列しすぎない程度のリズムに */
+      .works-scatter > :nth-child(3n + 2) { margin-top: 1.5rem; }
+    }
+  </style>
 </Layout>

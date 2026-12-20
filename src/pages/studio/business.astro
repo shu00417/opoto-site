@@ -1,0 +1,221 @@
+---
+// 【公開前・確認用】法人・個人事業主向けの撮影プラン。
+// 料金は 2026-12-18 に確定した修正案（Obsidian / OPOTO「OPOTO_撮影サービス_引き継ぎ.md」）。公開まで .git/info/exclude で除外中。
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import PlanList from '../../components/PlanList.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import heroImg from '../../assets/photos/service_work/025.jpg';
+import ex1 from '../../assets/photos/service_work/024.jpg';
+import ex2 from '../../assets/photos/service_work/022.jpg';
+import ex3 from '../../assets/photos/service_work/029.jpg';
+import ex4 from '../../assets/photos/service_work/034.jpg';
+
+const examples = [
+  { img: ex1, label: '商品' },
+  { img: ex2, label: 'プロフィール' },
+  { img: ex3, label: 'ものづくりの手元' },
+  { img: ex4, label: '作業風景' },
+];
+
+// 法人：月額プラン（3ヶ月以上の継続が条件の割引価格なので、単発より割安でよい）
+const companyMonthly = [
+  { name: '月額ライト', price: '¥30,000 / 月', time: '月1回・2時間', deliver: '30カット' },
+  { name: '月額スタンダード', price: '¥55,000 / 月', time: '月2回・計4時間', deliver: '60カット＋SNS素材', featured: true },
+  { name: '月額プラス', price: '¥88,000 / 月', time: '月2〜3回・計6時間', deliver: '80カット＋短尺動画' },
+];
+// 法人：単発撮影（同じ時間の個人向け料金＝撮影ページ以上にする）
+const companySpot = [
+  { name: '1時間撮影', price: '¥33,000', time: '1時間', deliver: '30カット' },
+  { name: '半日撮影', price: '¥66,000', time: '3時間', deliver: '80カット' },
+  { name: '1日撮影', price: '¥110,000', time: '6時間', deliver: '150カット' },
+  { name: '社員プロフィール', price: '¥44,000', deliver: '10名まで・1人2カット', note: '追加1名 ¥3,300' },
+  { name: '商品撮影（白背景）', price: '¥27,500', deliver: '10点', note: '追加1点 ¥2,200' },
+];
+// 個人事業主
+const soloPlans = [
+  { name: 'スモールビジネスパック', price: '¥44,000', time: '2時間', deliver: '35カット', note: 'プロフィール＋商品5点＋店内をまとめて。単品でのご依頼より ¥25,300 お得です。', featured: true },
+  { name: 'プロフィール撮影', price: '¥19,800', time: '45分', deliver: '補正込み10カット' },
+  { name: '商品撮影', price: '¥16,500', deliver: '5点', note: '追加1点 ¥2,200' },
+  { name: '店内・SNS素材', price: '¥33,000', time: '1.5時間', deliver: '30カット' },
+  { name: 'ミニ月額', price: '¥22,000 / 月', time: '月1回・1時間', deliver: '20カット', note: '最低3ヶ月から' },
+];
+
+const monthlyNotes = [
+  '月額プランの最低契約期間は3ヶ月です。',
+  'その月に使わなかった撮影回数・時間は、翌月に繰り越せません。',
+  '月額のお支払いは、前月末までに当月分をお願いしています。',
+];
+
+// 共通条件（支払い・キャンセルは特商法ページ・撮影サービス利用規約とそろえる）
+const conditions = [
+  { title: '使用範囲', text: 'Webサイト・SNSでのご使用が基本です。印刷物でのご使用は+20%、広告でのご使用は+50%となります。' },
+  { title: '著作権', text: '写真の著作権は撮影者に帰属します。お客様は、使用範囲内で自由にお使いいただけます。' },
+  { title: 'お支払い', text: '法人のお客様は請求書払い（月末締め・翌月末払い）です。個人事業主のお客様は、撮影日程の確定時に店頭または銀行振込でお支払いください（内金対応可）。' },
+  { title: '出張料', text: '鳥取市内への出張料は、各プランの料金に含まれます。市外へは、距離に応じて加算します。' },
+  { title: '納期', text: '撮影データは約2週間でお渡しします。' },
+  { title: 'キャンセル', text: 'お客様都合によるキャンセルは、撮影1ヶ月前〜1週間前で撮影料金の50%、1週間前〜当日で100%を申し受けます。天候不順・体調不良の場合は無料で延期いたします。' },
+  { title: '料金・請求書', text: '表記の金額はすべて税込です。当店は適格請求書発行事業者ではありません。' },
+];
+
+const flow = [
+  { step: '01', title: 'お問い合わせ', text: '撮影したいもの・使い道・頻度をお聞かせください。' },
+  { step: '02', title: 'お打ち合わせ', text: 'プランと撮影内容、使用範囲をすり合わせます。' },
+  { step: '03', title: '撮影', text: '店舗・事務所への出張、またはスタジオで撮影します。' },
+  { step: '04', title: '納品', text: '編集したデータをお渡しします。' },
+];
+
+// 読みもの「鳥取しごとびと」の新しい順に3件（記事を足せば自動で入れ替わる）
+const shigotobito = (await getCollection('contents', ({ data }) => !data.draft && data.series === 'sigotobito'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const program = '法人・個人事業主の撮影（PHOTOGRAPHY）';
+---
+
+<Layout noindex title="法人・個人事業主の撮影プラン" description="鳥取のOPOTOによる、法人・個人事業主向けの撮影プラン。月額の定期撮影から、プロフィール・商品・店内の単発撮影まで。">
+  <!-- 公開前の目印（公開時に消す） -->
+  <div class="bg-bengara/10 border-b border-bengara/20">
+    <p class="max-w-5xl mx-auto px-6 md:px-10 py-3 text-xs text-ink/80">※公開前の確認用ページです。</p>
+  </div>
+
+  <!-- 撮影ページへ戻る -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-10 md:pt-14">
+    <a href="/studio/" class="inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider text-muted hover:text-ink transition-colors">
+      ← Photography
+    </a>
+  </section>
+
+  <!-- Hero：文章の横に写真 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-8 md:pt-12 pb-16 md:pb-24 grid md:grid-cols-12 gap-12 md:gap-10 items-center">
+    <div class="md:col-span-6">
+      <SectionHead as="h1" en="For Business" ja="法人・個人事業主の<br />みなさまへ。" />
+      <p class="reveal mt-6 text-[13px] md:text-sm leading-[2.1] text-ink/80">
+        お店や会社の「いま」を、継続して写真に残し、Webサイト・SNS・印刷物に使える形でお届けします。月に一度の定期撮影から、プロフィール・商品・店内の単発撮影まで、目的と頻度に合わせてお選びいただけます。
+      </p>
+      <div class="reveal flex flex-wrap gap-3 mt-8">
+        <a href="#company" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">法人のプラン</a>
+        <a href="#solo" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">個人事業主のプラン</a>
+      </div>
+    </div>
+    <div class="md:col-span-5 md:col-start-8">
+      <div class="reveal-img">
+        <Image src={heroImg} alt="" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 撮影できるもの：プリントを並べたように -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pb-20 md:pb-28">
+    <SectionHead en="What we shoot" ja="撮影できるもの" />
+    <div class="biz-examples mt-10 md:mt-14">
+      {examples.map((e) => (
+        <figure class="reveal">
+          <span class="print block">
+            <Image src={e.img} alt={e.label} width={600} quality={80} loading="lazy" class="w-full aspect-[4/5] object-cover" />
+          </span>
+          <figcaption class="mt-3 font-heading-ja text-xs tracking-[0.15em] text-ink/70">{e.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <a href="/studio/#works" class="reveal mt-10 inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group">
+      <span class="transition-transform group-hover:translate-x-1">→</span> 撮影の記録を見る
+    </a>
+  </section>
+
+  <!-- 法人（灰白） -->
+  <section id="company" class="bg-surface py-20 md:py-28 scroll-mt-20">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead en="For Company" ja="法人のお客様" />
+      <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">採用・広報・店舗の発信など、写真が継続して必要な会社に向けた月額プランと、単発の撮影をご用意しています。</p>
+
+      <h3 class="reveal mt-12 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Monthly　月額プラン</h3>
+      <PlanList plans={companyMonthly} suffix="（法人）" />
+      <ul class="mt-5 space-y-1 text-xs text-muted leading-relaxed">
+        {monthlyNotes.map((n) => <li>※{n}</li>)}
+      </ul>
+
+      <h3 class="reveal mt-14 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Single　単発撮影</h3>
+      <PlanList plans={companySpot} suffix="（法人）" />
+    </div>
+  </section>
+
+  <!-- 個人事業主 -->
+  <section id="solo" class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28 scroll-mt-20">
+    <SectionHead en="For Small Business" ja="個人事業主のお客様" />
+    <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">お店のはじまりや、SNS・Webサイトの見直しに。プロフィール・商品・店内をまとめて撮れるパックと、必要なものだけを選べる単品プランがあります。</p>
+    <div class="mt-10">
+      <PlanList plans={soloPlans} suffix="（個人事業主）" />
+    </div>
+  </section>
+
+  <!-- 共通の条件（墨） -->
+  <section class="bg-sumi text-paper py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead dark en="Terms" ja="ご利用の条件" />
+      <dl class="reveal mt-10 divide-y divide-white/15 border-t border-b border-white/15">
+        {conditions.map((c) => (
+          <div class="py-5 grid md:grid-cols-[10rem_minmax(0,1fr)] gap-1 md:gap-8">
+            <dt class="font-heading-ja text-[13px] tracking-wider">{c.title}</dt>
+            <dd class="text-[13px] leading-[2] text-white/75">{c.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- 流れ -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-20 md:pt-28">
+    <SectionHead en="Flow" ja="ご依頼の流れ" />
+    <ol class="grid md:grid-cols-4 gap-8 md:gap-6 mt-10">
+      {flow.map((f) => (
+        <li class="reveal border-t border-ink/20 pt-5">
+          <span class="font-heading-en text-2xl font-light text-ink/50">{f.step}</span>
+          <h3 class="font-heading-ja text-[15px] tracking-[0.15em] mt-3 mb-2">{f.title}</h3>
+          <p class="text-[13px] leading-[2] text-ink/75">{f.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 読みもの「鳥取しごとびと」への導線（灰白） -->
+  {shigotobito.length > 0 && (
+    <section class="bg-surface mt-20 md:mt-28 py-16 md:py-24 overflow-hidden">
+      <div class="max-w-5xl mx-auto px-6 md:px-10">
+        <SectionHead en="Tottori Shigotobito" ja="鳥取しごとびと" />
+        <p class="reveal mt-5 max-w-2xl text-[13px] leading-[2] text-ink/75">
+          鳥取で働く人たちを訪ね、その仕事と想いを写真と言葉で綴るnoteの連載です。お店や工房の空気を、どんなふうに写真に残すか。撮影のご参考にご覧ください。
+        </p>
+        <div class="-mx-6 md:-mx-10 px-6 md:px-10 mt-10 overflow-x-auto scrollbar-none">
+          <div class="flex gap-6 md:gap-8 pt-2 pb-8">
+            {shigotobito.map((c, j) => (
+              <a href={c.data.note ?? 'https://note.com/opoto_tottori'} target="_blank" rel="noopener" class="group block shrink-0 w-[240px] md:w-[290px]">
+                <span class:list={['print block transition-transform duration-700 group-hover:rotate-0 group-hover:-translate-y-1', j % 2 === 0 ? '-rotate-[0.5deg]' : 'rotate-[0.5deg]']}>
+                  <img src={c.data.thumbnail} alt={c.data.title} class="block w-full h-auto" loading="lazy" />
+                </span>
+                <span class="mt-4 flex items-center justify-between gap-2 text-ink/70 group-hover:text-ink transition-colors">
+                  <span class="text-[13px]">この記事を読む</span>
+                  <span class="font-heading-en text-sm tracking-wider">note →</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <a href="/contents/" class="reveal inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group">
+          <span class="transition-transform group-hover:translate-x-1">→</span> 読みもの一覧へ
+        </a>
+      </div>
+    </section>
+  )}
+
+  <ContactCta href={`/contact/?category=studio&program=${encodeURIComponent(program)}`} text="撮影内容やプランの選び方など、まずはお気軽にご相談ください。公式LINEからもご連絡いただけます。" />
+
+  <style>
+    .biz-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+    @media (min-width: 768px) { .biz-examples { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.75rem; } }
+    .biz-examples > :nth-child(odd) .print { transform: rotate(-0.6deg); }
+    .biz-examples > :nth-child(even) .print { transform: rotate(0.6deg); }
+  </style>
+</Layout>

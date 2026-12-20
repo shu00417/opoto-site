@@ -1,4 +1,5 @@
 ---
+import { printsLive } from '../data/launch';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import opotoLogo from '../assets/opoto-logo-horizontal.png';
@@ -8,13 +9,16 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  /** ページ冒頭が全面写真（PageHero）のとき true。ヘッダーを写真の上に白文字で重ねる */
+  overlayHeader?: boolean;
 }
 
-const { title, noindex = false, description ='鳥取市川端にあるフォトスタジオ＆ギャラリー。成人式の前撮りから家族写真まで対応するスタジオと、写真展・プリントサービスを行うギャラリーを運営しています。' } = Astro.props;
+const { title, noindex = false, overlayHeader = false, description ='鳥取市川端にあるフォトスタジオ＆ギャラリー。成人式の前撮りから家族写真まで対応するスタジオと、写真展・プリントサービスを行うギャラリーを運営しています。' } = Astro.props;
 
 const pageTitle = title.includes('OPOTO') ? title : `${title} | OPOTO`;
 const canonicalURL = new URL(Astro.url.pathname, 'https://opoto.jp');
 const ogImage = 'https://opoto.jp/og-image.jpg';
+const isContactPage = Astro.url.pathname.startsWith('/contact');
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -41,14 +45,15 @@ const jsonLd = {
 };
 
 const navItems = [
-  { href: '/studio/', label: 'PHOTOGRAPHY', sub: '撮影メニュー・ご依頼' },
-  { href: '/gallery/', label: 'GALLERY', sub: '展示・プリント' },
-  { href: '/exhibitions/', label: 'EXHIBITIONS' },
-  { href: '/workshop/', label: 'WORKSHOP' },
-  { href: '/contents/', label: 'CONTENTS' },
-  { href: '/about/', label: 'ABOUT' },
-  { href: '/access/', label: 'ACCESS' },
-  { href: '/contact/', label: 'CONTACT' },
+  { href: '/studio/', label: 'Photography', sub: '撮影メニュー・ご依頼' },
+  { href: '/gallery/', label: 'Gallery', sub: '展示・プリント' },
+  ...(printsLive ? [{ href: '/prints/', label: 'Prints', sub: 'かたちに残す' }] : []),
+  { href: '/exhibitions/', label: 'Exhibitions', sub: '開催情報' },
+  { href: '/workshop/', label: 'Workshop', sub: 'ワークショップ' },
+  { href: '/contents/', label: 'Contents', sub: '読みもの' },
+  { href: '/about/', label: 'About', sub: 'OPOTOについて' },
+  { href: '/access/', label: 'Access', sub: 'アクセス' },
+  { href: '/contact/', label: 'Contact', sub: 'お問い合わせ' },
 ];
 ---
 
@@ -93,129 +98,96 @@ const navItems = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Zen+Old+Mincho:wght@400;500;700&family=Jost:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Zen+Old+Mincho:wght@400;500;700&family=Jost:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
       rel="stylesheet"
     />
+    <!-- スクロール表示の演出は、JSが動く環境だけで使う -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="bg-base text-ink font-body antialiased">
-    <div
-      id="mobile-menu-backdrop"
-      class="fixed inset-0 z-40 hidden bg-ink/30 lg:hidden"
-      aria-hidden="true"
-    ></div>
-
-    <header class="sticky top-0 z-50 relative border-b border-line bg-base/90 backdrop-blur-sm">
-      <div class="max-w-6xl mx-auto flex items-center justify-between px-6 py-5">
-        <a href="/" class="relative z-50 flex items-center shrink-0">
-          <Image src={opotoLogo} alt="Photo and Culture OPOTO" class="h-7 lg:h-8 w-auto" />
+    <!-- Header -->
+    <header
+      id="site-header"
+      data-overlay={overlayHeader ? 'true' : 'false'}
+      class:list={[
+        'inset-x-0 top-0 z-[90] transition-colors duration-700',
+        overlayHeader ? 'fixed' : 'sticky bg-base/90 backdrop-blur-sm border-b border-line',
+      ]}
+    >
+      <div class="flex items-center justify-between px-5 md:px-10 py-5">
+        <a href="/" class="flex items-center shrink-0">
+          <Image src={opotoLogo} alt="Photo and Culture OPOTO" class="site-logo h-7 lg:h-8 w-auto transition-[filter] duration-700" />
         </a>
-        <nav class="hidden lg:flex items-start gap-6 xl:gap-8 text-sm font-heading-en tracking-wide">
+        <nav class="hidden xl:flex items-center gap-8 font-heading-en text-[15px] tracking-wider">
           {navItems.map((item) => (
-            <a href={item.href} class="hover:text-muted transition-colors">
-              {item.label}
-              {item.sub && (
-                <span class="block mt-0.5 text-[10px] leading-tight tracking-normal font-body text-muted whitespace-nowrap">
-                  {item.sub}
-                </span>
-              )}
-            </a>
+            <a href={item.href} class="transition-opacity hover:opacity-60">{item.label}</a>
           ))}
         </nav>
         <button
           type="button"
-          id="mobile-menu-toggle"
-          class="relative z-50 lg:hidden flex h-10 w-10 items-center justify-center -mr-2 rounded-full hover:bg-surface transition-colors"
+          id="menu-open"
+          class="xl:hidden flex items-center gap-3 font-heading-en text-[15px] tracking-[0.2em]"
+          aria-controls="site-menu"
           aria-expanded="false"
-          aria-controls="mobile-menu"
-          aria-label="メニューを開く"
         >
-          <svg id="mobile-menu-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-          <svg id="mobile-menu-icon-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="hidden h-6 w-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          MENU
+          <span class="flex flex-col gap-1.5" aria-hidden="true">
+            <span class="block h-px w-7 bg-current"></span>
+            <span class="block h-px w-7 bg-current"></span>
+          </span>
         </button>
-      </div>
-
-      <div
-        id="mobile-menu"
-        class="absolute inset-x-0 top-full hidden lg:hidden border-t border-line bg-base shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
-        aria-hidden="true"
-      >
-        <nav class="max-w-6xl mx-auto px-6 py-3">
-          {navItems.map((item, i) => (
-            <a
-              href={item.href}
-              class:list={[
-                'block py-4 text-lg font-heading-en tracking-wide transition-colors active:bg-surface',
-                i < navItems.length - 1 && 'border-b border-line',
-              ]}
-            >
-              {item.label}
-              {item.sub && (
-                <span class="block mt-0.5 text-xs tracking-normal font-body text-muted">{item.sub}</span>
-              )}
-            </a>
-          ))}
-        </nav>
       </div>
     </header>
 
-    <script>
-      const toggle = document.getElementById('mobile-menu-toggle');
-      const menu = document.getElementById('mobile-menu');
-      const backdrop = document.getElementById('mobile-menu-backdrop');
-      const iconOpen = document.getElementById('mobile-menu-icon-open');
-      const iconClose = document.getElementById('mobile-menu-icon-close');
-      let isOpen = false;
+    <!-- 右端の縦書きお問い合わせタブ（PCのみ。お問い合わせページでは出さない） -->
+    {!isContactPage && (
+      <a
+        href="/contact/"
+        id="side-contact"
+        class="fixed right-0 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col items-center gap-3 bg-sumi text-paper px-3 py-6 font-heading-ja text-xs tracking-[0.35em] hover:bg-bengara transition-[background-color,opacity] duration-700"
+      >
+        <span class="[writing-mode:vertical-rl]">ご相談・お問い合わせ</span>
+      </a>
+    )}
 
-      const setOpen = (open: boolean) => {
-        if (!toggle || !menu) return;
-        isOpen = open;
-        menu.classList.toggle('hidden', !open);
-        menu.classList.toggle('block', open);
-        backdrop?.classList.toggle('hidden', !open);
-        menu.setAttribute('aria-hidden', open ? 'false' : 'true');
-        backdrop?.setAttribute('aria-hidden', open ? 'false' : 'true');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
-        iconOpen?.classList.toggle('hidden', open);
-        iconClose?.classList.toggle('hidden', !open);
-        document.body.classList.toggle('overflow-hidden', open);
-      };
-
-      toggle?.addEventListener('click', () => setOpen(!isOpen));
-      backdrop?.addEventListener('click', () => setOpen(false));
-      menu?.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => setOpen(false));
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isOpen) setOpen(false);
-      });
-    </script>
+    <!-- 全画面メニュー（墨） -->
+    <div id="site-menu" class="fixed inset-0 z-[95] hidden bg-sumi text-paper overflow-y-auto" aria-hidden="true">
+      <div class="flex items-center justify-between px-5 md:px-10 py-5">
+        <a href="/"><Image src={opotoLogo} alt="Photo and Culture OPOTO" class="logo-light h-7 w-auto" /></a>
+        <button type="button" id="menu-close" class="font-heading-en text-[15px] tracking-[0.2em]">CLOSE ✕</button>
+      </div>
+      <nav class="px-8 md:px-20 pt-6 pb-16 grid md:grid-cols-2 gap-x-16">
+        {navItems.map((item) => (
+          <a href={item.href} class="group flex items-baseline justify-between gap-4 border-b border-white/15 py-5">
+            <span class="font-heading-en font-light text-3xl md:text-4xl tracking-wide transition-opacity group-hover:opacity-60">{item.label}</span>
+            <span class="font-heading-ja text-xs text-white/60">{item.sub}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
 
     <main>
       <slot />
     </main>
 
-    <footer class="border-t border-line mt-24">
+    <!-- Footer：配色は墨、構成と内容は従来のまま -->
+    <footer class="bg-[#2f2d2a] text-paper">
       <div class="max-w-6xl mx-auto px-6 py-12 grid gap-10 md:grid-cols-2 text-sm">
         <div>
           <p class="font-logo text-lg mb-2">Photo and Culture OPOTO</p>
-          <p class="text-muted mt-2">〒680-0036</p>
-          <p class="text-muted">鳥取県鳥取市川端1丁目119　裏側入口2階</p>
-          <p class="text-muted mt-2">
-            <a href="mailto:opoto.tottori@gmail.com" class="hover:text-ink transition-colors">opoto.tottori@gmail.com</a>
+          <p class="text-white/60 mt-2">〒680-0036</p>
+          <p class="text-white/60">鳥取県鳥取市川端1丁目119　裏側入口2階</p>
+          <p class="text-white/60 mt-2">
+            <a href="mailto:opoto.tottori@gmail.com" class="hover:text-white transition-colors">opoto.tottori@gmail.com</a>
           </p>
-          <p class="text-muted mt-4">営業時間　11:00〜19:00</p>
-          <p class="text-muted">定休日　月・火・水(展示会期間中は月のみ休廊)</p>
+          <p class="text-white/60 mt-4">営業時間　11:00〜19:00</p>
+          <p class="text-white/60">定休日　月・火・水(展示会期間中は月のみ休廊)</p>
         </div>
         <div>
           <p class="font-heading-en mb-2 tracking-wide">LINKS</p>
           <ul class="grid grid-cols-2 gap-x-6 gap-y-2">
             <li>
-              <a href="https://www.instagram.com/opoto_photostudio/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
+              <a href="https://www.instagram.com/opoto_photostudio/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition-opacity hover:opacity-60">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 flex-shrink-0">
                   <rect x="3" y="3" width="18" height="18" rx="5" />
                   <circle cx="12" cy="12" r="4" />
@@ -225,7 +197,7 @@ const navItems = [
               </a>
             </li>
             <li>
-              <a href="https://www.instagram.com/opoto_gallery/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
+              <a href="https://www.instagram.com/opoto_gallery/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition-opacity hover:opacity-60">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 flex-shrink-0">
                   <rect x="3" y="3" width="18" height="18" rx="5" />
                   <circle cx="12" cy="12" r="4" />
@@ -235,7 +207,7 @@ const navItems = [
               </a>
             </li>
             <li>
-              <a href="https://opotogallery.base.shop/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
+              <a href="https://opotogallery.base.shop/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition-opacity hover:opacity-60">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 flex-shrink-0">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 8h11l1 12h-13l1-12z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 8a3 3 0 016 0" />
@@ -244,7 +216,7 @@ const navItems = [
               </a>
             </li>
             <li>
-              <a href="https://note.com/opoto_tottori" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
+              <a href="https://note.com/opoto_tottori" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition-opacity hover:opacity-60">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 flex-shrink-0">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 4.5A1.5 1.5 0 016.5 3H14l5 5v11.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 19.5v-15z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5" />
@@ -256,15 +228,74 @@ const navItems = [
           </ul>
         </div>
       </div>
-      <div class="text-center text-xs text-muted pb-6">
+      <div class="text-center text-xs text-white/50 pb-6">
         <p class="mb-2 flex items-center justify-center gap-4">
-          <a href="/privacy/" class="hover:text-ink transition-colors">プライバシーポリシー</a>
-          <a href="/tokushoho/" class="hover:text-ink transition-colors">特定商取引法に基づく表記</a>
+          <a href="/privacy/" class="hover:text-white transition-colors">プライバシーポリシー</a>
+          <a href="/tokushoho/" class="hover:text-white transition-colors">特定商取引法に基づく表記</a>
         </p>
         <p>&copy; Photo and Culture OPOTO</p>
       </div>
     </footer>
 
     <Lightbox />
+
+    <style is:global>
+      /* ヘッダー：写真の上では白、スクロール後は生成り */
+      #site-header[data-overlay='true'] { color: #fff; }
+      #site-header[data-overlay='true'] .site-logo { filter: brightness(0) invert(1); }
+      #site-header[data-overlay='true'].is-solid { background: rgba(238, 235, 228, 0.9); backdrop-filter: blur(6px); color: var(--color-ink); }
+      #site-header[data-overlay='true'].is-solid .site-logo { filter: none; }
+      .logo-light { filter: brightness(0) invert(0.93); }
+
+      /* お問い合わせタブは、少しスクロールしてから出す */
+      #side-contact { opacity: 0; pointer-events: none; }
+      #side-contact.is-shown { opacity: 1; pointer-events: auto; }
+    </style>
+
+    <script>
+      // ヘッダーの色切り替え・お問い合わせタブの表示
+      const header = document.getElementById('site-header');
+      const sideContact = document.getElementById('side-contact');
+      const isOverlay = header?.dataset.overlay === 'true';
+      const onScroll = () => {
+        const threshold = isOverlay ? window.innerHeight * 0.6 : 320;
+        const past = window.scrollY > threshold;
+        if (isOverlay) header?.classList.toggle('is-solid', past);
+        sideContact?.classList.toggle('is-shown', past);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // 全画面メニュー
+      const menu = document.getElementById('site-menu');
+      const openBtn = document.getElementById('menu-open');
+      const setMenu = (open: boolean) => {
+        menu?.classList.toggle('hidden', !open);
+        menu?.setAttribute('aria-hidden', String(!open));
+        openBtn?.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('overflow-hidden', open);
+      };
+      openBtn?.addEventListener('click', () => setMenu(true));
+      document.getElementById('menu-close')?.addEventListener('click', () => setMenu(false));
+      menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+      // スクロールで表示（写真は外側の枠で判定する）
+      const targets = new Map<Element, Element[]>();
+      document.querySelectorAll('.reveal').forEach((el) => targets.set(el, [el]));
+      document.querySelectorAll('.reveal-img').forEach((el) => {
+        const box = el.parentElement ?? el;
+        targets.set(box, [...(targets.get(box) ?? []), el]);
+      });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            targets.get(entry.target)?.forEach((el) => el.classList.add('is-visible'));
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      targets.forEach((_, box) => io.observe(box));
+    </script>
   </body>
 </html>

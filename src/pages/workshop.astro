@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import SectionHead from '../components/SectionHead.astro';
+import ContactCta from '../components/ContactCta.astro';
 import workshopHero from '../assets/photos/workshop-hero.jpg';
 import workshopCard1 from '../assets/photos/workshop-card-1.jpg';
 import workshopCard2 from '../assets/photos/workshop-card-2.jpg';
@@ -127,177 +129,158 @@ const workshops = [
   title="OPOTO：鳥取の写真ワークショップ・イベント情報"
   description="鳥取市のフォトスタジオ＆ギャラリーOPOTOの写真ワークショップ・イベント情報。カメラを始める方から、手作り写真集・展示づくりまで。募集中のイベントと各プログラムの内容・料金をご案内します。"
 >
-  <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 py-20 md:py-32 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-    <div>
-      <span class="font-heading-en text-sm tracking-widest text-muted">WORKSHOP</span>
-      <h1 class="font-heading-ja text-xl md:text-3xl leading-tight tracking-tight mt-4 mb-8">
-        写真を知る、楽しむ、考える。
-      </h1>
-      <p class="text-muted leading-relaxed">
+  <!-- Hero：文章の横に写真 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-12 gap-12 md:gap-10 items-center">
+    <div class="md:col-span-6">
+      <SectionHead as="h1" en="Workshop" ja="写真を知る、<br />楽しむ、考える。" />
+      <p class="reveal mt-6 text-[13px] md:text-sm leading-[2.1] text-ink/80">
         「カメラを始めたい、始めたばかり」の方から、展示やZine・Book制作を目指す方まで。目的に合ったワークショップで、自分のペースで写真と向き合う時間をご用意しています。
       </p>
-      <p class="text-muted leading-relaxed text-sm mt-4">
+      <p class="reveal mt-4 text-[13px] leading-[2] text-muted">
         受付は随時、おひとり〜三名様までの単位で受け付けております。
       </p>
     </div>
-    <div class="aspect-[4/5] overflow-hidden">
-      <Image src={workshopHero} alt="" class="w-full h-full object-cover" />
+    <div class="md:col-span-5 md:col-start-8">
+      <div class="reveal-img">
+        <Image src={workshopHero} alt="" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
+      </div>
     </div>
   </section>
 
-  <!-- 募集中のEVENT・WORKSHOP -->
+  <!-- 募集中のイベント：告知画像を一枚のプリントとして -->
   {upcomingEvents.length > 0 && (
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-ja text-2xl tracking-wide mb-10">募集中のEVENT・WORKSHOP</h2>
-      <div class="space-y-16">
+    <section class="max-w-5xl mx-auto px-6 md:px-10 pb-20 md:pb-28">
+      <SectionHead en="Event" ja="募集中のイベント・<br class='md:hidden' />ワークショップ" />
+      <div class="mt-12 space-y-20">
         {upcomingEvents.map((ev) => (
-          <article class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-            <a href={`/event/${ev.id}/`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
-              {coverOf(ev) ? (
-                <img src={coverOf(ev)} alt={ev.data.title} class="w-full h-auto" loading="lazy" />
-              ) : (
-                <div class="aspect-[4/3] w-full flex items-center justify-center text-muted text-sm">
-                  準備中
-                </div>
-              )}
+          <article class="grid md:grid-cols-12 gap-10 items-center">
+            <a href={`/event/${ev.id}/`} class="md:col-span-5 relative block group py-3 mx-4 md:mx-0">
+              <span class="absolute inset-x-6 inset-y-0 bg-[#ddd7cb] rotate-[2.5deg] shadow-[0_10px_30px_-10px_rgba(60,45,30,0.3)]" aria-hidden="true"></span>
+              <div class="reveal-img print relative -rotate-[1deg] transition-transform duration-700 group-hover:rotate-0">
+                {coverOf(ev) ? (
+                  <img src={coverOf(ev)} alt={ev.data.title} class="w-full h-auto" loading="lazy" />
+                ) : (
+                  <div class="aspect-[4/3] w-full flex items-center justify-center text-muted text-sm">準備中</div>
+                )}
+              </div>
             </a>
-            <div>
-              <span class="font-heading-en text-xs tracking-widest text-muted">UPCOMING</span>
-              <h3 class="font-heading-ja text-2xl mt-3 mb-5">{ev.data.title}</h3>
-              {ev.data.period && (
-                <p class="text-sm text-muted mb-6">{ev.data.period}</p>
-              )}
-              {excerptOf(ev) && (
-                <p class="text-muted leading-relaxed text-sm mb-8">{excerptOf(ev)}</p>
-              )}
-              <a href={`/event/${ev.id}/`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
-                イベントの詳細を見る &rarr;
+            <div class="reveal md:col-span-6 md:col-start-7">
+              <p class="flex items-center gap-2 font-heading-en text-xs tracking-[0.25em] text-ink/80"><span class="pp-dot"></span>Upcoming</p>
+              <h3 class="font-heading-ja text-lg md:text-xl leading-relaxed tracking-[0.15em] mt-4">{ev.data.title}</h3>
+              {ev.data.period && <p class="mt-2 font-heading-en text-[15px] tracking-wider">{ev.data.period}</p>}
+              {excerptOf(ev) && <p class="mt-5 text-[13px] leading-[2] text-ink/75">{excerptOf(ev)}</p>}
+              <a href={`/event/${ev.id}/`} class="mt-6 inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group">
+                <span class="transition-transform group-hover:translate-x-1">→</span> イベントの詳細を見る
               </a>
             </div>
           </article>
         ))}
       </div>
-  </section>
+    </section>
   )}
 
-  <!-- PROGRAM -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-4">PROGRAM</h2>
-    <p class="text-muted text-sm leading-relaxed mb-12">
-      「始める」「楽しむ」「編む」、目的に合わせて選べるワークショップをご用意しております。<br />気になるものからお気軽にご参加ください。
-    </p>
+  <!-- PROGRAM（灰白） -->
+  <section class="bg-surface py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead en="Program" ja="プログラム" />
+      <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">
+        「始める」「楽しむ」「編む」、目的に合わせて選べるワークショップをご用意しております。<br class="hidden md:inline" />気になるものからお気軽にご参加ください。
+      </p>
 
-    <div class="space-y-8">
-      {workshops.map((ws) => {
-        const programLabel = `${ws.title}${ws.subtitle ?? ''}`;
-        return (
-        <div class="border border-line p-8 md:p-10">
-          <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6 md:gap-10">
-            <div class="aspect-[4/5] overflow-hidden bg-surface">
-              {ws.image && <Image src={ws.image} alt="" class="w-full h-full object-cover" />}
+      <div class="mt-12 md:mt-16 border-t border-ink/15">
+        {workshops.map((ws, i) => {
+          const programLabel = `${ws.title}${ws.subtitle ?? ''}`;
+          const dt = 'font-heading-ja text-xs tracking-[0.2em] text-muted mb-2';
+          return (
+          <article class="py-12 md:py-16 border-b border-ink/15 grid md:grid-cols-12 gap-8 md:gap-10">
+            <div class="md:col-span-4 px-4 md:px-0">
+              <div class:list={['reveal-img print', i % 2 === 0 ? '-rotate-[0.6deg]' : 'rotate-[0.6deg]']}>
+                {ws.image && <Image src={ws.image} alt="" width={700} quality={80} class="w-full aspect-[4/5] object-cover" />}
+              </div>
             </div>
-            <div>
-              <div class="flex items-center gap-3 mb-3">
-                <span class="font-heading-en text-xs tracking-widest border border-line px-2 py-0.5 text-muted">
-                  {ws.badge}
-                </span>
-              </div>
-              <div class="flex items-baseline justify-between gap-4 mb-1">
-                <h3 class="font-heading-ja text-xl">
+            <div class="reveal md:col-span-8 md:pl-4">
+              <p class="flex items-center gap-3 font-heading-en text-xs tracking-[0.25em] text-muted">
+                0{i + 1}<span class="h-px w-6 bg-ink/25"></span>{ws.badge}
+              </p>
+              <div class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 md:gap-6 mt-4">
+                <h3 class="font-heading-ja text-lg leading-relaxed tracking-[0.12em]">
                   {ws.title}
-                  {ws.subtitle && <span class="block mt-1">{ws.subtitle}</span>}
+                  {ws.subtitle && <span class="block text-[15px] mt-0.5">{ws.subtitle}</span>}
                 </h3>
-                <p class="font-heading-ja text-2xl text-ink shrink-0">{ws.price}</p>
+                <p class="font-heading-ja text-xl shrink-0">{ws.price}</p>
               </div>
-              <p class="text-xs text-muted mb-6">
+              <p class="mt-1 text-xs text-muted">
                 {ws.duration}
                 {ws.priceNote && ` / ${ws.priceNote}`}
               </p>
 
-              <dl class="mb-6">
-                <dt class="font-heading-en text-xs tracking-widest text-muted mb-2">こんな方におすすめ</dt>
-                <dd>
-                  <ul class="space-y-1 text-sm leading-relaxed">
-                    {ws.target.map((t) => (
-                      <li>・{t}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </dl>
+              <p class="mt-6 text-[13px] leading-[2] text-ink/80">{ws.features}</p>
 
-              <p class="text-muted leading-relaxed text-sm mb-6">{ws.features}</p>
-
-              <dl class="mb-6">
-                <dt class="font-heading-en text-xs tracking-widest text-muted mb-2">{ws.programHeading ?? 'プログラム例'}</dt>
-                <dd>
-                  <ul class="space-y-1 text-sm leading-relaxed">
-                    {ws.program.map((p) => (
-                      <li>・{p}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </dl>
-
-              {ws.programDetails && (
-                <dl class="mb-6">
-                  <dt class="font-heading-en text-xs tracking-widest text-muted mb-2">プログラム内容</dt>
+              <div class="mt-8 grid sm:grid-cols-2 gap-x-8 gap-y-6">
+                <dl>
+                  <dt class={dt}>こんな方におすすめ</dt>
                   <dd>
-                    <ul class="space-y-1 text-sm leading-relaxed">
-                      {ws.programDetails.map((p) => (
-                        <li>・{p}</li>
-                      ))}
+                    <ul class="space-y-1 text-[13px] leading-relaxed">
+                      {ws.target.map((t) => <li class="flex gap-2"><span class="text-muted">―</span><span>{t}</span></li>)}
                     </ul>
                   </dd>
                 </dl>
-              )}
-
-              {ws.included && (
-                <dl class="mb-6">
-                  <dt class="font-heading-en text-xs tracking-widest text-muted mb-2">費用に含まれるもの</dt>
-                  <dd class="space-y-2">
-                    {ws.included.map((item) => (
-                      <div class="text-sm">
-                        <span class="text-ink">{item.title}</span>
-                        <span class="text-muted">　{item.text}</span>
-                      </div>
-                    ))}
+                <dl>
+                  <dt class={dt}>{ws.programHeading ?? 'プログラム例'}</dt>
+                  <dd>
+                    <ul class="space-y-1 text-[13px] leading-relaxed">
+                      {ws.program.map((p) => <li class="flex gap-2"><span class="text-muted">―</span><span>{p}</span></li>)}
+                    </ul>
                   </dd>
                 </dl>
-              )}
+                {ws.programDetails && (
+                  <dl>
+                    <dt class={dt}>プログラム内容</dt>
+                    <dd>
+                      <ul class="space-y-1 text-[13px] leading-relaxed">
+                        {ws.programDetails.map((p) => <li class="flex gap-2"><span class="text-muted">―</span><span>{p}</span></li>)}
+                      </ul>
+                    </dd>
+                  </dl>
+                )}
+                {ws.included && (
+                  <dl>
+                    <dt class={dt}>費用に含まれるもの</dt>
+                    <dd class="space-y-1">
+                      {ws.included.map((item) => (
+                        <div class="text-[13px] leading-relaxed">
+                          <span>{item.title}</span>
+                          <span class="text-ink/70">　{item.text}</span>
+                        </div>
+                      ))}
+                    </dd>
+                  </dl>
+                )}
+              </div>
 
               {ws.notes && (
-                <ul class="space-y-1 text-xs text-muted leading-relaxed mb-6">
-                  {ws.notes.map((note) => (
-                    <li>※{note}</li>
-                  ))}
+                <ul class="mt-6 space-y-1 text-xs text-muted leading-relaxed">
+                  {ws.notes.map((note) => <li>※{note}</li>)}
                 </ul>
               )}
 
-              <div class="flex justify-end">
-                <a
-                  href={`/contact/?program=${encodeURIComponent(programLabel)}`}
-                  class="inline-flex items-center gap-2 text-sm border border-line px-6 py-2.5 hover:bg-surface transition-colors"
-                >
-                  お申し込みはこちら &rarr;
+              <div class="mt-8 flex justify-end">
+                <a href={`/contact/?program=${encodeURIComponent(programLabel)}`} class="inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group">
+                  <span class="transition-transform group-hover:translate-x-1">→</span> お申し込みはこちら
                 </a>
               </div>
             </div>
-          </div>
-        </div>
-        );
-      })}
+          </article>
+          );
+        })}
+      </div>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line text-center">
-    <p class="text-muted mb-6" set:html={'各ワークショップのご質問は、<a href="https://www.instagram.com/opoto_gallery/" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-ink transition-colors">Instagram(Gallery)</a>のDM、もしくはCONTACTページよりお気軽にお問い合わせください。'} />
-    <a
-      href="/contact/?category=workshop"
-      class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
-    >
-      CONTACT &rarr;
-    </a>
+  <!-- ご質問 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-16 md:pt-24">
+    <p class="reveal text-[13px] leading-[2] text-ink/75" set:html={'各ワークショップのご質問は、<a href="https://www.instagram.com/opoto_gallery/" target="_blank" rel="noopener" class="underline underline-offset-4 decoration-ink/30 hover:decoration-ink">Instagram(Gallery)</a>のDM、もしくはCONTACTページよりお気軽にお問い合わせください。'} />
   </section>
+
+  <ContactCta href="/contact/?category=workshop" text="ワークショップのお申し込み・ご相談は、こちらからお気軽にどうぞ。公式LINEからもご連絡いただけます。" />
 </Layout>

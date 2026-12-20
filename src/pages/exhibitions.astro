@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import SectionHead from '../components/SectionHead.astro';
+import ContactCta from '../components/ContactCta.astro';
 
 const all = await getCollection('exhibitions', ({ data }) => !data.draft);
 
@@ -21,55 +23,45 @@ const excerptOf = (ex: (typeof all)[number]) =>
   ex.data.description?.split(/\n\s*\n/)[0]?.trim();
 
 const statusLabel: Record<string, string> = {
-  current: '開催中',
-  next: 'NEXT',
-  upcoming: 'UPCOMING',
-  past: 'PAST',
+  current: 'Now on view　開催中',
+  next: 'Next exhibition',
+  upcoming: 'Upcoming',
+  past: 'Past',
 };
 ---
 
 <Layout title="EXHIBITIONS" description="OPOTOギャラリーで開催する展覧会の情報です。開催中・次回の展示と、これまでの展示の記録をご覧いただけます。">
   <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 py-20 md:py-32">
-    <span class="font-heading-en text-sm tracking-widest text-muted">EXHIBITIONS</span>
-    <h1 class="font-heading-ja text-xl md:text-3xl leading-tight tracking-tight mt-4 mb-8">
-      開催情報
-    </h1>
-    <p class="text-muted leading-relaxed max-w-2xl">
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-12 md:pb-16">
+    <SectionHead as="h1" en="Exhibitions" ja="開催情報" />
+    <p class="reveal mt-6 max-w-2xl text-[13px] md:text-sm leading-[2.1] text-ink/80">
       OPOTOギャラリーで開催する展覧会の情報です。<br />開催中・次回の展示と、これまでの展示の記録をご覧いただけます。
     </p>
   </section>
 
-  <!-- 開催中・次回 -->
+  <!-- 開催中・次回：告知画像はそのまま（傾き・縁なし） -->
   {featured.length > 0 && (
-    <section class="max-w-6xl mx-auto px-6 pb-8 md:pb-16">
-      <h2 class="font-heading-en text-2xl tracking-wide mb-10">CURRENT &amp; UPCOMING</h2>
-      <div class="space-y-16">
-        {featured.map((ex) => (
-          <article class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
-            <a href={`/exhibitions/${ex.id}/`} class="block bg-surface border border-line overflow-hidden max-w-[280px] md:max-w-[320px]">
-              {coverOf(ex) ? (
-                <img src={coverOf(ex)} alt={ex.data.title} class="w-full h-auto" loading="lazy" />
-              ) : (
-                <div class="aspect-[4/3] w-full flex items-center justify-center text-muted text-sm">
-                  準備中
-                </div>
-              )}
+    <section class="max-w-5xl mx-auto px-6 md:px-10 pb-20 md:pb-28">
+      <div class="space-y-20 md:space-y-24">
+        {featured.map((ex, i) => (
+          <article class="grid md:grid-cols-12 gap-10 md:gap-10 items-center">
+            <a href={`/exhibitions/${ex.id}/`} class:list={['md:col-span-5 block group', i % 2 === 1 && 'md:order-2 md:col-start-8']}>
+              <div class="reveal-img">
+                {coverOf(ex) ? (
+                  <img src={coverOf(ex)} alt={ex.data.title} class="w-full h-auto transition-opacity duration-500 group-hover:opacity-85" loading="lazy" />
+                ) : (
+                  <div class="aspect-[4/3] w-full bg-surface flex items-center justify-center text-muted text-sm">準備中</div>
+                )}
+              </div>
             </a>
-            <div>
-              <span class="font-heading-en text-xs tracking-widest text-muted">{statusLabel[ex.data.status]}</span>
-              <h3 class="font-heading-ja text-2xl mt-3 mb-5">{ex.data.title}</h3>
-              {ex.data.artist && (
-                <p class="text-sm text-muted mb-3">{ex.data.artist}</p>
-              )}
-              {ex.data.period && (
-                <p class="text-sm text-muted mb-6">{ex.data.period}</p>
-              )}
-              {excerptOf(ex) && (
-                <p class="text-muted leading-relaxed text-sm mb-8">{excerptOf(ex)}</p>
-              )}
-              <a href={`/exhibitions/${ex.id}/`} class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
-                展示の詳細を見る &rarr;
+            <div class:list={['reveal md:col-span-6', i % 2 === 1 ? 'md:order-1 md:col-start-1' : 'md:col-start-7']}>
+              <p class="flex items-center gap-2 font-heading-en text-xs tracking-[0.25em] text-ink/80"><span class="pp-dot"></span>{statusLabel[ex.data.status]}</p>
+              <h2 class="font-heading-ja text-lg md:text-xl leading-relaxed tracking-[0.15em] mt-4">{ex.data.title}</h2>
+              {ex.data.artist && <p class="mt-3 text-[13px] text-ink/75">{ex.data.artist}</p>}
+              {ex.data.period && <p class="mt-2 font-heading-en text-[15px] tracking-wider">{ex.data.period}</p>}
+              {excerptOf(ex) && <p class="mt-5 text-[13px] leading-[2] text-ink/75">{excerptOf(ex)}</p>}
+              <a href={`/exhibitions/${ex.id}/`} class="mt-6 inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group">
+                <span class="transition-transform group-hover:translate-x-1">→</span> 展示の詳細を見る
               </a>
             </div>
           </article>
@@ -78,49 +70,48 @@ const statusLabel: Record<string, string> = {
     </section>
   )}
 
-  <!-- 過去の展示 -->
+  <!-- 過去の展示（灰白）：DMを並べたように -->
   {past.length > 0 && (
-    <section id="past" class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line scroll-mt-24">
-      <h2 class="font-heading-en text-2xl tracking-wide mb-10">PAST</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {past.map((ex) => (
-          <a href={`/exhibitions/${ex.id}/`} class="group block">
-            <div class="aspect-[3/4] bg-surface border border-line overflow-hidden mb-4 flex items-center justify-center">
-              {coverOf(ex) ? (
-                <img src={coverOf(ex)} alt={ex.data.title} class="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-              ) : (
-                <span class="text-muted text-sm">準備中</span>
-              )}
-            </div>
-            <h3 class="font-heading-ja text-lg mb-1 group-hover:text-muted transition-colors">{ex.data.title}</h3>
-            {ex.data.artist && (
-              <p class="text-sm text-muted mb-1">{ex.data.artist}</p>
-            )}
-            {ex.data.period && (
-              <p class="text-xs text-muted">{ex.data.period}</p>
-            )}
-          </a>
-        ))}
+    <section id="past" class="bg-surface py-20 md:py-28 scroll-mt-20">
+      <div class="max-w-5xl mx-auto px-6 md:px-10">
+        <SectionHead en="Archive" ja="これまでの展示" />
+        <div class="past-grid mt-10 md:mt-14">
+          {past.map((ex) => (
+            <a href={`/exhibitions/${ex.id}/`} class="reveal group block">
+              <span class="print block">
+                <span class="flex aspect-[3/4] items-center justify-center overflow-hidden bg-paper">
+                  {coverOf(ex) ? (
+                    <img src={coverOf(ex)} alt={ex.data.title} class="max-w-full max-h-full object-contain" loading="lazy" />
+                  ) : (
+                    <span class="text-muted text-sm">準備中</span>
+                  )}
+                </span>
+              </span>
+              <span class="mt-4 block font-heading-ja text-[15px] tracking-[0.1em] leading-relaxed group-hover:opacity-70 transition-opacity">{ex.data.title}</span>
+              {ex.data.artist && <span class="mt-1 block text-xs text-ink/70">{ex.data.artist}</span>}
+              {ex.data.period && <span class="mt-1 block font-heading-en text-sm tracking-wider text-muted">{ex.data.period}</span>}
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   )}
 
   {all.length === 0 && (
-    <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-      <p class="text-muted">現在、掲載している展示はありません。</p>
+    <section class="max-w-5xl mx-auto px-6 md:px-10 pb-20">
+      <p class="text-[13px] text-muted">現在、掲載している展示はありません。</p>
     </section>
   )}
 
-  <!-- CTA -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line text-center">
-    <p class="text-muted mb-6">
-      展示のご相談や、貸しギャラリーのご利用については、お気軽にお問い合わせください。
-    </p>
-    <a
-      href="/contact/"
-      class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
-    >
-      CONTACT &rarr;
-    </a>
-  </section>
+  <ContactCta text="展示のご相談や、貸しギャラリーのご利用については、お気軽にお問い合わせください。" />
+
+  <style>
+    .past-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1rem; }
+    @media (min-width: 768px) { .past-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2rem; } }
+    .past-grid .print { transition: transform 0.7s ease; }
+    .past-grid > :nth-child(3n + 1) .print { transform: rotate(-0.6deg); }
+    .past-grid > :nth-child(3n + 2) .print { transform: rotate(0.5deg); }
+    .past-grid > :nth-child(3n + 3) .print { transform: rotate(-0.3deg); }
+    .past-grid > *:hover .print { transform: rotate(0deg) translateY(-3px); }
+  </style>
 </Layout>

@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ContactCta from '../components/ContactCta.astro';
 
 const info = [
   { label: '店舗名', value: 'Photo and Culture OPOTO' },
@@ -10,41 +12,40 @@ const info = [
 ---
 
 <Layout title="ACCESS" description="OPOTOへのアクセス・営業時間のご案内です。">
-  <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 py-20 md:py-32">
-    <span class="font-heading-en text-sm tracking-widest text-muted">ACCESS</span>
-    <h1 class="font-heading-ja text-xl md:text-3xl leading-tight tracking-tight mt-4 mb-8">
-      アクセス・<br class="md:hidden" />営業時間。
-    </h1>
-    <p class="text-muted leading-relaxed max-w-2xl">
-      ご来店の際は、以下の情報をご確認ください。
-    </p>
-  </section>
-
-  <!-- INFO -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <dl class="max-w-xl divide-y divide-line border-t border-line">
+  <!-- Hero ＋ 店舗情報 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-12 gap-10 md:gap-10">
+    <div class="md:col-span-5">
+      <SectionHead as="h1" en="Access" ja="アクセス・<br />営業時間。" />
+      <p class="reveal mt-6 text-[13px] md:text-sm leading-[2.1] text-ink/80">ご来店の際は、以下の情報をご確認ください。</p>
+    </div>
+    <dl class="reveal md:col-span-7 md:pt-8 divide-y divide-ink/15 border-t border-b border-ink/15">
       {info.map((item) => (
-        <div class="grid grid-cols-3 py-4 gap-4">
-          <dt class="font-heading-en text-sm tracking-wide text-muted">{item.label}</dt>
-          <dd class="col-span-2 text-sm">{item.value}</dd>
+        <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] md:grid-cols-[7rem_minmax(0,1fr)] py-4 gap-4">
+          <dt class="font-heading-ja text-[13px] text-muted">{item.label}</dt>
+          <dd class="text-[13px] leading-relaxed">{item.value}</dd>
         </div>
       ))}
     </dl>
   </section>
 
-  <!-- MAP -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-10">MAP</h2>
-    <div class="aspect-[16/9] border border-line overflow-hidden">
-      <iframe
-        src="https://www.google.com/maps?q=Photo+and+Culture+OPOTO&output=embed"
-        class="w-full h-full"
-        style="border:0;"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        title="Photo and Culture OPOTOの地図"
-      ></iframe>
+  <!-- MAP（灰白） -->
+  <section class="bg-surface py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead en="Map" ja="地図" />
+      <div class="reveal print mt-10 md:mt-14">
+        <div class="aspect-[4/3] md:aspect-[16/9]">
+          <iframe
+            src="https://www.google.com/maps?q=Photo+and+Culture+OPOTO&output=embed"
+            class="w-full h-full"
+            style="border:0;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Photo and Culture OPOTOの地図"
+          ></iframe>
+        </div>
+      </div>
     </div>
   </section>
+
+  <ContactCta />
 </Layout>

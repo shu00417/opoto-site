@@ -1,8 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ContactCta from '../components/ContactCta.astro';
 import { Image } from 'astro:assets';
 import studioHero from '../assets/photos/studio-hero.jpg';
+import lineupFurisode from '../assets/photos/service_work/004.jpg';
+import lineupPortrait from '../assets/photos/portrait-hero.jpg';
+import lineupBusiness from '../assets/photos/service_work/025.jpg';
 import { workItems } from '../data/works';
+import { printsLive } from '../data/launch';
 
 // その他のお仕事。1行1件。年月は必ず「2026.07」の形（月は2桁）で書く。
 // 追加するときは行をコピーして書き換えるだけ。新しい順に自動で並ぶので、書く場所はどこでもよい。
@@ -11,6 +17,17 @@ const workLogs = [
   { date: '2026.07', text: '布勢スプリント2026にてジャマイカ選手を撮影させていただきました。' },
   { date: '2026.06', text: '鳥取市瓦町のてとてとさんの周年写真を撮影させていただきました。' },
 ].sort((a, b) => b.date.localeCompare(a.date));
+
+// 新しいページ（いまの肖像・法人／個人事業主）を公開したら true にする。
+// false の間は、まだ無いページへのリンクを出さない。
+const newPagesLive = true; // 【一時的】確認用。確認後 false に戻す
+
+// 撮影メニューの入口カード。七五三などのページを作ったら、ここに1件足す。
+const lineup = [
+  { href: '#menu', img: lineupFurisode, en: 'Coming of Age', title: '成人式・振袖', text: 'ヘアメイク・着付けから撮影・プリントまで。振袖撮影パックのご案内です。' },
+  { href: '/studio/portrait/', img: lineupPortrait, en: 'Portrait of Now', title: 'いまの肖像', text: 'いまの姿を、額装した一枚に。ご夫婦・ご家族、ペットとの肖像も。' },
+  { href: '/studio/business/', img: lineupBusiness, en: 'For Business', title: '法人・個人事業主の方へ', text: 'プロフィール・商品・店内の撮影から、月額の定期撮影まで。' },
+];
 
 const plans = [
   {
@@ -23,7 +40,9 @@ const plans = [
   {
     label: 'STANDARD',
     title: 'スタンダードプラン',
-    text: '七五三・結婚記念日・お誕生日・ペットとの記念日など、大切な日をしっかり残すプランです。',
+    text: newPagesLive
+      ? '七五三・お誕生日など、大切な日の様子をたくさん残すプランです。<br />記念日の肖像を額装で残したい方は<a href="/studio/portrait/" class="underline underline-offset-2 hover:opacity-70 transition-opacity">「いまの肖像」</a>へ。'
+      : '七五三・結婚記念日・お誕生日・ペットとの記念日など、大切な日をしっかり残すプランです。',
     price: '¥28,000',
     conditions: ['60分', '40カット〜'],
   },
@@ -45,6 +64,7 @@ const options = [
   { title: 'ロケーション出張料', price: '+¥5,500〜' },
   { title: '補正（美肌・糸クズ取りなど）', price: '+¥15,000 / 30枚' },
   { title: 'プリント各種', price: '+¥1,500〜 / 1枚' },
+  { title: 'A4額装（プリント込み）', price: '+¥10,000' },
   {
     title: '手製和綴じアルバム（A5サイズ・12ページ）',
     price: '+¥7,000〜',
@@ -56,9 +76,13 @@ const priceNotes = [
   '表記の金額は全て税込です。',
   '納品データは全て編集（明るさ・トリミング・色味調整）したものをお渡しします。',
   '撮影データは約2週間程度で納品します。繁忙期はお時間をいただく場合があります。',
+  '額装は、お渡しまで約1ヶ月いただきます。',
+  ...(printsLive ? ['プリント・額装・和綴じアルバムについては<a href="/prints/" class="underline underline-offset-2 hover:opacity-70 transition-opacity">「かたちに残す」</a>もご覧ください。'] : []),
   '衣装のご用意はございません。提携の貸衣装屋さんをご紹介できますので、ご相談ください。',
   '撮影エリアは鳥取市内を中心に、近郊の各県への出張も可能です。',
-  '本プランは個人向けです。法人のご相談は別途お問い合わせください。',
+  newPagesLive
+    ? '本プランは個人向けです。法人・個人事業主の方は<a href="/studio/business/" class="underline underline-offset-2 hover:opacity-70 transition-opacity">法人・個人事業主の撮影プラン</a>をご覧ください。'
+    : '本プランは個人向けです。法人のご相談は別途お問い合わせください。',
 ];
 
 const flow = [
@@ -67,174 +91,172 @@ const flow = [
   { step: '03', title: '撮影', text: 'スタジオまたはロケーションにて撮影を行います。' },
   { step: '04', title: 'お渡し', text: 'データやプリントをお渡しします。' },
 ];
+
+const consultHref = (name: string) => `/contact/?category=studio&program=${encodeURIComponent(`${name}（PHOTOGRAPHY）`)}`;
+const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors';
+const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group';
 ---
 
 <Layout title="OPOTO：鳥取ウェディングフォト・成人式前撮り・七五三撮影" description="鳥取の成人式・七五三の前撮り、家族写真、生前写真の撮影ご依頼承っております。">
-  <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 py-20 md:py-32 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-    <div>
-      <span class="font-heading-en text-sm tracking-widest text-muted">PHOTOGRAPHY</span>
-      <h1 class="font-heading-ja text-xl md:text-3xl leading-tight tracking-tight mt-4 mb-8">
-        特別な日も、そうじゃない日も。
-      </h1>
-      <p class="text-muted leading-relaxed">
+  <!-- Hero：文章の横に、プリントした写真を一枚 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-12 gap-12 md:gap-10 items-center">
+    <div class="md:col-span-6">
+      <SectionHead as="h1" en="Photography" ja="特別な日も、<br />そうじゃない日も。" />
+      <p class="reveal mt-6 text-[13px] md:text-sm leading-[2.1] text-ink/80">
         成人式の前撮りから家族写真まで。一人ひとりの「今」を、丁寧な対話と光を活かした撮影で残します。スタジオでもロケーションでも、あなたらしい一枚を。
       </p>
-      <div class="flex flex-wrap gap-3 mt-8">
-        <a
-          href="#menu"
-          class="inline-flex items-center gap-2 text-sm border border-line px-6 py-2.5 hover:bg-surface transition-colors"
-        >
-          料金・プランを見る
-        </a>
-        <a
-          href="/contact/?category=studio"
-          class="inline-flex items-center gap-2 text-sm border border-ink px-6 py-2.5 hover:bg-surface transition-colors"
-        >
-          ご相談・ご予約はこちら
-        </a>
+      <div class="reveal flex flex-wrap gap-3 mt-8">
+        <a href="#menu" class={btn}>料金・プランを見る</a>
+        <a href="/contact/?category=studio" class={btn}>ご相談・ご予約はこちら</a>
       </div>
     </div>
-    <div class="aspect-[4/5] overflow-hidden">
-      <Image src={studioHero} alt="" class="w-full h-full object-cover" />
+    <div class="md:col-span-5 md:col-start-8">
+      <div class="reveal-img">
+        <Image src={studioHero} alt="" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
+      </div>
     </div>
   </section>
 
-  <!-- WORKS -->
-  <section id="works" class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line scroll-mt-24">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-8">WORKS</h2>
-    <div id="studio-works-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {workItems.map(({ img, title, note }) => (
-        <button
-          type="button"
-          data-studio-works-item
-          data-lightbox-trigger
-          data-image={img.src}
-          data-title={title}
-          data-description={note}
-          aria-label={title ? `${title}（画像を拡大表示）` : '画像を拡大表示'}
-          class="group block w-full text-left hidden"
-        >
-          <div class="relative aspect-[4/5] bg-surface border border-line overflow-hidden">
-            <Image
-              src={img}
-              alt={title}
-              width={600}
-              quality={80}
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
-            />
-            {title && (
-              <span class="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/60 px-3 py-2 text-xs leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                {title}
+  <!-- 撮影メニューの入口（新ページの公開まで非表示） -->
+  {newPagesLive && (
+    <section class="max-w-5xl mx-auto px-6 md:px-10 pb-20 md:pb-28">
+      <SectionHead en="Lineup" ja="撮影メニュー" />
+      <div class="mt-10 md:mt-14 grid md:grid-cols-3 gap-8 md:gap-8">
+        {lineup.map((c, i) => (
+          <a href={c.href} class="reveal group grid grid-cols-[7.5rem_minmax(0,1fr)] md:grid-cols-1 gap-5 md:gap-0 items-center md:items-start">
+            <span class="print block" style={`transform: rotate(${i % 2 ? 0.6 : -0.6}deg)`}>
+              <span class="block aspect-[4/5] overflow-hidden">
+                <Image src={c.img} alt="" width={600} quality={80} loading="lazy" class="w-full h-full object-cover transition-opacity duration-500 group-hover:opacity-85" />
               </span>
-            )}
-          </div>
-        </button>
-      ))}
-    </div>
-    <script>
-      import { pickWorks } from '../scripts/pick-works';
-      pickWorks('[data-studio-works-item]', 8, 'opoto-studio-works-last');
-    </script>
-
-    {workLogs.length > 0 && (
-      <div class="mt-16">
-        <h3 class="font-heading-ja text-lg mb-6">その他のお仕事</h3>
-        <dl class="divide-y divide-line border-t border-b border-line">
-          {workLogs.map((log) => (
-            <div class="py-4 md:flex md:gap-8">
-              <dt class="font-heading-en text-sm tracking-wide text-muted md:w-20 shrink-0">
-                {log.date}
-              </dt>
-              <dd class="text-sm leading-relaxed mt-1 md:mt-0">{log.text}</dd>
-            </div>
-          ))}
-        </dl>
+            </span>
+            <span class="block md:mt-6">
+              <span class="block font-heading-en text-xs tracking-[0.25em] text-muted">{c.en}</span>
+              <span class="block font-heading-ja text-[15px] md:text-[16px] tracking-[0.1em] md:tracking-[0.15em] mt-2">{c.title}</span>
+              <span class="block text-[13px] leading-[1.9] text-ink/75 mt-2">{c.text}</span>
+              <span class="inline-flex items-center gap-2 font-heading-en text-sm tracking-wider mt-3"><span class="transition-transform group-hover:translate-x-1">→</span> 詳しく見る</span>
+            </span>
+          </a>
+        ))}
       </div>
-    )}
+    </section>
+  )}
+
+  <!-- WORKS（灰白）：プリントを机に並べたように -->
+  <section id="works" class="bg-surface py-20 md:py-28 scroll-mt-20">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead en="Works" ja="撮影の記録" />
+      <div id="studio-works-grid" class="studio-works mt-10 md:mt-14">
+        {workItems.map(({ img, title, note }) => (
+          <button
+            type="button"
+            data-studio-works-item
+            data-lightbox-trigger
+            data-image={img.src}
+            data-title={title}
+            data-description={note}
+            aria-label={title ? `${title}（画像を拡大表示）` : '画像を拡大表示'}
+            class="group block w-full text-left hidden"
+          >
+            <span class="print block">
+              <span class="block aspect-[4/5] overflow-hidden">
+                <Image src={img} alt={title} width={600} quality={80} loading="lazy" class="w-full h-full object-cover" />
+              </span>
+            </span>
+            {title && <span class="mt-3 block font-heading-en text-xs italic tracking-wide text-muted">{title}</span>}
+          </button>
+        ))}
+      </div>
+      <script>
+        import { pickWorks } from '../scripts/pick-works';
+        pickWorks('[data-studio-works-item]', 8, 'opoto-studio-works-last');
+      </script>
+
+      {workLogs.length > 0 && (
+        <div class="reveal mt-16 md:mt-20">
+          <h3 class="font-heading-ja text-sm tracking-[0.25em] mb-5">その他のお仕事</h3>
+          <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
+            {workLogs.map((log) => (
+              <div class="py-4 md:flex md:gap-8">
+                <dt class="font-heading-en text-sm tracking-wider text-muted md:w-20 shrink-0">{log.date}</dt>
+                <dd class="text-[13px] leading-relaxed mt-1 md:mt-0">{log.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </div>
   </section>
 
   <!-- MENU -->
-  <section id="menu" class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line scroll-mt-24">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-10">MENU</h2>
+  <section id="menu" class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28 scroll-mt-20">
+    <SectionHead en="Menu" ja="料金・プラン" />
 
-    <!-- 振袖撮影パック（フィーチャード） -->
-    <div class="border border-ink p-8 md:p-10 mb-6">
-      <span class="font-heading-en text-xs tracking-widest text-muted">PACK</span>
-      <div class="flex items-baseline justify-between gap-4 mt-2 mb-4">
-        <h3 class="font-heading-ja text-xl">振袖撮影パック</h3>
-        <p class="font-heading-ja text-2xl text-ink shrink-0">¥118,000</p>
+    <!-- 振袖撮影パック（いちばん上に、印画紙の白で） -->
+    <div class="reveal print mt-10 md:mt-14">
+     <div class="p-5 md:p-8">
+      <p class="flex items-center gap-2 font-heading-en text-xs tracking-[0.25em] text-bengara">Pack</p>
+      <div class="flex items-baseline justify-between gap-4 mt-2">
+        <h3 class="font-heading-ja text-lg md:text-xl tracking-[0.15em]">振袖撮影パック</h3>
+        <p class="font-heading-ja text-xl md:text-2xl shrink-0">¥118,000</p>
       </div>
-      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-        <p class="text-muted leading-relaxed text-sm flex-1">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mt-4">
+        <p class="text-[13px] leading-[2] text-ink/75 flex-1">
           成人式の前撮りを、ヘアメイク・着付けから撮影・プリントまでまとめて。振袖姿の「今」を残すお得なオールインワンプランです。
         </p>
-        <div class="md:text-right shrink-0">
-          <p class="text-sm text-muted">50カット〜 / スタジオ+ロケーション</p>
-          <p class="text-xs text-muted mt-1">ヘアメイク&着付け・美容師同行・補正・プリント込み</p>
+        <div class="md:text-right shrink-0 text-[13px] text-muted leading-relaxed">
+          <p>50カット〜 / スタジオ+ロケーション</p>
+          <p class="text-xs mt-1">ヘアメイク&着付け・美容師同行・補正・プリント込み</p>
         </div>
       </div>
       <div class="flex justify-end mt-6">
-        <a
-          href={`/contact/?category=studio&program=${encodeURIComponent('振袖撮影パック（PHOTOGRAPHY）')}`}
-          class="inline-flex items-center gap-2 text-sm border border-line px-6 py-2.5 hover:bg-surface transition-colors"
-        >
-          このプランで相談する &rarr;
-        </a>
+        <a href={consultHref('振袖撮影パック')} class={more}><span class="transition-transform group-hover:translate-x-1">→</span> このプランで相談する</a>
       </div>
+     </div>
     </div>
 
-    <!-- 3プラン -->
-    <div class="space-y-3 mb-10">
+    <!-- 3プラン：罫線で区切った一覧 -->
+    <div class="mt-10 border-t border-ink/15">
       {plans.map((plan) => (
-        <div class="border border-line p-8 md:p-10">
-          <span class="font-heading-en text-xs tracking-widest text-muted">{plan.label}</span>
-          <div class="flex items-baseline justify-between gap-4 mt-2 mb-4">
-            <h3 class="font-heading-ja text-xl">{plan.title}</h3>
-            <p class="font-heading-ja text-2xl text-ink shrink-0">{plan.price}</p>
+        <div class="reveal py-8 md:py-10 border-b border-ink/15">
+          <p class="font-heading-en text-xs tracking-[0.25em] text-muted">{plan.label}</p>
+          <div class="flex items-baseline justify-between gap-4 mt-2">
+            <h3 class="font-heading-ja text-lg tracking-[0.15em]">{plan.title}</h3>
+            <p class="font-heading-ja text-xl shrink-0">{plan.price}</p>
           </div>
-          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
-            <p class="text-muted leading-relaxed text-sm flex-1" set:html={plan.text} />
-            <ul class="md:text-right shrink-0 space-y-0.5">
-              {plan.conditions.map((c) => (
-                <li class="text-sm text-muted">{c}</li>
-              ))}
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mt-3">
+            <p class="text-[13px] leading-[2] text-ink/75 flex-1" set:html={plan.text} />
+            <ul class="md:text-right shrink-0 space-y-0.5 text-[13px] text-muted">
+              {plan.conditions.map((c) => <li>{c}</li>)}
             </ul>
           </div>
-          <div class="flex justify-end mt-6">
-            <a
-              href={`/contact/?category=studio&program=${encodeURIComponent(`${plan.title}（PHOTOGRAPHY）`)}`}
-              class="inline-flex items-center gap-2 text-sm border border-line px-6 py-2.5 hover:bg-surface transition-colors"
-            >
-              このプランで相談する &rarr;
-            </a>
+          <div class="flex justify-end mt-4">
+            <a href={consultHref(plan.title)} class={more}><span class="transition-transform group-hover:translate-x-1">→</span> このプランで相談する</a>
           </div>
         </div>
       ))}
     </div>
 
     <!-- SET PLAN + OPTION -->
-    <div class="grid md:grid-cols-2 gap-10 mb-8">
-      <div>
-        <h3 class="font-heading-en text-sm tracking-widest text-muted mb-4">SET PLAN</h3>
-        <dl class="divide-y divide-line border-t border-b border-line">
+    <div class="grid md:grid-cols-2 gap-10 mt-14">
+      <div class="reveal">
+        <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Set Plan</h3>
+        <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
           {setPlans.map((item) => (
             <div class="py-3 flex items-baseline justify-between gap-4">
-              <dt class="font-heading-ja text-sm">{item.title}</dt>
-              <dd class="font-heading-ja text-sm text-ink shrink-0">{item.price}</dd>
+              <dt class="font-heading-ja text-[13px]">{item.title}</dt>
+              <dd class="font-heading-ja text-[13px] shrink-0">{item.price}</dd>
             </div>
           ))}
         </dl>
       </div>
-      <div>
-        <h3 class="font-heading-en text-sm tracking-widest text-muted mb-4">OPTION</h3>
-        <dl class="divide-y divide-line border-t border-b border-line">
+      <div class="reveal">
+        <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Option</h3>
+        <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
           {options.map((item) => (
             <div class="py-3">
               <div class="flex items-baseline justify-between gap-4">
-                <dt class="font-heading-ja text-sm">{item.title}</dt>
-                <dd class="font-heading-ja text-sm text-ink shrink-0">{item.price}</dd>
+                <dt class="font-heading-ja text-[13px]">{item.title}</dt>
+                <dd class="font-heading-ja text-[13px] shrink-0">{item.price}</dd>
               </div>
               {item.note && <p class="text-xs text-muted leading-relaxed mt-1">※{item.note}</p>}
             </div>
@@ -243,53 +265,53 @@ const flow = [
       </div>
     </div>
 
-    <!-- 注意事項 -->
-    <ul class="space-y-1 text-xs text-muted leading-relaxed">
-      {priceNotes.map((note) => (
-        <li>※{note}</li>
-      ))}
+    <ul class="space-y-1 text-xs text-muted leading-relaxed mt-8">
+      {priceNotes.map((note) => <li set:html={`※${note}`} />)}
     </ul>
   </section>
 
-  <!-- FLOW -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-10">FLOW</h2>
-    <div class="grid md:grid-cols-4 gap-8">
-      {flow.map((item) => (
-        <div>
-          <span class="font-heading-ja text-2xl text-ink text-muted">{item.step}</span>
-          <h3 class="font-heading-ja text-lg mt-3 mb-2">{item.title}</h3>
-          <p class="text-muted leading-relaxed text-sm">{item.text}</p>
-        </div>
-      ))}
+  <!-- FLOW（墨） -->
+  <section class="bg-sumi text-paper py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead dark en="Flow" ja="撮影までの流れ" />
+      <ol class="grid md:grid-cols-4 gap-8 md:gap-6 mt-10 md:mt-14">
+        {flow.map((item) => (
+          <li class="reveal border-t border-white/20 pt-5">
+            <span class="font-heading-en text-2xl font-light text-white/60">{item.step}</span>
+            <h3 class="font-heading-ja text-[15px] tracking-[0.15em] mt-3 mb-2">{item.title}</h3>
+            <p class="text-[13px] leading-[2] text-white/70">{item.text}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
   <!-- 利用規約 -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-ja text-2xl md:text-3xl mb-10">利用規約</h2>
-    <dl class="divide-y divide-line border-t border-b border-line">
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-20 md:pt-28">
+    <SectionHead en="Terms" ja="利用規約" />
+    <dl class="reveal mt-8 border-t border-b border-ink/15">
       <div class="py-5 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 md:gap-8">
-        <dt class="font-heading-ja text-ink shrink-0 md:w-64">撮影サービス利用規約</dt>
-        <dd class="text-sm md:text-right md:flex-1">
-          <a href="/opoto-photo-service-terms.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
-            PDFを見る &rarr;
-          </a>
+        <dt class="font-heading-ja text-sm tracking-wider shrink-0 md:w-64">撮影サービス利用規約</dt>
+        <dd class="text-[13px] md:text-right md:flex-1">
+          <a href="/opoto-photo-service-terms.pdf" target="_blank" rel="noopener" class={more}><span class="transition-transform group-hover:translate-x-1">→</span> PDFを見る</a>
         </dd>
       </div>
     </dl>
   </section>
 
-  <!-- CTA -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line text-center">
-    <p class="text-muted mb-6">
-      撮影プランや料金については、お気軽にお問い合わせください。
-    </p>
-    <a
-      href="/contact/"
-      class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
-    >
-      CONTACT &rarr;
-    </a>
-  </section>
+  <ContactCta text="撮影プランや料金については、お気軽にお問い合わせください。公式LINEからもご連絡いただけます。" />
+
+  <style>
+    /* WORKS：同じ大きさのプリントを、机に並べたように（スマホ2列・PC4列） */
+    .studio-works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+    @media (min-width: 768px) {
+      .studio-works { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 1.75rem; }
+    }
+    .studio-works .print { transition: transform 0.7s ease; }
+    .studio-works > :nth-child(4n + 1) .print { transform: rotate(-0.8deg); }
+    .studio-works > :nth-child(4n + 2) .print { transform: rotate(0.6deg); }
+    .studio-works > :nth-child(4n + 3) .print { transform: rotate(-0.4deg); }
+    .studio-works > :nth-child(4n + 4) .print { transform: rotate(0.9deg); }
+    .studio-works > *:hover .print { transform: rotate(0deg) translateY(-3px); }
+  </style>
 </Layout>

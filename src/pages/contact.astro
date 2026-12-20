@@ -1,86 +1,86 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionHead from '../components/SectionHead.astro';
 ---
 
 <Layout title="CONTACT" description="OPOTOへのお問い合わせはこちらから。">
   <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 py-20 md:py-32">
-    <span class="font-heading-en text-sm tracking-widest text-muted">CONTACT</span>
-    <h1 class="font-heading-ja text-xl md:text-3xl leading-tight tracking-tight mt-4 mb-8">
-      お問い合わせ。
-    </h1>
-    <p class="text-muted leading-relaxed max-w-2xl">
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-12 md:pb-16">
+    <SectionHead as="h1" en="Contact" ja="お問い合わせ。" />
+    <p class="reveal mt-6 max-w-2xl text-[13px] md:text-sm leading-[2.1] text-ink/80">
       撮影のご相談・ご予約、ギャラリーのご利用、その他お問い合わせは、以下のフォームからお送りください。
     </p>
   </section>
 
-  <!-- LINE -->
-  <section class="max-w-6xl mx-auto px-6 py-16 border-t-[0.5px] border-line">
-    <div class="flex flex-col md:flex-row md:items-center gap-8 md:gap-12 max-w-xl">
-      <!-- PC: QRコード -->
-      <a
-        href="https://lin.ee/qr81wie"
-        target="_blank"
-        rel="noopener"
-        class="hidden md:block shrink-0"
-        aria-label="公式LINEを開く"
-      >
-        <img src="/line-qr.png" alt="OPOTO公式LINEのQRコード" width="160" height="160" class="w-40 h-40" loading="lazy" />
-      </a>
-      <div>
-        <h2 class="font-heading-ja text-lg mb-3">公式LINEからも<br class="md:hidden" />お問い合わせいただけます</h2>
-        <p class="text-sm text-muted leading-relaxed mb-6">
-          <span class="hidden md:inline">スマートフォンでQRコードを読み取ると、公式LINEの友だち追加ができます。</span>
-          <span class="md:hidden">下のボタンから、公式LINEの友だち追加ができます。</span>
-        </p>
-        <!-- スマホ: ジャンプ用ボタン -->
+  <!-- LINE（印画紙の白のカード） -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10">
+    <div class="reveal print max-w-2xl">
+      <div class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 p-5 md:p-6">
+        <!-- PC: QRコード -->
         <a
           href="https://lin.ee/qr81wie"
           target="_blank"
           rel="noopener"
-          class="md:hidden inline-flex items-center justify-center w-full text-sm font-body text-white px-6 py-3 transition-opacity hover:opacity-90"
-          style="background-color:#06C755"
+          class="hidden md:block shrink-0"
+          aria-label="公式LINEを開く"
         >
-          LINEで問い合わせる
+          <img src="/line-qr.png" alt="OPOTO公式LINEのQRコード" width="160" height="160" class="w-36 h-36" loading="lazy" />
         </a>
+        <div>
+          <h2 class="font-heading-ja text-[15px] tracking-[0.15em] leading-relaxed mb-3">公式LINEからも<br class="md:hidden" />お問い合わせいただけます</h2>
+          <p class="text-[13px] text-muted leading-relaxed mb-5 md:mb-0">
+            <span class="hidden md:inline">スマートフォンでQRコードを読み取ると、公式LINEの友だち追加ができます。</span>
+            <span class="md:hidden">下のボタンから、公式LINEの友だち追加ができます。</span>
+          </p>
+          <!-- スマホ: ジャンプ用ボタン -->
+          <a
+            href="https://lin.ee/qr81wie"
+            target="_blank"
+            rel="noopener"
+            class="md:hidden inline-flex items-center justify-center w-full text-sm font-body text-white px-6 py-3 transition-opacity hover:opacity-90"
+            style="background-color:#06C755"
+          >
+            LINEで問い合わせる
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- FORM -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24">
     <form method="POST" action="https://formspree.io/f/mbdevnrg" class="max-w-xl space-y-8">
       <input type="hidden" name="_next" value="https://opoto.jp/thanks" />
       <input type="hidden" name="_subject" id="subject-field" value="" />
 
       <div>
-        <label for="name" class="block font-heading-en text-sm tracking-wide text-muted mb-2">NAME</label>
+        <label for="name" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">NAME</label>
         <input
           type="text"
           id="name"
           name="name"
           required
-          class="w-full border border-line bg-base px-4 py-3 focus:outline-none focus:border-ink transition-colors"
+          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
         />
       </div>
 
       <div>
-        <label for="email" class="block font-heading-en text-sm tracking-wide text-muted mb-2">EMAIL</label>
+        <label for="email" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">EMAIL</label>
         <input
           type="email"
           id="email"
           name="email"
           required
-          class="w-full border border-line bg-base px-4 py-3 focus:outline-none focus:border-ink transition-colors"
+          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
         />
       </div>
 
       <div>
-        <label for="category" class="block font-heading-en text-sm tracking-wide text-muted mb-2">CATEGORY</label>
+        <label for="category" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">CATEGORY</label>
         <select
           id="category"
           name="category"
-          class="w-full border border-line bg-base px-4 py-3 focus:outline-none focus:border-ink transition-colors"
+          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
         >
           <option>PHOTOGRAPHY(撮影について)</option>
           <option>GALLERY(ギャラリーについて)</option>
@@ -90,19 +90,19 @@ import Layout from '../layouts/Layout.astro';
       </div>
 
       <div>
-        <label for="message" class="block font-heading-en text-sm tracking-wide text-muted mb-2">MESSAGE</label>
+        <label for="message" class="block font-heading-en text-xs tracking-[0.25em] text-muted mb-2">MESSAGE</label>
         <textarea
           id="message"
           name="message"
           rows="6"
           required
-          class="w-full border border-line bg-base px-4 py-3 focus:outline-none focus:border-ink transition-colors"
+          class="w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus:outline-none focus:border-ink transition-colors"
         ></textarea>
       </div>
 
       <button
         type="submit"
-        class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
+        class="inline-flex items-center gap-2 font-heading-en tracking-[0.2em] bg-sumi text-paper px-10 py-3.5 hover:bg-bengara transition-colors"
       >
         SEND &rarr;
       </button>
@@ -121,11 +121,18 @@ import Layout from '../layouts/Layout.astro';
     const category = form.querySelector<HTMLSelectElement>('#category');
 
     const isStudio = params.get('category') === 'studio';
+    const isGallery = params.get('category') === 'gallery';
 
     if (program) {
       const subjectField = form.querySelector<HTMLInputElement>('#subject-field');
       const message = form.querySelector<HTMLTextAreaElement>('#message');
-      if (isStudio) {
+      if (isGallery) {
+        if (category) category.value = 'GALLERY(ギャラリーについて)';
+        if (subjectField) subjectField.value = `${program} ご相談`;
+        if (message) {
+          message.value = `【ご相談内容】${program}\n\nご要望・ご質問：\n`;
+        }
+      } else if (isStudio) {
         if (category) category.value = 'PHOTOGRAPHY(撮影について)';
         if (subjectField) subjectField.value = `${program} ご相談`;
         if (message) {
@@ -143,6 +150,8 @@ import Layout from '../layouts/Layout.astro';
 
     if (isStudio && category) {
       category.value = 'PHOTOGRAPHY(撮影について)';
+    } else if (isGallery && category) {
+      category.value = 'GALLERY(ギャラリーについて)';
     } else if (params.get('category') === 'workshop' && category) {
       category.value = 'WORKSHOP(ワークショップについて)';
     }

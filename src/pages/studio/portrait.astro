@@ -1,0 +1,161 @@
+---
+// 【公開前・確認用】「いまの肖像」（事業上の分類は生前写真。ページの表では「生前」「遺影」の語を使わず、FAQでお客様側の言葉として一度だけ出す）。
+// 料金は 2026-12-18 に確定した修正案（Obsidian / OPOTO「OPOTO_撮影サービス_引き継ぎ.md」）。公開まで .git/info/exclude で除外中。
+// 紹介文は下書き。ヒーロー写真は upload/P1272110.jpg を縮小したもの（掲載許可は要確認）。
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import PlanList from '../../components/PlanList.astro';
+import { printsLive } from '../../data/launch';
+import { Image } from 'astro:assets';
+import heroImg from '../../assets/photos/portrait-hero.jpg';
+
+const features = [
+  { no: '01', title: '額装したプリントでお渡し', text: 'データだけでなく、そのまま飾れる額装プリントを基本にしています。お部屋に飾り、ご家族と眺める。手に取れるかたちで、いまの姿を残します。' },
+  { no: '02', title: 'ギャラリーの仕事で仕上げる', text: '長く手元に残る一枚だからこそ、紙にこだわります。写真展のプリントを手がけるギャラリーとして、写真に合う紙を選び、色あせに強い顔料インクで一枚ずつ丁寧に刷ります。' },
+  { no: '03', title: 'スタジオでも、ご自宅でも', text: 'スタジオでの撮影のほか、ご自宅や施設へ伺っての撮影も承ります。住み慣れた場所で、いつもの表情を残せます。' },
+];
+
+const portraitPlans = [
+  { name: 'いまの肖像（スタジオ）', price: '¥27,500', time: '45分', deliver: '補正込み10カット＋A4額装1点' },
+  { name: 'いまの肖像（出張）', price: '¥33,000', time: '45分', deliver: '補正込み10カット＋A4額装1点', note: 'ご自宅・施設へ伺います（鳥取市内の出張料込み）' },
+  { name: 'ご夫婦・ご家族の肖像', price: '¥35,200', time: '60分', deliver: '補正込み20カット＋A4額装1点', note: 'ペットも一緒に撮影できます' },
+];
+const petPlans = [
+  { name: 'シニアペットの肖像', price: '¥25,300', time: '60分', deliver: '補正込み15カット＋A4額装1点' },
+];
+// プリント・額装・アルバムの料金は撮影ページ（studio.astro の options）とそろえる
+const options = [
+  { title: '2Lプリント', price: '¥1,500' },
+  { title: 'A4プリント', price: '¥2,500' },
+  { title: 'A4額装（プリント込み）', price: '¥10,000' },
+  { title: '手製和綴じアルバム', price: '¥7,000〜' },
+];
+
+// 支払い・キャンセルは特商法ページ・撮影サービス利用規約とそろえる
+const conditions = [
+  { title: '出張料', text: '出張プラン以外でご自宅・施設へ伺う場合は、鳥取市内 +¥5,500、市外は距離に応じて加算します。' },
+  { title: '納期', text: '撮影データは約2週間、額装は約1ヶ月でお渡しします。' },
+  { title: 'お支払い', text: '撮影日程の確定時に、店頭または銀行振込でお支払いください（内金対応可）。' },
+  { title: 'キャンセル', text: 'お客様都合によるキャンセルは、撮影1ヶ月前〜1週間前で撮影料金の50%、1週間前〜当日で100%を申し受けます。天候不順・体調不良の場合は無料で延期いたします。' },
+  { title: '料金', text: '表記の金額はすべて税込です。' },
+];
+
+const faqs = [
+  { q: '生前撮影や、終活の写真として申し込んでもいいですか？', a: 'もちろんです。いまの姿をきちんと残しておきたい、というご相談も多くいただきます。データもお渡ししますので、いつか必要になったときにも、ご家族が困ることはありません。' },
+  { q: '本人には内緒で、家族から申し込むことはできますか？', a: 'はい、ご家族からのお申し込みも承っています。贈り物としてのご相談もお気軽にどうぞ。' },
+  { q: '足腰に不安があり、スタジオまで行けるか心配です。', a: 'スタジオは2階のため、ご来店が難しい方には、ご自宅や施設へ伺っての撮影（出張プラン）をおすすめしています。' },
+  { q: '服装はどうすればよいですか？', a: '普段のお気に入りの服が、いちばん自然に写ります。迷われる方には、事前のご相談でアドバイスいたします。' },
+  { q: '高齢のペットでも撮影できますか？', a: 'はい。体調やペースに合わせて、無理のない範囲で撮影します。休憩をはさみながら進めますので、ご安心ください。' },
+];
+
+const program = 'いまの肖像（PHOTOGRAPHY）';
+---
+
+<Layout noindex title="いまの肖像｜ポートレート撮影" description="鳥取のOPOTOによる肖像写真「いまの肖像」。いまの姿を、額装プリントで残すポートレート撮影。ご夫婦・ご家族、シニアペットとの撮影も。">
+  <!-- 公開前の目印（公開時に消す） -->
+  <div class="bg-bengara/10 border-b border-bengara/20">
+    <p class="max-w-5xl mx-auto px-6 md:px-10 py-3 text-xs text-ink/80">※公開前の確認用ページです。紹介文は下書きです。</p>
+  </div>
+
+  <!-- 撮影ページへ戻る -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-10 md:pt-14">
+    <a href="/studio/" class="inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider text-muted hover:text-ink transition-colors">
+      ← Photography
+    </a>
+  </section>
+
+  <!-- Hero：文章の横に写真 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-8 md:pt-12 pb-16 md:pb-24 grid md:grid-cols-12 gap-12 md:gap-10 items-center">
+    <div class="md:col-span-6">
+      <SectionHead as="h1" en="Portrait of Now" ja="いまの肖像" />
+      <p class="reveal mt-6 font-heading-ja text-[15px] md:text-[16px] leading-[2] tracking-[0.12em]">いまのあなたを、一枚の肖像に。</p>
+      <p class="reveal mt-4 text-[13px] md:text-sm leading-[2.1] text-ink/80">
+        写真に撮られる機会は、年齢を重ねるほど少なくなっていきます。いまの表情、いまの佇まい、家族やペットと過ごす時間。そのままの姿を丁寧に撮影し、額装したプリントでお届けします。何年たっても見返したくなる、あなたらしい一枚を。
+      </p>
+      <div class="reveal flex flex-wrap gap-3 mt-8">
+        <a href="#plan" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">料金・プランを見る</a>
+        <a href={`/contact/?category=studio&program=${encodeURIComponent(program)}`} class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">ご相談・ご予約はこちら</a>
+      </div>
+    </div>
+    <div class="md:col-span-5 md:col-start-8">
+      <div class="reveal-img">
+        <Image src={heroImg} alt="桜並木の下で、2匹の犬を抱いて並ぶご夫婦" width={1000} quality={82} loading="eager" class="w-full aspect-[2/3] object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 大切にしていること（灰白） -->
+  <section class="bg-surface py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead en="Our approach" ja="OPOTOの肖像写真" />
+      <div class="mt-10 md:mt-14 grid md:grid-cols-3 gap-10 md:gap-8">
+        {features.map((f) => (
+          <div class="reveal border-t border-ink/20 pt-5">
+            <span class="font-heading-en text-2xl font-light text-ink/50">{f.no}</span>
+            <h3 class="font-heading-ja text-[15px] tracking-[0.12em] leading-relaxed mt-3 mb-3">{f.title}</h3>
+            <p class="text-[13px] leading-[2] text-ink/75">{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金・プラン -->
+  <section id="plan" class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28 scroll-mt-20">
+    <SectionHead en="Plan" ja="料金・プラン" />
+
+    <h3 class="reveal mt-12 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Portrait　ご本人・ご家族</h3>
+    <PlanList plans={portraitPlans} />
+
+    <h3 class="reveal mt-14 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">With Pets　ペットと</h3>
+    <PlanList plans={petPlans} />
+
+    <div class="reveal mt-14 grid md:grid-cols-2 gap-10">
+      <div>
+        <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Option</h3>
+        <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
+          {options.map((o) => (
+            <div class="py-3 flex items-baseline justify-between gap-4">
+              <dt class="font-heading-ja text-[13px]">{o.title}</dt>
+              <dd class="font-heading-ja text-[13px] shrink-0">{o.price}</dd>
+            </div>
+          ))}
+        </dl>
+        {printsLive && (
+          <a href="/prints/" class="mt-4 inline-flex items-center gap-2 font-heading-en text-sm tracking-wider group">
+            <span class="transition-transform group-hover:translate-x-1">→</span> 紙や額装のことは「かたちに残す」へ
+          </a>
+        )}
+      </div>
+      <div>
+        <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Terms</h3>
+        <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
+          {conditions.map((c) => (
+            <div class="py-3 grid grid-cols-[5rem_minmax(0,1fr)] gap-3">
+              <dt class="font-heading-ja text-[13px]">{c.title}</dt>
+              <dd class="text-[13px] leading-relaxed text-ink/75">{c.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- よくあるご質問（墨） -->
+  <section class="bg-sumi text-paper py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead dark en="Q&amp;A" ja="よくあるご質問" />
+      <dl class="mt-10 border-t border-white/15">
+        {faqs.map((f) => (
+          <div class="reveal py-6 border-b border-white/15">
+            <dt class="font-heading-ja text-[14px] tracking-[0.08em] leading-relaxed">{f.q}</dt>
+            <dd class="mt-2 text-[13px] leading-[2] text-white/75">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <ContactCta href={`/contact/?category=studio&program=${encodeURIComponent(program)}`} text="ご本人へのお気遣いや撮影場所のことなど、どんなことでもお気軽にご相談ください。公式LINEからもご連絡いただけます。" />
+</Layout>

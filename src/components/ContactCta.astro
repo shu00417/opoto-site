@@ -1,0 +1,21 @@
+---
+// ページ末尾のお問い合わせ誘導。細い線の上に「ご相談・お問い合わせ →」。
+interface Props {
+  text?: string;
+  href?: string;
+}
+const {
+  text = '撮影のご相談・ご予約、ギャラリーのご利用など、お気軽にお問い合わせください。公式LINEからもご連絡いただけます。',
+  href = '/contact/',
+} = Astro.props;
+---
+
+<section class="relative overflow-hidden">
+  <a href={href} class="reveal group block max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28">
+    <p class="flex items-center gap-2 font-heading-en text-xs tracking-[0.25em] text-ink/80"><span class="pp-dot"></span>Contact</p>
+    <p class="mt-5 pb-5 border-b border-ink/25 flex items-baseline justify-between gap-4 font-heading-ja text-xl md:text-2xl tracking-[0.25em]">
+      ご相談・お問い合わせ <span class="font-heading-en text-lg transition-transform duration-700 group-hover:translate-x-2">→</span>
+    </p>
+    <p class="mt-5 text-[13px] leading-[2] text-muted">{text}</p>
+  </a>
+</section>

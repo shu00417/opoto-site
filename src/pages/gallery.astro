@@ -1,10 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ContactCta from '../components/ContactCta.astro';
 import { Image } from 'astro:assets';
 import galleryHero from '../assets/photos/gallery-hero.jpg';
 import galleryRental from '../assets/photos/gallery-rental.jpg';
 import galleryPrint from '../assets/photos/gallery-print.jpg';
 import galleryFloorplan from '../assets/photos/gallery-floorplan.png';
+import { printsLive } from '../data/launch';
 
 const scenes = [
   '写真展・個展・グループ展',
@@ -20,15 +23,15 @@ const printScenes = [
 
 const useItems = [
   { title: '使用料', value: '¥8,000 / 1日' },
-  { title: '期間', value: '6日間（火〜日）を1期間' },
+  { title: '期間', value: '最短2日間から' },
   { title: '時間', value: '11:00–19:00' },
 ];
 
 const useNotes = [
-  '3日間のみのご利用や、1ヶ月単位でのご利用もご相談ください。',
+  '1ヶ月単位など、長期でのご利用もご相談ください。',
   '最終日のみ11:00–17:00とさせていただいております。',
   '場所代のため、グループ展の場合は一人あたりの費用を抑えられます。',
-  '壁のサイズは下記の図面をご確認ください（<a href="/opoto-exhibition-space.pdf" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-ink transition-colors">PDFはこちら</a>）。',
+  '壁のサイズは下記の図面をご確認ください（<a href="/opoto-exhibition-space.pdf" target="_blank" rel="noopener" class="underline underline-offset-2 hover:opacity-70 transition-opacity">PDFはこちら</a>）。',
 ];
 
 const supports = [
@@ -37,169 +40,147 @@ const supports = [
   { title: 'マットカット', text: 'ご指定のサイズにてマットを加工可能です。2週間ほどお時間をいただきます。' },
   {
     title: 'ブック・zineの委託販売',
-    text: '制作されたブックやzineを、ギャラリー内で販売できます。<br /><a href="/consignment-sales-agreement.pdf" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-ink transition-colors">委託販売申し込み 兼 契約書　ダウンロード</a>',
+    text: '制作されたブックやzineを、ギャラリー内で販売できます。<br /><a href="/consignment-sales-agreement.pdf" target="_blank" rel="noopener" class="underline underline-offset-2 hover:opacity-70 transition-opacity">委託販売申し込み 兼 契約書　ダウンロード</a>',
   },
 ];
+
+const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group';
 ---
 
 <Layout title="OPOTO：鳥取のギャラリー・写真展・プリントサービス" description="OPOTOのギャラリー事業。貸しギャラリーとプリントサービスを通じて、写真活動を行うすべての人の拠点を目指しています。">
-  <!-- Hero -->
-  <section class="max-w-6xl mx-auto px-6 py-20 md:py-32 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-    <div>
-      <span class="font-heading-en text-sm tracking-widest text-muted">GALLERY</span>
-      <h1 class="font-heading-ja text-xl md:text-3xl leading-tight tracking-tight mt-4 mb-8">
-        その一歩を、<br class="md:hidden" />ここから。
-      </h1>
-      <p class="text-muted leading-relaxed">
-        貸しギャラリーと写真のプリントサービスを通じて、写真活動を行うすべての人の活動拠点を目指しています。発表の場を探している方も、作品を形にしたい方も、まずはお気軽にご相談ください。
+  <!-- Hero：文章の横に、プリントした写真を一枚 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-12 gap-12 md:gap-10 items-center">
+    <div class="md:col-span-6">
+      <SectionHead as="h1" en="Gallery" ja="さまざまな写真と、<br />その表現に出会う。" />
+      <p class="reveal mt-6 text-[13px] md:text-sm leading-[2.1] text-ink/80">
+        写真作品の展示を通じて、作家それぞれの視点や表現と出会えるギャラリーです。
       </p>
     </div>
-    <div class="aspect-[4/5] overflow-hidden">
-      <Image src={galleryHero} alt="" class="w-full h-full object-cover" />
+    <div class="md:col-span-5 md:col-start-8">
+      <div class="reveal-img">
+        <Image src={galleryHero} alt="" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
+      </div>
     </div>
   </section>
 
-  <!-- SERVICE -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-16">SERVICE</h2>
-
-    <!-- 貸しギャラリー -->
-    <div class="grid md:grid-cols-2 gap-10 md:gap-16 items-start">
-      <div class="aspect-[4/3] overflow-hidden md:order-2">
-        <Image src={galleryRental} alt="" class="w-full h-full object-cover" />
+  <!-- 貸しギャラリー（灰白） -->
+  <section class="bg-surface py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <div class="grid md:grid-cols-12 gap-10 md:gap-10 items-center">
+        <div class="md:col-span-6 md:order-2 px-2 md:px-0">
+          <div class="reveal-img print rotate-[0.6deg]">
+            <Image src={galleryRental} alt="" width={1000} quality={80} class="w-full aspect-[4/3] object-cover" />
+          </div>
+        </div>
+        <div class="md:col-span-5 md:order-1">
+          <SectionHead en="Rental" ja="貸しギャラリー" />
+          <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">
+            個展やグループ展、ワークショップなど、写真を中心とした活動のための展示スペースをお貸しします。
+          </p>
+          <ul class="reveal mt-6 space-y-2">
+            {scenes.map((scene) => (
+              <li class="flex items-start gap-3 text-[13px]"><span class="text-muted">―</span><span>{scene}</span></li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div class="md:order-1">
-        <h3 class="font-heading-ja text-xl mb-4">貸しギャラリー</h3>
-        <p class="text-muted leading-relaxed text-sm mb-10">
-          個展やグループ展、ワークショップなど、写真を中心とした活動のための展示スペースをお貸しします。
-        </p>
 
-        <p class="font-heading-en text-xs tracking-widest text-muted mb-4">SCENE</p>
-        <ul class="space-y-2">
-          {scenes.map((scene) => (
-            <li class="flex items-start gap-3 text-sm">
-              <span class="font-heading-en text-muted">―</span>
-              <span>{scene}</span>
-            </li>
+      <!-- ご利用について -->
+      <div class="reveal mt-16 md:mt-20">
+        <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Use</h3>
+        <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
+          {useItems.map((item) => (
+            <div class="py-4 flex items-baseline justify-between gap-4">
+              <dt class="font-heading-ja text-[13px] text-muted">{item.title}</dt>
+              <dd class="font-heading-ja text-sm shrink-0">{item.value}</dd>
+            </div>
           ))}
+        </dl>
+        <ul class="space-y-1 text-xs text-muted leading-relaxed mt-5">
+          {useNotes.map((note) => <li set:html={`※${note}`} />)}
         </ul>
       </div>
-    </div>
 
-    <!-- USE -->
-    <div class="mt-16">
-      <p class="font-heading-en text-xs tracking-widest text-muted mb-4">USE</p>
-      <dl class="divide-y divide-line border-t border-b border-line mb-6">
-        {useItems.map((item) => (
-          <div class="py-4 flex items-baseline justify-between gap-4">
-            <dt class="font-heading-ja text-sm text-muted">{item.title}</dt>
-            <dd class="font-heading-ja text-ink shrink-0">{item.value}</dd>
+      <!-- 図面：一枚の紙として -->
+      <div class="reveal print mt-10">
+        <div class="p-2 md:p-6">
+          <Image src={galleryFloorplan} alt="ギャラリー壁面サイズ図面" class="w-full h-auto" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- プリントサービス -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28">
+    <div class="grid md:grid-cols-12 gap-10 md:gap-10 items-center">
+      <div class="md:col-span-6 px-2 md:px-0">
+        <div class="reveal-img print -rotate-[0.6deg]">
+          <Image src={galleryPrint} alt="" width={1000} quality={80} class="w-full aspect-[4/3] object-cover" />
+        </div>
+      </div>
+      <div class="md:col-span-5 md:col-start-8">
+        <SectionHead en="Print" ja="プリントサービス" />
+        <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">
+          データを高品質な写真プリントに。展示用の作品づくりから、普段の一枚まで対応します。写真に合う紙を一緒に選び、顔料インクで出力します。A3ノビまで対応。
+        </p>
+        <ul class="reveal mt-6 space-y-2">
+          {printScenes.map((scene) => (
+            <li class="flex items-start gap-3 text-[13px] leading-relaxed"><span class="text-muted">―</span><span>{scene}</span></li>
+          ))}
+        </ul>
+        {printsLive && (
+          <a href="/prints/" class="reveal mt-8 inline-flex items-center gap-2 font-heading-en text-[15px] tracking-wider group">
+            <span class="transition-transform group-hover:translate-x-1">→</span> 料金・紙のことは「かたちに残す」へ
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORT（墨） -->
+  <section class="bg-sumi text-paper py-20 md:py-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <SectionHead dark en="Support" ja="展示のサポート" />
+      <p class="reveal mt-5 text-[13px] leading-[2] text-white/70">展示にあわせて、こんなご依頼も承っています。</p>
+      <dl class="reveal mt-8 divide-y divide-white/15 border-t border-b border-white/15">
+        {supports.map((item) => (
+          <div class="py-5 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 md:gap-8">
+            <dt class="font-heading-ja text-sm tracking-wider shrink-0 md:w-64">{item.title}</dt>
+            <dd class="text-[13px] leading-[2] text-white/70 md:text-right md:flex-1" set:html={item.text} />
           </div>
         ))}
       </dl>
-      <ul class="space-y-1 text-xs text-muted leading-relaxed mb-8">
-        {useNotes.map((note) => (
-          <li set:html={`※${note}`} />
-        ))}
-      </ul>
-      <div class="bg-surface border border-line p-4 md:p-8">
-        <Image src={galleryFloorplan} alt="ギャラリー壁面サイズ図面" class="w-full h-auto" />
-      </div>
-    </div>
-
-    <!-- プリントサービス -->
-    <div class="grid md:grid-cols-2 gap-10 md:gap-16 items-start mt-20 pt-20 border-t-[0.5px] border-line">
-      <div class="aspect-[4/3] overflow-hidden">
-        <Image src={galleryPrint} alt="" class="w-full h-full object-cover" />
-      </div>
-      <div>
-        <h3 class="font-heading-ja text-xl mb-4">プリントサービス</h3>
-        <p class="text-muted leading-relaxed text-sm mb-4">
-          データを高品質な写真プリントに。展示用の作品づくりから、普段の一枚まで対応します。
-        </p>
-        <p class="text-muted leading-relaxed text-sm mb-10">
-          写真に合う紙を一緒に選び、顔料インクで出力します。A3ノビまで対応。
-        </p>
-
-        <p class="font-heading-en text-xs tracking-widest text-muted mb-4">SCENE</p>
-        <ul class="space-y-2">
-          {printScenes.map((scene) => (
-            <li class="flex items-start gap-3 text-sm">
-              <span class="font-heading-en text-muted">―</span>
-              <span>{scene}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <p class="text-xs text-white/50 leading-relaxed mt-5">※料金は店頭にてご案内しています。お気軽にお問い合わせください。</p>
+      {printsLive && (
+        <p class="text-xs text-white/50 leading-relaxed mt-1">※プリント・額装の料金は<a href="/prints/" class="underline underline-offset-2 hover:text-white transition-colors">「かたちに残す」</a>をご覧ください。</p>
+      )}
     </div>
   </section>
 
-  <!-- SUPPORT -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-10">SUPPORT</h2>
-    <p class="text-muted leading-relaxed mb-8 max-w-2xl">
-      展示にあわせて、こんなご依頼も承っています。
-    </p>
-    <dl class="divide-y divide-line border-t border-b border-line">
-      {supports.map((item) => (
-        <div class="py-5 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 md:gap-8">
-          <dt class="font-heading-ja text-ink shrink-0 md:w-64">{item.title}</dt>
-          <dd class="text-muted leading-relaxed text-sm md:text-right md:flex-1" set:html={item.text} />
+  <!-- 利用規約・申込書 ／ 展示の記録 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-20 md:pt-28 grid md:grid-cols-12 gap-14 md:gap-10">
+    <div class="md:col-span-7">
+      <SectionHead en="Documents" ja="利用規約・利用申込書" />
+      <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">
+        ギャラリーのご利用にあたっては、下記の使用細則をご確認のうえ、利用申し込み書をご提出ください。
+      </p>
+      <dl class="reveal mt-6 divide-y divide-ink/15 border-t border-b border-ink/15">
+        <div class="py-4 flex items-baseline justify-between gap-4">
+          <dt class="font-heading-ja text-[13px] tracking-wider">ギャラリー使用細則</dt>
+          <dd><a href="/gallery-terms.pdf" target="_blank" rel="noopener" class={more}><span class="transition-transform group-hover:translate-x-1">→</span> PDF</a></dd>
         </div>
-      ))}
-    </dl>
-    <p class="text-xs text-muted leading-relaxed mt-6">
-      ※料金は店頭にてご案内しています。お気軽にお問い合わせください。
-    </p>
+        <div class="py-4 flex items-baseline justify-between gap-4">
+          <dt class="font-heading-ja text-[13px] tracking-wider">ギャラリー利用申し込み書</dt>
+          <dd><a href="/gallery-application-form.xlsx" class={more}><span class="transition-transform group-hover:translate-x-1">→</span> Excel</a></dd>
+        </div>
+      </dl>
+    </div>
+    <div class="md:col-span-4 md:col-start-9">
+      <SectionHead en="Archive" ja="展示の記録" />
+      <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">これまでOPOTOで開催した展示の記録は、展示情報のページにまとめています。</p>
+      <a href="/exhibitions/#past" class={`reveal ${more} mt-5`}><span class="transition-transform group-hover:translate-x-1">→</span> Past Exhibitions</a>
+    </div>
   </section>
 
-  <!-- DOCUMENTS -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-ja text-2xl md:text-3xl mb-10">利用規約・利用申込書</h2>
-    <p class="text-muted leading-relaxed mb-8 max-w-2xl">
-      ギャラリーのご利用にあたっては、下記の使用細則をご確認のうえ、利用申し込み書をご提出ください。
-    </p>
-    <dl class="divide-y divide-line border-t border-b border-line">
-      <div class="py-5 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 md:gap-8">
-        <dt class="font-heading-ja text-ink shrink-0 md:w-64">ギャラリー使用細則</dt>
-        <dd class="text-sm md:text-right md:flex-1">
-          <a href="/gallery-terms.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
-            PDFを見る &rarr;
-          </a>
-        </dd>
-      </div>
-      <div class="py-5 flex flex-col md:flex-row md:items-baseline md:justify-between gap-1 md:gap-8">
-        <dt class="font-heading-ja text-ink shrink-0 md:w-64">ギャラリー利用申し込み書</dt>
-        <dd class="text-sm md:text-right md:flex-1">
-          <a href="/gallery-application-form.xlsx" class="inline-flex items-center gap-2 hover:text-muted transition-colors">
-            Excelをダウンロード &rarr;
-          </a>
-        </dd>
-      </div>
-    </dl>
-  </section>
-
-  <!-- ARCHIVE -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line">
-    <h2 class="font-heading-en text-2xl tracking-wide mb-8">ARCHIVE</h2>
-    <p class="text-muted leading-relaxed mb-8 max-w-2xl">
-      これまでOPOTOで開催した展示の記録は、EXHIBITIONSページにまとめています。
-    </p>
-    <a href="/exhibitions/#past" class="inline-flex items-center gap-2 text-sm hover:gap-3 transition-all">
-      展示の記録を見る &rarr;
-    </a>
-  </section>
-
-  <!-- CTA -->
-  <section class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line text-center">
-    <p class="text-muted mb-6">
-      利用方法や空き状況については、お気軽にお問い合わせください。
-    </p>
-    <a
-      href="/contact/"
-      class="inline-flex items-center gap-2 font-heading-en tracking-wide border border-line px-8 py-3 hover:bg-surface transition-colors"
-    >
-      CONTACT &rarr;
-    </a>
-  </section>
+  <ContactCta text="利用方法や空き状況については、お気軽にお問い合わせください。公式LINEからもご連絡いただけます。" />
 </Layout>

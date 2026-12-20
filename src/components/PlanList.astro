@@ -1,0 +1,43 @@
+---
+// 料金表：罫線で区切った一覧。どのプランも「料金／時間・回数／納品」の同じ形で並べる。
+// href を渡すと「このプランで相談する」リンクを付ける。
+export interface Plan {
+  name: string;
+  price: string;
+  time?: string;
+  deliver?: string;
+  note?: string;
+  featured?: boolean;
+}
+interface Props {
+  plans: Plan[];
+  /** お問い合わせに渡すプラン名の接尾辞（例: '（法人）'） */
+  suffix?: string;
+  dark?: boolean;
+}
+const { plans, suffix = '', dark = false } = Astro.props;
+const consultHref = (name: string) => `/contact/?category=studio&program=${encodeURIComponent(`${name}${suffix}`)}`;
+---
+
+<div class:list={['border-t', dark ? 'border-white/15' : 'border-ink/15']}>
+  {plans.map((p) => (
+    <div class:list={['reveal py-6 md:py-7 border-b grid md:grid-cols-12 gap-2 md:gap-6 items-baseline', dark ? 'border-white/15' : 'border-ink/15']}>
+      <div class="md:col-span-5">
+        <h4 class="font-heading-ja text-[15px] tracking-[0.12em] leading-relaxed">
+          {p.featured && <span class="pp-dot mr-2 align-middle"></span>}{p.name}
+        </h4>
+        {p.note && <p class:list={['mt-1 text-xs leading-relaxed', dark ? 'text-white/60' : 'text-muted']}>{p.note}</p>}
+      </div>
+      <dl class:list={['md:col-span-4 text-[13px] leading-relaxed', dark ? 'text-white/75' : 'text-ink/75']}>
+        {p.time && <div class="flex gap-3"><dt class="shrink-0 opacity-70">時間</dt><dd>{p.time}</dd></div>}
+        {p.deliver && <div class="flex gap-3"><dt class="shrink-0 opacity-70">納品</dt><dd>{p.deliver}</dd></div>}
+      </dl>
+      <div class="md:col-span-3 flex md:flex-col items-baseline md:items-end justify-between gap-2">
+        <p class="font-heading-ja text-lg shrink-0">{p.price}</p>
+        <a href={consultHref(p.name)} class="inline-flex items-center gap-1.5 font-heading-en text-sm tracking-wider group">
+          <span class="transition-transform group-hover:translate-x-1">→</span> 相談する
+        </a>
+      </div>
+    </div>
+  ))}
+</div>

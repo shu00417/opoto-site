@@ -1,0 +1,20 @@
+---
+// 章の見出し：小さな英字ラベル（弁柄の点つき）＋ 明朝体の日本語見出し。
+// 濃い背景（墨）の上で使うときは dark を付ける。
+interface Props {
+  en: string;
+  ja: string;
+  dark?: boolean;
+  /** 見出しのタグ（ページの主見出しなら h1） */
+  as?: 'h1' | 'h2' | 'h3';
+  class?: string;
+}
+const { en, ja, dark = false, as: Tag = 'h2', class: className } = Astro.props;
+---
+
+<div class:list={['reveal', className]}>
+  <p class:list={['flex items-center gap-2 font-heading-en text-xs tracking-[0.25em]', dark ? 'text-white/70' : 'text-ink/80']}>
+    <span class="pp-dot"></span>{en}
+  </p>
+  <Tag class="font-heading-ja text-xl md:text-2xl leading-snug tracking-[0.25em] mt-4" set:html={ja} />
+</div>
