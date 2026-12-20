@@ -13,11 +13,11 @@ import heroSp2 from '../assets/photos/hero/hero-sp-2.jpg';
 import studioHero from '../assets/photos/studio-hero.jpg';
 import workCraft from '../assets/photos/service_work/034.jpg';
 import galleryHero from '../assets/photos/gallery-hero.jpg';
-import galleryRoom from '../assets/photos/gallery-card.jpg';
 import galleryPrint from '../assets/photos/gallery-print.jpg';
 import wsBook from '../assets/photos/workshop-card-4.jpg';
 import wsPrint from '../assets/photos/workshop-card-5.jpg';
-import wsFrame from '../assets/photos/workshop-card-3.jpg';
+import framedWork from '../assets/photos/workshop-card-3.jpg';
+import wsCamera from '../assets/photos/workshop-card-1.jpg';
 import { printsLive, newPagesLive } from '../data/launch';
 import { getCollection } from 'astro:content';
 import { workItems } from '../data/works';
@@ -69,7 +69,7 @@ const services = [
     text: '写真作品の展示を通じて、作家それぞれの視点や表現と出会えるギャラリーです。',
     href: '/gallery/',
     main: galleryHero,
-    sub: galleryRoom,
+    sub: framedWork,
   },
   {
     en: 'Workshop',
@@ -78,7 +78,7 @@ const services = [
     text: '「カメラを始めたい、始めたばかり」の方から、展示やZine・Book制作を目指す方まで。目的に合ったワークショップで、自分のペースで写真と向き合う時間をご用意しています。',
     href: '/workshop/',
     main: wsPrint,
-    sub: wsFrame,
+    sub: wsCamera,
   },
 ];
 
