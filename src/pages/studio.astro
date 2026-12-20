@@ -8,7 +8,7 @@ import lineupFurisode from '../assets/photos/service_work/004.jpg';
 import lineupPortrait from '../assets/photos/portrait-hero.jpg';
 import lineupBusiness from '../assets/photos/service_work/025.jpg';
 import { workItems } from '../data/works';
-import { printsLive } from '../data/launch';
+import { printsLive, newPagesLive } from '../data/launch';
 
 // その他のお仕事。1行1件。年月は必ず「2026.07」の形（月は2桁）で書く。
 // 追加するときは行をコピーして書き換えるだけ。新しい順に自動で並ぶので、書く場所はどこでもよい。
@@ -20,7 +20,6 @@ const workLogs = [
 
 // 新しいページ（いまの肖像・法人／個人事業主）を公開したら true にする。
 // false の間は、まだ無いページへのリンクを出さない。
-const newPagesLive = true; // 【一時的】確認用。確認後 false に戻す
 
 // 撮影メニューの入口カード。七五三などのページを作ったら、ここに1件足す。
 const lineup = [

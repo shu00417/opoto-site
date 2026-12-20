@@ -11,14 +11,14 @@ import heroPc5 from '../assets/photos/hero/hero-pc-5.jpg';
 import heroSp1 from '../assets/photos/hero/hero-sp-1.jpg';
 import heroSp2 from '../assets/photos/hero/hero-sp-2.jpg';
 import studioHero from '../assets/photos/studio-hero.jpg';
-import topBand2 from '../assets/photos/top-band-2.jpg';
+import workCraft from '../assets/photos/service_work/034.jpg';
 import galleryHero from '../assets/photos/gallery-hero.jpg';
 import galleryRoom from '../assets/photos/gallery-card.jpg';
 import galleryPrint from '../assets/photos/gallery-print.jpg';
 import wsBook from '../assets/photos/workshop-card-4.jpg';
 import wsPrint from '../assets/photos/workshop-card-5.jpg';
 import wsFrame from '../assets/photos/workshop-card-3.jpg';
-import { printsLive } from '../data/launch';
+import { printsLive, newPagesLive } from '../data/launch';
 import { getCollection } from 'astro:content';
 import { workItems } from '../data/works';
 
@@ -35,6 +35,7 @@ const featuredCover = featuredExhibition?.data.image ?? featuredExhibition?.data
 const worries = [
   '子どもの記念写真を、自然な雰囲気で撮ってほしい',
   '着付けやヘアセットも、撮影とあわせてお願いできる？',
+  'お店やホームページに使う写真を、相談しながら撮りたい',
   'スマホに溜まっている写真でも、プリントして飾れる？',
   '自分の作品を誰かに見てもらいたい！',
   '写真展をやってみたいけど、何から始めればいいか分からない',
@@ -46,10 +47,11 @@ const services = [
     en: 'Photography',
     ja: '撮る',
     title: '特別な日も、<br />そうじゃない日も。',
-    text: '成人式の前撮りから家族写真まで。一人ひとりの「今」を、丁寧な対話と光を活かした撮影で残します。スタジオでもロケーションでも、あなたらしい一枚を。',
+    text: '成人式の前撮りや家族写真から、お店や会社、個人で活動する方のお仕事の写真まで。丁寧な対話を重ねながら、その人らしい一枚を残します。',
     href: '/studio/',
+    link2: newPagesLive ? { href: '/studio/business/', label: '法人・個人事業主の方へ' } : undefined,
     main: studioHero,
-    sub: topBand2,
+    sub: workCraft,
   },
   ...(printsLive ? [{
     en: 'Prints',
@@ -178,6 +180,9 @@ const arrow = 'transition-transform group-hover:translate-x-1';
           <h3 class="font-heading-ja text-lg md:text-xl leading-relaxed tracking-[0.15em] mt-4" set:html={s.title} />
           <p class="mt-4 text-[13px] leading-[2] text-white/70">{s.text}</p>
           <a href={s.href} class={`${more} mt-6`}><span class={arrow}>→</span> View More</a>
+          {s.link2 && (
+            <a href={s.link2.href} class="group mt-4 flex w-fit items-center gap-2 text-[13px] tracking-wider text-white/70 hover:text-paper transition-colors"><span class={arrow}>→</span> {s.link2.label}</a>
+          )}
         </div>
       </div>
     ))}
