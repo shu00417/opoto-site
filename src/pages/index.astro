@@ -33,13 +33,12 @@ const featuredExhibition = (await getCollection('exhibitions', ({ data }) => !da
 const featuredCover = featuredExhibition?.data.image ?? featuredExhibition?.data.images?.[0];
 
 const worries = [
-  '子どもの記念写真を撮ってほしいけど、かしこまらず自然な雰囲気で撮ってほしい。',
-  'ヘアセットもまとめて、一緒に撮影をお願いしたい。',
-  'スマホに写真が溜まっているけど、プリントしたことがない。',
-  '自分の作品を誰かに見てもらいたいけど、展示の経験がない。',
-  '自分の撮った写真を飾ってみたいけど、額装や展示方法が分からない。',
-  '写真展をやってみたいけど、何から始めればいいか分からない。',
-  'お気に入りの写真を使って、何か形にしてみたい。',
+  '子どもの記念写真を、自然な雰囲気で撮ってほしい',
+  '着付けやヘアセットも、撮影とあわせてお願いできる？',
+  'スマホに溜まっている写真でも、プリントして飾れる？',
+  '自分の作品を誰かに見てもらいたい！',
+  '写真展をやってみたいけど、何から始めればいいか分からない',
+  'お気に入りの写真を、何か形にして残したい',
 ];
 
 const services = [
@@ -141,9 +140,9 @@ const arrow = 'transition-transform group-hover:translate-x-1';
       </div>
 
       <div class="reveal md:pt-20">
-        <p class="font-heading-ja text-sm tracking-wider text-ink/70">例えば、こんなことはありませんか？</p>
+        <p class="font-heading-ja text-sm tracking-wider text-ink/70">例えば、こんなこと。</p>
         <ul class="mt-8 space-y-4 font-heading-ja text-sm md:text-[15px] leading-loose tracking-wide">
-          {worries.map((w) => <li>「{w.replace(/。$/, '')}」</li>)}
+          {worries.map((w) => <li>「{w}」</li>)}
         </ul>
         <p class="mt-10 text-sm leading-loose text-ink/70">
           ここに挙げたこと以外でも、どうぞお気軽にご相談ください。<br class="hidden md:inline" />
