@@ -1,6 +1,6 @@
 ---
 // 【公開前・確認用】かたちに残す（プリント・額装・和綴じアルバム）。
-// 料金は確認中。決まったら下の配列の price を書き換える。紹介文・紙の説明は下書き。
+// 紹介文・紙の説明は下書き。
 // 写真は既存の仮のもの。公開まで .git/info/exclude で除外中。公開時は src/data/launch.ts の printsLive を true にする。
 import Layout from '../layouts/Layout.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -10,8 +10,6 @@ import heroImg from '../assets/photos/workshop-card-5.jpg';
 import printImg from '../assets/photos/gallery-print.jpg';
 import frameImg from '../assets/photos/workshop-card-3.jpg';
 import albumImg from '../assets/photos/workshop-card-4.jpg';
-
-const TBD = '確認中';
 
 const features = [
   { no: '01', title: '紙を選ぶ', text: '光沢のある写真用紙から、手触りのあるファインアート紙、和紙まで。実物のサンプルを見ながら、写真に合う一枚を一緒に選びます。' },
@@ -38,32 +36,77 @@ const lineup = [
   },
 ];
 
-// 料金（確認中の項目は TBD）
+// 印刷料金（2026-09-13時点・税込）。このほかに用紙代がかかる
+// 用紙代は仕入れで変わるため、サイトには金額を載せない（2026-12-20 決定）
 const printPrices = [
-  { title: 'L判', price: TBD },
-  { title: '2L判', price: TBD },
-  { title: 'A4', price: TBD },
-  { title: 'A3', price: TBD },
-  { title: 'A3ノビ', price: TBD },
+  { title: 'L判', price: '¥350' },
+  { title: 'はがき', price: '¥460' },
+  { title: '2L判', price: '¥520' },
+  { title: 'A4', price: '¥720' },
+  { title: 'A3', price: '¥1,270' },
+  { title: 'A3ノビ', price: '¥1,520' },
 ];
+
+// 取り扱いの用紙と、選べるサイズ。紹介文は下書き
+const papers: { name: string; text: string; items: { name: string; sizes: string[] }[] }[] = [
+  {
+    name: 'ILFORD', text: '写真用紙の定番。黒の締まりと、しっとりした階調が持ち味です。',
+    items: [
+      { name: 'ファインアートスムースパール', sizes: ['A4', 'A3'] },
+      { name: 'スムースコットンラグ', sizes: ['2L判', 'A4', 'A3'] },
+      { name: 'ゴールドファイバーパール', sizes: ['A4', 'A3'] },
+      { name: 'スムースパール', sizes: ['2L判', 'A4'] },
+    ],
+  },
+  {
+    name: 'Pictran', text: '和紙の風合いをもつインクジェット用紙。やわらかな質感に仕上がります。',
+    items: [
+      { name: '局紙', sizes: ['2L判', 'A4', 'A3'] },
+      { name: '局紙バライタ', sizes: ['2L判', 'A4', 'A3'] },
+      { name: 'シルバーマット', sizes: ['はがき'] },
+      { name: 'ヘアライン', sizes: ['はがき'] },
+    ],
+  },
+  {
+    name: 'Pictorico', text: '発色がよく、色の再現に優れた紙。カラー写真を鮮やかに見せます。',
+    items: [
+      { name: 'フォトペーパー', sizes: ['L判'] },
+      { name: 'セミグロスペーパー', sizes: ['A4', 'A3', 'A3ノビ'] },
+      { name: 'ソフトグロスペーパー', sizes: ['はがき', '2L判', 'A4', 'A3ノビ'] },
+      { name: 'ファインアートラフ', sizes: ['A4', 'A3ノビ'] },
+      { name: 'シルバーラベルプラス', sizes: ['A4', 'A3ノビ'] },
+    ],
+  },
+  {
+    name: 'Awagami Factory', text: '阿波和紙の工房による紙。繊維の表情が、写真に奥行きを添えます。',
+    items: [
+      { name: '竹和紙 110g', sizes: ['A4'] },
+      { name: '竹和紙 170g', sizes: ['A4', 'A3ノビ'] },
+      { name: '楮（厚口）白', sizes: ['A4', 'A3ノビ'] },
+    ],
+  },
+  {
+    name: 'EPSON', text: '身近な写真用紙。つやのある、くっきりとした仕上がりです。',
+    items: [{ name: 'クリスピア〈高光沢〉', sizes: ['A4'] }],
+  },
+  {
+    name: 'Hahnemühle', text: 'ドイツの製紙メーカー、ハーネミューレによるファインアート紙です。',
+    items: [
+      { name: 'フォトラグ', sizes: ['A4'] },
+      { name: 'フォトラグバライタ', sizes: ['A4'] },
+    ],
+  },
+];
+
 const otherPrices = [
   { title: 'A4額装（プリント込み）', price: '¥10,000' },
   { title: '手製和綴じアルバム（A5・12ページ）', price: '¥7,000〜' },
-  { title: 'テストプリント', price: TBD },
-  { title: '色味の調整', price: TBD },
 ];
 const priceNotes = [
   '表記の金額はすべて税込です。',
-  '紙の種類によって料金が変わる場合があります。',
+  'プリントは、印刷料金のほかに用紙代がかかります。用紙代は紙の種類や仕入れの時期によって変わるため、ご相談のときにご案内します。',
   '額装は、お渡しまで約1ヶ月いただきます。',
   '撮影と合わせてのご依頼は、撮影ページのオプション料金をご覧ください。',
-];
-
-const papers = [
-  { name: 'ILFORD', text: '写真用紙の定番。黒の締まりと、しっとりした階調が持ち味です。' },
-  { name: 'Pictorico', text: '発色がよく、色の再現に優れた紙。カラー写真を鮮やかに見せます。' },
-  { name: 'Pictran', text: '和紙の風合いをもつインクジェット用紙。やわらかな質感に仕上がります。' },
-  { name: 'Awagami Factory', text: '阿波和紙の工房による紙。繊維の表情が、写真に奥行きを添えます。' },
 ];
 
 const flow = [
@@ -80,7 +123,7 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
 <Layout noindex title="かたちに残す｜プリント・額装・和綴じアルバム" description="鳥取のOPOTOによるプリントサービス。紙を選び、丁寧に刷り、額装や和綴じアルバムに仕立てて、写真を手に取れるかたちに残します。">
   <!-- 公開前の目印（公開時に消す） -->
   <div class="bg-bengara/10 border-b border-bengara/20">
-    <p class="max-w-5xl mx-auto px-6 md:px-10 py-3 text-xs text-ink/80">※公開前の確認用ページです。料金は確認中、紹介文は下書き、写真は仮のものです。</p>
+    <p class="max-w-5xl mx-auto px-6 md:px-10 py-3 text-xs text-ink/80">※公開前の確認用ページです。紹介文は下書き、写真は仮のものです。</p>
   </div>
 
   <!-- Hero：文章の横に写真 -->
@@ -151,23 +194,24 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
       <SectionHead en="Price" ja="料金" />
       <div class="reveal mt-10 md:mt-14 grid md:grid-cols-2 gap-10">
         <div>
-          <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Print　プリント（1枚）</h3>
+          <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Print　印刷料金（1枚・用紙代別）</h3>
           <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
             {printPrices.map((p) => (
               <div class="py-3 flex items-baseline justify-between gap-4">
                 <dt class="font-heading-ja text-[13px]">{p.title}</dt>
-                <dd class:list={['font-heading-ja text-[13px] shrink-0', p.price === TBD && 'text-muted']}>{p.price}</dd>
+                <dd class="font-heading-ja text-[13px] shrink-0">{p.price}</dd>
               </div>
             ))}
           </dl>
+          <a href="#paper" class="group mt-5 inline-flex items-center gap-2 text-[13px] tracking-wider"><span class="transition-transform group-hover:translate-x-1">→</span> 紙の種類を見る</a>
         </div>
         <div>
-          <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Frame / Album / Others</h3>
+          <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Frame / Album</h3>
           <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
             {otherPrices.map((p) => (
               <div class="py-3 flex items-baseline justify-between gap-4">
                 <dt class="font-heading-ja text-[13px]">{p.title}</dt>
-                <dd class:list={['font-heading-ja text-[13px] shrink-0', p.price === TBD && 'text-muted']}>{p.price}</dd>
+                <dd class="font-heading-ja text-[13px] shrink-0">{p.price}</dd>
               </div>
             ))}
           </dl>
@@ -180,15 +224,27 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
   </section>
 
   <!-- 紙のこと（墨） -->
-  <section class="bg-sumi text-paper py-20 md:py-28">
+  <section id="paper" class="bg-sumi text-paper py-20 md:py-28 scroll-mt-20">
     <div class="max-w-5xl mx-auto px-6 md:px-10">
       <SectionHead dark en="Paper" ja="紙のこと" />
       <p class="reveal mt-5 text-[13px] leading-[2] text-white/70">同じ写真でも、紙が変われば印象が変わります。店頭では、実際に刷ったサンプルを手に取って比べていただけます。</p>
       <dl class="reveal mt-10 divide-y divide-white/15 border-t border-b border-white/15">
         {papers.map((p) => (
-          <div class="py-5 grid md:grid-cols-[12rem_minmax(0,1fr)] gap-1 md:gap-8">
+          <div class="py-7 grid md:grid-cols-[12rem_minmax(0,1fr)] gap-1 md:gap-8">
             <dt class="font-heading-en text-[17px] tracking-wider">{p.name}</dt>
-            <dd class="text-[13px] leading-[2] text-white/75">{p.text}</dd>
+            <dd>
+              <p class="text-[13px] leading-[2] text-white/75">{p.text}</p>
+              <ul class="mt-4 space-y-3 md:space-y-2">
+                {p.items.map((item) => (
+                  <li class="grid md:grid-cols-[14rem_minmax(0,1fr)] gap-x-6 gap-y-0.5 items-baseline">
+                    <span class="font-heading-ja text-[13px]">{item.name}</span>
+                    <span class="flex flex-wrap gap-x-5 gap-y-0.5 text-xs leading-relaxed text-white/70">
+                      {item.sizes.map((s) => <span class="whitespace-nowrap">{s}</span>)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
           </div>
         ))}
       </dl>

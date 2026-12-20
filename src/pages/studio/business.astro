@@ -7,17 +7,35 @@ import ContactCta from '../../components/ContactCta.astro';
 import PlanList from '../../components/PlanList.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import heroImg from '../../assets/photos/service_work/025.jpg';
-import ex1 from '../../assets/photos/service_work/024.jpg';
+import heroImg from '../../assets/photos/service_work/035.jpg';
+import ex1 from '../../assets/photos/service_work/036.jpg';
 import ex2 from '../../assets/photos/service_work/022.jpg';
 import ex3 from '../../assets/photos/service_work/029.jpg';
-import ex4 from '../../assets/photos/service_work/034.jpg';
+import ex4 from '../../assets/photos/service_work/028.jpg';
+import krow1 from '../../assets/photos/service_work/025.jpg';
+import krow2 from '../../assets/photos/service_work/041.jpg';
+import teto1 from '../../assets/photos/service_work/038.jpg';
+import teto2 from '../../assets/photos/service_work/039.jpg';
 
 const examples = [
   { img: ex1, label: '商品' },
   { img: ex2, label: 'プロフィール' },
   { img: ex3, label: 'ものづくりの手元' },
   { img: ex4, label: '作業風景' },
+];
+
+// 撮影の事例（店名・写真の掲載は許可済み：2026-12-20 本人確認）
+const cases = [
+  {
+    name: 'KROW TO COFFEE', kind: '珈琲ハウス', shot: '焙煎の様子、パッケージ',
+    text: '豆を焼く時間の空気と、手に取ってもらうための商品の顔。お店の仕事を、両方の面から撮りました。',
+    imgs: [{ src: krow1, alt: 'KROW TO COFFEEの焙煎の様子' }, { src: krow2, alt: 'KROW TO COFFEEのパッケージ' }],
+  },
+  {
+    name: 'てとてと', kind: '古着屋（鳥取市瓦町）', shot: '周年のPR写真',
+    text: 'お店の節目を知らせるための写真。服をまとった人を町のなかで撮り、お店の雰囲気ごと写しました。',
+    imgs: [{ src: teto1, alt: 'てとてとの周年写真。町のなかに立つ人' }, { src: teto2, alt: 'てとてとの周年写真。服の表情' }],
+  },
 ];
 
 // 法人：月額プラン（3ヶ月以上の継続が条件の割引価格なので、単発より割安でよい）
@@ -62,7 +80,7 @@ const conditions = [
 
 const flow = [
   { step: '01', title: 'お問い合わせ', text: '撮影したいもの・使い道・頻度をお聞かせください。' },
-  { step: '02', title: 'お打ち合わせ', text: 'プランと撮影内容、使用範囲をすり合わせます。' },
+  { step: '02', title: 'お打ち合わせ', text: '何を伝えたいか、どこで使うかを伺い、撮影のイメージを一緒に固めます。プランと使用範囲もここで決めます。' },
   { step: '03', title: '撮影', text: '店舗・事務所への出張、またはスタジオで撮影します。' },
   { step: '04', title: '納品', text: '編集したデータをお渡しします。' },
 ];
@@ -103,6 +121,30 @@ const shigotobito = (await getCollection('contents', ({ data }) => !data.draft &
       <div class="reveal-img">
         <Image src={heroImg} alt="" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
       </div>
+    </div>
+  </section>
+
+  <!-- 撮影の事例 -->
+  <section class="max-w-5xl mx-auto px-6 md:px-10 pt-8 pb-20 md:pb-28">
+    <SectionHead en="Works" ja="撮影の事例" />
+    <div class="mt-12 md:mt-16 space-y-16 md:space-y-24">
+      {cases.map((c, i) => (
+        <article class="grid md:grid-cols-12 gap-8 md:gap-10 items-center">
+          <div class:list={['md:col-span-7 grid grid-cols-2 gap-4 md:gap-6', i % 2 ? 'md:order-2 md:col-start-6' : '']}>
+            {c.imgs.map((m, j) => (
+              <div class:list={['reveal-img print', j ? 'mt-8 md:mt-12' : 'mb-8 md:mb-12']}>
+                <Image src={m.src} alt={m.alt} width={700} quality={80} loading="lazy" class="w-full aspect-[4/5] object-cover" />
+              </div>
+            ))}
+          </div>
+          <div class:list={['reveal md:col-span-4', i % 2 ? 'md:order-1 md:col-start-1' : 'md:col-start-9']}>
+            <h3 class="font-heading-ja text-lg md:text-xl tracking-[0.12em]">{c.name}</h3>
+            <p class="mt-2 text-xs text-muted">{c.kind}</p>
+            <p class="mt-5 text-[13px] leading-[2] text-ink/75 text-pretty">{c.text}</p>
+            <p class="mt-4 flex items-start gap-3 text-[13px] leading-relaxed"><span class="shrink-0 text-muted">撮影</span><span>{c.shot}</span></p>
+          </div>
+        </article>
+      ))}
     </div>
   </section>
 

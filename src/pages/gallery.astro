@@ -36,7 +36,7 @@ const useNotes = [
 
 const supports = [
   { title: 'プリント', text: '写真に合う紙を一緒に選び、顔料インクで出力します。A3ノビまで対応。' },
-  { title: '額縁レンタル', text: '14×17インチ・18×22インチをご用意しています。' },
+  { title: '額縁レンタル', text: '1枚 ¥500（税込）。14×17インチ（A4におすすめ）と18×22インチ（A3におすすめ）をご用意しています。' },
   { title: 'マットカット', text: 'ご指定のサイズにてマットを加工可能です。2週間ほどお時間をいただきます。' },
   {
     title: 'ブック・zineの委託販売',
@@ -51,10 +51,12 @@ const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] trackin
   <!-- Hero：文章の横に、プリントした写真を一枚 -->
   <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-12 gap-12 md:gap-10 items-center">
     <div class="md:col-span-6">
-      <SectionHead as="h1" en="Gallery" ja="さまざまな写真と、<br />その表現に出会う。" />
-      <p class="reveal mt-6 text-[13px] md:text-sm leading-[2.1] text-ink/80">
-        写真作品の展示を通じて、作家それぞれの視点や表現と出会えるギャラリーです。
-      </p>
+      <SectionHead as="h1" en="Gallery" ja="撮る人と、<br />見る人のあいだに。" />
+      <div class="reveal mt-6 space-y-4 text-[13px] md:text-sm leading-[2.1] text-ink/80">
+        <p>写真を発表する人がいて、<br />その作品を受け取る人がいる。</p>
+        <p>OPOTOは、写真を通じて人と人が出会い、<br />それぞれの視点に触れる場所です。</p>
+        <p>はじめての展示も、紙や額の選び方から、<br />展示のかたちまで一緒に考えます。</p>
+      </div>
     </div>
     <div class="md:col-span-5 md:col-start-8">
       <div class="reveal-img">
@@ -150,7 +152,7 @@ const more = 'inline-flex items-center gap-2 font-heading-en text-[15px] trackin
           </div>
         ))}
       </dl>
-      <p class="text-xs text-white/50 leading-relaxed mt-5">※料金は店頭にてご案内しています。お気軽にお問い合わせください。</p>
+      <p class="text-xs text-white/50 leading-relaxed mt-5">※その他の料金は店頭にてご案内しています。お気軽にお問い合わせください。</p>
       {printsLive && (
         <p class="text-xs text-white/50 leading-relaxed mt-1">※プリント・額装の料金は<a href="/prints/" class="underline underline-offset-2 hover:text-white transition-colors">「かたちに残す」</a>をご覧ください。</p>
       )}
