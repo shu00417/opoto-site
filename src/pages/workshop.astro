@@ -193,7 +193,7 @@ const workshops = [
           const programLabel = `${ws.title}${ws.subtitle ?? ''}`;
           const dt = 'font-heading-ja text-xs tracking-[0.2em] text-muted mb-2';
           return (
-          <article class="py-12 md:py-16 border-b border-ink/15 grid md:grid-cols-12 gap-8 md:gap-10">
+          <article id={ws.badge === 'STANDARD' ? 'zine-book' : undefined} class="py-12 md:py-16 border-b border-ink/15 grid md:grid-cols-12 gap-8 md:gap-10 scroll-mt-16">
             <div class="md:col-span-4 px-4 md:px-0">
               <div class:list={['reveal-img print', i % 2 === 0 ? '-rotate-[0.6deg]' : 'rotate-[0.6deg]']}>
                 {ws.image && <Image src={ws.image} alt="" width={700} quality={80} class="w-full aspect-[4/5] object-cover" />}

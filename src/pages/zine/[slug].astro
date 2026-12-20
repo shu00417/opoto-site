@@ -54,17 +54,28 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
 </Layout>
 
 <style>
-  .zine-stage { display: flex; justify-content: center; overflow: hidden; padding: 12px 0 28px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .zine-stage { display: flex; justify-content: center; overflow-x: clip; padding: 12px 0 28px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .zine-book { position: relative; width: min(100%, calc((100svh - 260px) * var(--r))); min-width: min(100%, 300px); aspect-ratio: var(--r); perspective: 2400px; transition: transform 0.7s ease-in-out; }
   /* 表紙・裏表紙は片側だけなので、画面の中央に寄せる */
   .zine-book.is-first { transform: translateX(-25%); }
   .zine-book.is-last { transform: translateX(25%); }
-  .zine-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.35, 1); visibility: hidden; }
+  .zine-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; visibility: hidden; }
   .zine-leaf:first-child { visibility: visible; }
   .zine-leaf.is-turned { transform: rotateY(-180deg); }
   .zine-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
   .zine-back { transform: rotateY(180deg); }
-  @media (prefers-reduced-motion: reduce) { .zine-book, .zine-leaf { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .zine-book { transition: none; } }
+
+  /* めくっている間だけ作る「しなる紙」。縦の帯に分け、帯ごとに少しずつ角度を変える */
+  .zine-book :global(.curl) { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-style: preserve-3d; pointer-events: none; }
+  .zine-book :global(.curl-strip) { position: absolute; top: 0; height: 100%; transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
+  .zine-book :global(.curl-face) { position: absolute; top: 0; bottom: 0; left: 0; right: -0.6px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; }
+  .zine-book :global(.curl-face.is-back) { left: -0.6px; right: 0; transform: rotateY(180deg); }
+  .zine-book :global(.curl-page) { position: absolute; top: 0; height: 100%; }
+  .zine-book :global(.curl-shade) { position: absolute; inset: 0; }
+  .zine-book :global(.curl-cast) { position: absolute; top: 0; width: 50%; height: 100%; opacity: 0; pointer-events: none; }
+  .zine-book :global(.curl-cast.r) { left: 50%; background: linear-gradient(to right, rgba(0, 0, 0, 0.55), transparent 85%); }
+  .zine-book :global(.curl-cast.l) { left: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0.55), transparent 85%); }
 </style>
 
 <script>
@@ -79,7 +90,84 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
     const index = root.querySelector<HTMLElement>('[data-index]')!;
     const last = leaves.length;
     let k = 0; // いま開いている見開き（0＝表紙、last＝裏表紙）
-    let timer = 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let finish: (() => void) | null = null; // めくっている途中なら、すぐ終わらせる
+
+    // 紙がしなる動き：外側の端が先に持ち上がり、綴じ目側があとから付いてくる
+    const STRIPS = 16;
+    const ease = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
+    const curl = (leaf: HTMLElement, dir: 1 | -1, isCover: boolean, done: () => void) => {
+      const pages = Array.from(leaf.querySelectorAll<HTMLElement>('.zp'));
+      const wrap = document.createElement('div');
+      wrap.className = 'curl';
+      const strips: { el: HTMLElement; front: HTMLElement; back: HTMLElement }[] = [];
+      let parent: HTMLElement = wrap;
+      for (let i = 0; i < STRIPS; i++) {
+        const el = document.createElement('div');
+        el.className = 'curl-strip';
+        el.style.width = i === 0 ? `${100 / STRIPS}%` : '100%';
+        el.style.left = i === 0 ? '0' : '100%';
+        const shades = pages.map((page, side) => {
+          const face = document.createElement('div');
+          face.className = side ? 'curl-face is-back' : 'curl-face';
+          const inner = document.createElement('div');
+          inner.className = 'curl-page';
+          inner.style.width = `${STRIPS * 100}%`;
+          inner.style.left = `${-(side ? STRIPS - 1 - i : i) * 100}%`;
+          inner.append(page.cloneNode(true));
+          const shade = document.createElement('div');
+          shade.className = 'curl-shade';
+          face.append(inner, shade);
+          el.append(face);
+          return shade;
+        });
+        parent.append(el);
+        strips.push({ el, front: shades[0], back: shades[1] });
+        parent = el;
+      }
+      const castR = document.createElement('div'); castR.className = 'curl-cast r';
+      const castL = document.createElement('div'); castL.className = 'curl-cast l';
+      wrap.style.zIndex = String(last + 3);
+      castR.style.zIndex = castL.style.zIndex = String(last + 2);
+      const lag = isCover ? 0.18 : 0.75; // 大きいほど、よくしなる（表紙は硬め）
+      const time = isCover ? 900 : 1150;
+      const draw = (t: number) => {
+        const angles = strips.map((_, i) => {
+          const lead = ease(t * (1 + lag) - lag * (1 - (i + 1) / STRIPS));
+          return 180 * (dir > 0 ? lead : 1 - lead);
+        });
+        const up = angles.map((a) => Math.sin((a * Math.PI) / 180)); // 立ち上がっているほど陰になる
+        strips.forEach((s, i) => {
+          s.el.style.transform = `rotateY(${(angles[i - 1] ?? 0) - angles[i]}deg)`;
+          // 隣の帯との境目で明るさをそろえ、陰影を段々にしない
+          const a = (up[i] + (up[i - 1] ?? up[i])) / 2;
+          const b = (up[i] + (up[i + 1] ?? up[i])) / 2;
+          const shade = (way: string, v: number) => `linear-gradient(to ${way}, rgba(0,0,0,${(a * v).toFixed(3)}), rgba(0,0,0,${(b * v).toFixed(3)}))`;
+          s.front.style.background = shade('right', 0.3);
+          s.back.style.background = shade('left', 0.16);
+        });
+        const turned = dir > 0 ? t : 1 - t;
+        castR.style.opacity = (Math.sin(Math.PI * t) * (1 - turned) * 0.9).toFixed(3);
+        castL.style.opacity = (Math.sin(Math.PI * t) * turned * 0.9).toFixed(3);
+      };
+      draw(0);
+      leaf.style.visibility = 'hidden';
+      // 影は、紙が置かれている側だけに落とす（表紙の外には出さない）
+      if (k !== last && !(dir < 0 && k === last - 1)) book.append(castR);
+      if (k !== 0 && !(dir > 0 && k === 1)) book.append(castL);
+      book.append(wrap);
+      let raf = 0;
+      let start = 0;
+      const end = () => { cancelAnimationFrame(raf); wrap.remove(); castR.remove(); castL.remove(); finish = null; done(); };
+      finish = end;
+      const tick = (now: number) => {
+        start ||= now;
+        const t = Math.min(1, (now - start) / time);
+        draw(t);
+        if (t < 1) raf = requestAnimationFrame(tick); else end();
+      };
+      raf = requestAnimationFrame(tick);
+    };
 
     const show = (moving = -1) => {
       leaves.forEach((leaf, i) => {
@@ -98,13 +186,14 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
       index.textContent = labels[k] ?? '';
     };
     const go = (dir: 1 | -1) => {
+      finish?.();
       const to = k + dir;
       if (to < 0 || to > last) return;
       const moving = dir > 0 ? k : to;
       k = to;
       show(moving);
-      clearTimeout(timer);
-      timer = window.setTimeout(() => show(), 850);
+      if (still.matches) show();
+      else curl(leaves[moving], dir, moving === 0 || moving === last - 1, () => show());
     };
     show();
 

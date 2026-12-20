@@ -1086,7 +1086,7 @@ window.addEventListener('resize', () => { if ($('book').classList.contains('open
 // ---------- shared viewer (book preview only, as one HTML file) ----------
 // The exported file is this same page plus a <script id="zineData"> holding the layout and
 // screen-sized JPEG copies of the photos. Nothing is uploaded: the person sends the file themselves.
-const SHARE_PX = 2000; // long side of the photo copies in the shared file
+const SHARE_PX = 1600; // long side of the photo copies in the shared file
 function shrinkPhoto(p) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -1098,7 +1098,7 @@ function shrinkPhoto(p) {
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      resolve(c.toDataURL('image/jpeg', 0.85));
+      resolve(c.toDataURL('image/jpeg', 0.82));
     };
     img.onerror = () => reject(new Error('photo'));
     img.src = p.url;
