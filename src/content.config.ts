@@ -71,7 +71,7 @@ const zines = defineCollection({
     settings: z.object({
       format: z.enum(['a6', 'a5']), template: z.enum(['std', 'wa']),
       toji: z.number(), tojiGap: z.number(), margin: z.number(), height: z.number(),
-      stitch: z.enum(['yotsume', 'koki']).default('yotsume'), thread: z.enum(['kuro', 'shiro', 'aka', 'ai']).default('kuro'),
+      stitch: z.enum(['yotsume', 'koki']).default('yotsume'), thread: z.enum(['ivory', 'kuro', 'shiro', 'khaki', 'kon']).default('kuro'),
     }),
     photos: z.array(z.object({ src: z.string(), w: z.number(), h: z.number() })),
     cover: z.object({ layout: z.string(), photos: z.array(zinePhoto) }),

@@ -2,7 +2,7 @@
 // 紙の上のmmで計算し、最後に「ページに対する％」へ直すので、どの画面幅でも同じ見え方になる。
 export interface PhotoRef { ref: number; zoom: number; fx: number; fy: number; fs: number; fh: number; py: number; fw: number; px: number }
 export interface Zine {
-  settings: { format: 'a6' | 'a5'; template: 'std' | 'wa'; toji: number; tojiGap: number; margin: number; height: number; stitch?: 'yotsume' | 'koki'; thread?: 'kuro' | 'shiro' | 'aka' | 'ai' };
+  settings: { format: 'a6' | 'a5'; template: 'std' | 'wa'; toji: number; tojiGap: number; margin: number; height: number; stitch?: 'yotsume' | 'koki'; thread?: keyof typeof THREADS };
   photos: { src: string; w: number; h: number }[];
   cover: { layout: string; photos: (PhotoRef | null)[] };
   spreads: { layout: string; photos: (PhotoRef | null)[] }[];
@@ -18,10 +18,10 @@ export const PAGE_W = SPINE - FE;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 // 和綴じの糸（ZINE KITの stitchGeom / stitchSVG と同じ描き方）。背が x = 0、単位はmm
-const THREADS = { kuro: '#2b2825', shiro: '#f3efe6', aka: '#a3342b', ai: '#2d4262' } as const;
+const THREADS = { ivory: '#e8dfc8', kuro: '#2b2825', shiro: '#f3efe6', khaki: '#857a55', kon: '#232e48' } as const;
 const holeX = (toji: number) => Math.min(10, (toji * 2) / 3);
 function stitchSvg(H: number, toji: number, stitch: string, thread: keyof typeof THREADS, bind: 'L' | 'R', onlyHoles = false) {
-  const d = holeX(toji), e = H * 0.14, step = (H - 2 * e) / 3;
+  const d = holeX(toji), e = 10, step = (H - 2 * e) / 3; // 端の穴は天地から10mm、その間を三等分
   const ys = [0, 1, 2, 3].map((i) => e + i * step);
   const holes = ys.map((y) => [d, y]);
   const segs = ys.map((y) => [d, y, 0, y]);
