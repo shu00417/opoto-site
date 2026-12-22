@@ -72,6 +72,8 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
 .guides{position:absolute;left:0;top:0;width:297mm;height:var(--sh,105mm);pointer-events:none}
 .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;min-height:28px;font-size:12px;color:#555}
 .ctrl input[type=range]{width:180px}
+.ctrl .mm-in{display:inline-flex;align-items:center;gap:4px;color:#555}
+.ctrl .mm-in input{width:64px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
 .hint{color:var(--sub);font-size:12px}
 .sec-title{font-size:12px;letter-spacing:.14em;color:#777;margin:6px 2px 8px}
 .spread.cover-card{border-color:#cfcfc8;background:#fcfcfa}
@@ -136,8 +138,10 @@ details.help h3{font-size:13px;margin:14px 0 4px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1a1a1a;color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;z-index:100;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .wa-mask{position:absolute;top:0;width:148.5mm;height:var(--sh,105mm);background:repeating-linear-gradient(45deg,#ecece8 0 2mm,#f4f4f1 2mm 4mm);color:#999;font-size:3.6mm;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.page.wa.L::before,.page.wa.R::before{content:"";position:absolute;top:8mm;bottom:8mm;border-left:0.7mm dotted rgba(40,40,40,.55);z-index:2}
-.page.wa.L::before{right:7mm}.page.wa.R::before{left:7mm}
+.page .stitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* wa-toji does not open flat: the strip between the spine and the thread stays hidden, the page rises from the thread */
+.page.wa-open.L::after{background:linear-gradient(to left,rgba(0,0,0,.36),rgba(0,0,0,.13) 2.5mm,rgba(255,255,255,.12) 6.5mm,rgba(0,0,0,.03) 11mm,rgba(0,0,0,0) 17mm);z-index:4}
+.page.wa-open.R::after{background:linear-gradient(to right,rgba(0,0,0,.36),rgba(0,0,0,.13) 2.5mm,rgba(255,255,255,.12) 6.5mm,rgba(0,0,0,.03) 11mm,rgba(0,0,0,0) 17mm);z-index:4}
 /* shared viewer: an exported file that only shows the book preview */
 html.viewer header,html.viewer main,html.viewer #bkClose,html.viewer #bkShare{display:none!important}
 html.viewer #book{display:flex}
@@ -164,6 +168,17 @@ html.viewer #book{display:flex}
     </select></label>
     <label class="field" id="tojiField">綴じしろ <input type="number" id="toji" min="5" max="30" step="0.5"> mm</label>
     <label class="field" id="tojiGapField">綴じしろからの余白 <input type="number" id="tojiGap" min="0" max="25" step="0.5"> mm</label>
+    <label class="field" id="stitchField">綴じ方 <select id="stitch" style="padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff">
+      <option value="yotsume">四つ目綴じ</option>
+      <option value="koki">康熙綴じ</option>
+    </select></label>
+    <label class="field" id="threadField">糸 <select id="thread" style="padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff">
+      <option value="ivory">アイボリー</option>
+      <option value="kuro">黒</option>
+      <option value="shiro">白</option>
+      <option value="khaki">カーキ</option>
+      <option value="kon">紺</option>
+    </select></label>
     <label class="field">余白 <input type="number" id="margin" min="0" max="25" step="0.5"> mm</label>
     <label class="field">仕上がり高さ <input type="number" id="height" min="100" max="105" step="0.5"> mm</label>
     <label class="field"><input type="checkbox" id="guides"> 断ち落とし範囲を表示</label>
@@ -275,8 +290,51 @@ let PER = 2;                   // strips per A4 sheet
 const SPINE = SW / 2;          // fold line
 const FE = 2.5;                // fore-edge trim (each end)
 
-const state = { format: 'a6', template: 'std', toji: 15, tojiGap: 0, margin: 8, height: 103.5, guides: true, marks: false, spreads: [], sel: null };
+const state = { format: 'a6', template: 'std', toji: 15, tojiGap: 0, stitch: 'yotsume', thread: 'kuro', margin: 8, height: 103.5, guides: true, marks: false, spreads: [], sel: null };
 const isWa = () => state.template === 'wa';
+// wa-toji thread, drawn on the covers in the book preview only (never printed)
+const STITCHES = ['yotsume', 'koki'];
+const THREADS = { ivory: '#e8dfc8', kuro: '#2b2825', shiro: '#f3efe6', khaki: '#857a55', kon: '#232e48' }; // the threads OPOTO has
+const DEFAULT_STITCH = { stitch: 'yotsume', thread: 'kuro' };
+function fixStitch() {
+  if (!STITCHES.includes(state.stitch)) state.stitch = DEFAULT_STITCH.stitch;
+  if (!THREADS[state.thread]) state.thread = DEFAULT_STITCH.thread;
+}
+const holeX = () => Math.min(10, state.toji * 2 / 3); // holes 10mm from the spine (closer if the binding margin is narrow)
+// segments are [x1, y1, x2, y2] in mm, spine at x = 0
+function stitchGeom(H) {
+  const d = holeX(), e = 10, step = (H - 2 * e) / 3; // end holes 10mm from the head and the tail, the rest in thirds
+  const ys = [0, 1, 2, 3].map(i => e + i * step);
+  const holes = ys.map(y => [d, y]);
+  const segs = ys.map(y => [d, y, 0, y]);                       // around the spine
+  segs.push([d, ys[0], d, 0], [d, ys[3], d, H]);                // around the head and the tail
+  for (let i = 0; i < 3; i++) segs.push([d, ys[i], d, ys[i + 1]]); // along the hole line
+  if (state.stitch === 'koki') [[d / 2, e / 2, 0], [d / 2, H - e / 2, H]].forEach(([x, y, edge]) => {
+    holes.push([x, y]); segs.push([x, y, 0, y], [x, y, x, edge]); // corner holes
+  });
+  return { holes, segs };
+}
+// inner pages: only the holes, with the thread showing inside each one
+function holesSVG(W, H, bind, style = '') {
+  const { holes } = stitchGeom(H);
+  const X = (x) => (bind === 'L' ? x : W - x).toFixed(2);
+  return `<svg class="stitch" style="${style}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">`
+    + holes.map(([x, y]) => `<circle cx="${X(x)}" cy="${y.toFixed(2)}" r=".62" fill="rgba(0,0,0,.4)"/>`
+      + `<circle cx="${X(x)}" cy="${y.toFixed(2)}" r=".34" fill="${THREADS[state.thread]}"/>`).join('')
+    + '</svg>';
+}
+function stitchSVG(W, H, bind) {
+  const { holes, segs } = stitchGeom(H);
+  const X = (x) => (bind === 'L' ? x : W - x).toFixed(2);
+  const lines = segs.map(s => `<line x1="${X(s[0])}" y1="${s[1].toFixed(2)}" x2="${X(s[2])}" y2="${s[3].toFixed(2)}"/>`).join('');
+  return `<svg class="stitch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">`
+    + `<g stroke="rgba(0,0,0,.22)" stroke-width=".75" stroke-linecap="round" transform="translate(.12 .16)">${lines}</g>`
+    + holes.map(([x, y]) => `<circle cx="${X(x)}" cy="${y.toFixed(2)}" r=".55" fill="rgba(0,0,0,.35)"/>`).join('')
+    + `<g stroke="${THREADS[state.thread]}" stroke-width=".55" stroke-linecap="round">${lines}</g>`
+    + `<g stroke="rgba(0,0,0,.2)" stroke-width=".55" stroke-dasharray=".3 .3">${lines}</g>`  // twist of the thread
+    + `<g stroke="rgba(255,255,255,.28)" stroke-width=".14" stroke-linecap="round" transform="translate(-.1 -.1)">${lines}</g>`
+    + '</svg>';
+}
 function applyFormat() {
   if (!FORMATS[state.format]) state.format = 'a6';
   const f = FORMATS[state.format];
@@ -654,10 +712,55 @@ function renderCtrl(c, sp) {
       // live update of this one slot while a slider moves
       const refit = () => {
         const ref = imgRefs.get(sp.id + '-' + sel);
+        syncMm();
         if (!ref) return;
         ref.s = frameFor(slot, p);
         setBox(ref.box, ref.s);
         updateBadge(ref.badge, placeImg(ref.img, p, ref.s).dpi);
+      };
+      // position in mm (stored as px / py, −1 … 1, as before):
+      // A5 = from the top edge of the finished page to the frame; A6 = from the spine to the frame
+      const isA5 = state.format === 'a5';
+      // where the spine is: the front cover (left cell) and right-hand pages are bound on their left edge
+      const spineLeft = sp.cover ? slot.x < CELL : slot.x >= SPINE;
+      const pageLen = isA5 ? state.height : SPINE - FE;
+      const pageLeft = sp.cover ? (slot.x < CELL ? 0 : CELL) + (CELL - (SPINE - FE)) / 2 : (slot.x < SPINE ? FE : SPINE);
+      const pageTop = (SH - state.height) / 2;
+      const room = () => { const f = frameFor(slot, { ...p, px: -1, py: -1 }); return isA5 ? slot.h - f.h : slot.w - f.w; };
+      const lo = () => isA5 ? slot.y - pageTop : slot.x - pageLeft;
+      const toMm = (v) => lo() + room() * (v + 1) / 2; // from the page's left / top edge
+      const frameLen = () => (isA5 ? slot.h : slot.w) - room();
+      // left/top-edge distance <-> shown distance (the same both ways; flips for pages bound on the right)
+      const shown = (v) => isA5 || spineLeft ? v : pageLen - frameLen() - v;
+      const round = (v) => Math.round(v * 10) / 10;
+      let mmBox = null, mid = null;
+      const syncMm = () => {
+        if (!mmBox) return;
+        const k = isA5 ? 'py' : 'px', rm = room();
+        const a = shown(lo()), b = shown(lo() + rm), min = round(Math.min(a, b)), max = round(Math.max(a, b));
+        mmBox.value = round(shown(toMm(p[k] ?? 0)));
+        mmBox.min = min; mmBox.max = max;
+        mmBox.disabled = rm < 0.05;
+        if (mid) mid.disabled = mmBox.disabled;
+        mmBox.title = mmBox.disabled ? '写真が枠いっぱいなので、動かせません' : `${min}〜${max}mm`;
+      };
+      const mmField = (k, text, slider) => {
+        const w = document.createElement('span'); w.className = 'mm-in';
+        mmBox = document.createElement('input');
+        mmBox.type = 'number'; mmBox.step = 0.5; mmBox.inputMode = 'decimal';
+        const apply = () => {
+          const v = shown(parseFloat(mmBox.value)), rm = room();
+          if (!isNaN(v) && rm >= 0.05) { p[k] = clamp(2 * (v - lo()) / rm - 1, -1, 1); slider.value = p[k]; }
+          refit();
+        };
+        mmBox.addEventListener('change', apply);
+        mmBox.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+        // centre on the finished page (not on the area inside the margins, which is off-centre next to the spine)
+        mid = btn('中央', () => { mmBox.value = round((pageLen - frameLen()) / 2); apply(); });
+        mid.title = 'ページの真ん中に置きます';
+        w.append(text, mmBox, 'mm', mid);
+        c.append(w);
+        syncMm();
       };
       const slider = (k, text, min, max, val, title) => {
         const l = document.createElement('label'); l.textContent = text; l.title = title;
@@ -671,10 +774,10 @@ function renderCtrl(c, sp) {
       slider('fs', '大きさ', FS_MIN, 1, p.fs ?? 1, '写真を切らずに小さくします');
       if (state.format === 'a5') {
         fh = slider('fh', '枠の高さ', FH_MIN, fhMax(slot, p), p.fh ?? 1, '枠を上下に伸ばす・縮める。伸ばすと左右が、縮めると上下が切り抜かれます');
-        slider('py', '上下位置', -1, 1, p.py ?? 0, 'ページの中での上下の位置');
+        mmField('py', '上から', slider('py', '上下位置', -1, 1, p.py ?? 0, 'ページの中での上下の位置'));
       } else {
         fw = slider('fw', '枠の幅', FH_MIN, fwMax(slot, p), p.fw ?? 1, '枠を左右に伸ばす・縮める。縮めると左右が、伸ばすと上下が切り抜かれます');
-        slider('px', '左右位置', -1, 1, p.px ?? 0, 'ページの中での左右の位置');
+        mmField('px', '背から', slider('px', '左右位置', -1, 1, p.px ?? 0, 'ページの中での左右の位置'));
       }
     }
     c.append(reset, remove, name);
@@ -809,6 +912,7 @@ function buildCard(sp, idx) {
 }
 
 function render() {
+  const keepY = window.scrollY; // rebuilding the list must not jump the page back to the top
   normalizeWa();
   imgRefs.clear();
   const list = $('list');
@@ -827,7 +931,10 @@ function render() {
   }
   $('tojiField').style.display = isWa() ? '' : 'none';
   $('tojiGapField').style.display = isWa() ? '' : 'none';
+  $('stitchField').style.display = isWa() ? '' : 'none';
+  $('threadField').style.display = isWa() ? '' : 'none';
   fitStages();
+  if (Math.abs(window.scrollY - keepY) > 1) window.scrollTo(0, keepY);
 }
 function iconBtn(t, title, enabled, fn) {
   const b = document.createElement('button');
@@ -986,22 +1093,34 @@ const PAGE_W = SPINE - FE; // 146mm
 function bkPage(k, side) {
   const n = state.spreads.length;
   const has = (i) => slotsFor(state.cover.layout).some(s => s.i === i && state.cover.photos[i]);
-  if (k === 0) return side === 'R' ? (has(0) ? { sp: state.cover, side: 'R', cell: 0 } : { cover: '表紙（白）' }) : null;
-  if (k === n + 1) return side === 'L' ? (has(1) ? { sp: state.cover, side: 'L', cell: 1 } : { cover: '裏表紙（白）' }) : null;
-  if (isWa() && ((k === 1 && side === 'L') || (k === n && side === 'R'))) return { cover: ' ' };
+  if (k === 0) return side === 'R' ? (has(0) ? { sp: state.cover, side: 'R', cell: 0, bind: 'L' } : { cover: '表紙（白）', bind: 'L' }) : null;
+  if (k === n + 1) return side === 'L' ? (has(1) ? { sp: state.cover, side: 'L', cell: 1, bind: 'R' } : { cover: '裏表紙（白）', bind: 'R' }) : null;
+  if (isWa() && ((k === 1 && side === 'L') || (k === n && side === 'R'))) return { cover: ' ', side };
   return { sp: state.spreads[k - 1], side };
 }
 function makePage(d) {
   const p = document.createElement('div');
   p.className = 'page';
   if (!d) { p.classList.add('none'); return p; }
-  if (d.cover) { p.classList.add('cover'); p.innerHTML = `<span>${d.cover}</span>`; return p; }
+  // wa-toji: thread on the outside of the covers. Every page inside opens only from the thread line:
+  // the page box loses the strip between the spine and the holes (holeX), and the holes sit right in the gutter
+  const open = isWa() && !d.bind && d.side;
+  const dd = open ? holeX() : 0;
+  if (isWa() && d.bind) p.insertAdjacentHTML('beforeend', stitchSVG(PAGE_W, state.height, d.bind));
+  if (open) {
+    p.classList.add('wa-open', d.side);
+    p.style.width = mm(PAGE_W - dd);
+    if (d.side === 'L') p.style.marginLeft = mm(dd);
+    p.insertAdjacentHTML('beforeend', holesSVG(PAGE_W, state.height, d.side === 'L' ? 'R' : 'L',
+      `left:${d.side === 'L' ? 0 : -dd}mm;width:${PAGE_W}mm`));
+  }
+  if (d.cover) { p.classList.add('cover'); p.insertAdjacentHTML('afterbegin', `<span>${d.cover}</span>`); return p; }
   p.classList.add(d.side);
   if (isWa() && d.cell === undefined) p.classList.add('wa');
   const T = (SH - state.height) / 2;
   const st = buildStrip(d.sp, false, d.cell === undefined ? d.side : undefined);
   if (d.cell !== undefined) st.style.left = mm(-(d.cell * CELL + (CELL - PAGE_W) / 2));
-  else st.style.left = mm(d.side === 'L' ? -FE : -SPINE);
+  else st.style.left = mm(d.side === 'L' ? -FE : -SPINE - dd);
   st.style.top = mm(-T);
   p.appendChild(st);
   return p;
@@ -1086,7 +1205,7 @@ window.addEventListener('resize', () => { if ($('book').classList.contains('open
 // ---------- shared viewer (book preview only, as one HTML file) ----------
 // The exported file is this same page plus a <script id="zineData"> holding the layout and
 // screen-sized JPEG copies of the photos. Nothing is uploaded: the person sends the file themselves.
-const SHARE_PX = 2000; // long side of the photo copies in the shared file
+const SHARE_PX = 1600; // long side of the photo copies in the shared file
 function shrinkPhoto(p) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -1098,7 +1217,7 @@ function shrinkPhoto(p) {
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      resolve(c.toDataURL('image/jpeg', 0.85));
+      resolve(c.toDataURL('image/jpeg', 0.82));
     };
     img.onerror = () => reject(new Error('photo'));
     img.src = p.url;
@@ -1116,7 +1235,7 @@ async function exportShare() {
     const ref = (p) => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy, fs: p.fs ?? 1, fh: p.fh ?? 1, py: p.py ?? 0, fw: p.fw ?? 1, px: p.px ?? 0 } : null;
     const payload = {
       app: 'OPOTO Zine Kit', kind: 'viewer', v: 1,
-      settings: { format: state.format, template: state.template, toji: state.toji, tojiGap: state.tojiGap, margin: state.margin, height: state.height },
+      settings: { format: state.format, template: state.template, toji: state.toji, tojiGap: state.tojiGap, stitch: state.stitch, thread: state.thread, margin: state.margin, height: state.height },
       // w/h stay the original pixel size so the crop geometry is exactly the same as in the editor
       photos: photos.map((p, i) => ({ w: p.w, h: p.h, data: data[i] })),
       cover: { layout: state.cover.layout, photos: state.cover.photos.map(ref) },
@@ -1158,7 +1277,8 @@ function startViewer() {
   document.documentElement.classList.add('viewer');
   const photos = d.photos.map(e => ({ url: dataUrlToObjectUrl(e.data), w: e.w, h: e.h, name: '' }));
   const inst = (r) => r ? { ...photos[r.ref], zoom: r.zoom ?? 1, fx: r.fx ?? 0, fy: r.fy ?? 0, fs: r.fs ?? 1, fh: r.fh ?? 1, py: r.py ?? 0, fw: r.fw ?? 1, px: r.px ?? 0 } : null;
-  Object.assign(state, { format: 'a6' }, d.settings || {});
+  Object.assign(state, { format: 'a6' }, DEFAULT_STITCH, d.settings || {});
+  fixStitch();
   applyFormat();
   state.cover = { id: 0, cover: true, layout: d.cover.layout, photos: d.cover.photos.map(inst) };
   state.spreads = d.spreads.map(x => ({ id: ++uid, layout: x.layout, photos: x.photos.map(inst) }));
@@ -1173,6 +1293,10 @@ $('format').value = state.format;
 $('template').value = state.template;
 $('toji').value = state.toji;
 $('tojiGap').value = state.tojiGap;
+$('stitch').value = state.stitch;
+$('thread').value = state.thread;
+$('stitch').addEventListener('change', (e) => { state.stitch = e.target.value; fixStitch(); render(); });
+$('thread').addEventListener('change', (e) => { state.thread = e.target.value; fixStitch(); render(); });
 $('tojiGap').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.tojiGap = clamp(v, 0, 25); render(); } });
 $('template').addEventListener('change', (e) => { state.template = e.target.value; state.sel = null; render(); });
 $('toji').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { state.toji = clamp(v, 5, 30); render(); } });
@@ -1196,7 +1320,7 @@ function signature() {
   const ids = new Map(); let n = 0;
   const pid = (p) => p ? (ids.has(p) ? ids.get(p) : (ids.set(p, ++n), n)) : 0;
   return JSON.stringify({
-    f: state.format, t: state.template, j: state.toji, jg: state.tojiGap, m: state.margin, h: state.height,
+    f: state.format, t: state.template, j: state.toji, jg: state.tojiGap, st: state.stitch, th: state.thread, m: state.margin, h: state.height,
     s: allPhotoHolders().map(sp => [sp.layout, sp.photos.map(p => p ? [pid(p), p.zoom, p.fx, p.fy, p.fs ?? 1, p.fh ?? 1, p.py ?? 0, p.fw ?? 1, p.px ?? 0] : 0)]),
   });
 }
@@ -1212,8 +1336,8 @@ async function saveProject() {
   allPhotoHolders().forEach(sp => sp.photos.forEach(p => { if (p && !index.has(p)) { index.set(p, photos.length); photos.push(p); } }));
   let offset = 0;
   const header = {
-    app: 'OPOTO Zine Kit', v: 3, // v2: settings.format (none -> a6). v3: per photo fs/fh/py/fw/px (none -> 1/1/0/1/0)
-    settings: { format: state.format, template: state.template, toji: state.toji, tojiGap: state.tojiGap, margin: state.margin, height: state.height },
+    app: 'OPOTO Zine Kit', v: 3, // v2: settings.format (none -> a6). v3: per photo fs/fh/py/fw/px (none -> 1/1/0/1/0). settings.stitch/thread (none -> yotsume/kuro)
+    settings: { format: state.format, template: state.template, toji: state.toji, tojiGap: state.tojiGap, stitch: state.stitch, thread: state.thread, margin: state.margin, height: state.height },
     photos: photos.map(p => { const e = { offset, size: p.blob.size, type: p.blob.type, name: p.name, w: p.w, h: p.h }; offset += p.blob.size; return e; }),
     cover: { layout: state.cover.layout, photos: state.cover.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy, fs: p.fs ?? 1, fh: p.fh ?? 1, py: p.py ?? 0, fw: p.fw ?? 1, px: p.px ?? 0 } : null) },
     spreads: state.spreads.map(sp => ({ layout: sp.layout, photos: sp.photos.map(p => p ? { ref: index.get(p), zoom: p.zoom, fx: p.fx, fy: p.fy, fs: p.fs ?? 1, fh: p.fh ?? 1, py: p.py ?? 0, fw: p.fw ?? 1, px: p.px ?? 0 } : null) })),
@@ -1263,7 +1387,8 @@ async function openProject(file) {
     });
     const inst = (r) => r ? { ...photos[r.ref], zoom: r.zoom ?? 1, fx: r.fx ?? 0, fy: r.fy ?? 0, fs: r.fs ?? 1, fh: r.fh ?? 1, py: r.py ?? 0, fw: r.fw ?? 1, px: r.px ?? 0 } : null;
     resetPhotos();
-    Object.assign(state, { format: 'a6' }, header.settings || {});
+    Object.assign(state, { format: 'a6' }, DEFAULT_STITCH, header.settings || {});
+    fixStitch();
     applyFormat();
     state.cover = { id: 0, cover: true, layout: header.cover.layout, photos: header.cover.photos.map(inst) };
     state.spreads = header.spreads.map(x => ({ id: ++uid, layout: x.layout, photos: x.photos.map(inst) }));
@@ -1291,6 +1416,7 @@ function newProject() {
 }
 function syncSettingsUI() {
   $('format').value = state.format; $('template').value = state.template; $('toji').value = state.toji; $('tojiGap').value = state.tojiGap;
+  $('stitch').value = state.stitch; $('thread').value = state.thread;
   $('margin').value = state.margin; $('height').value = state.height;
 }
 function toast(msg) {
