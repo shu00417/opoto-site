@@ -97,15 +97,18 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
     <div class="max-w-5xl mx-auto px-6 md:px-10">
       <SectionHead dark en="Our Zines" ja="みんなのZINE" />
       <p class="reveal mt-5 text-[13px] leading-[2] text-white/70">ZINE KITで作られた一冊を、送ってくださった方の了承を得て並べています。<br class="hidden md:block" />表紙を押すと、ページをめくって読めます。</p>
-      <ul class="mt-12 md:mt-16 grid grid-cols-2 md:grid-cols-3 gap-x-6 md:gap-x-10 gap-y-12 items-end">
+      <!-- 表紙の段と題名の段を分けて揃える：題名が折り返しても表紙の位置はずれない（表紙は下の端、題名は上の端で揃う） -->
+      <ul class="mt-12 md:mt-16 -mb-12 grid grid-cols-2 md:grid-cols-3 gap-x-6 md:gap-x-10">
         {zines.map((z) => (
-          <li class="reveal">
-            <a href={`/zine/${z.id}/`} class="group block">
-              <span class="relative block shadow-[0_14px_30px_-6px_rgba(0,0,0,0.55)] transition-transform duration-700 group-hover:-translate-y-1.5" style={`aspect-ratio:${z.pageRatio}`}>
+          <li class="reveal row-span-2 grid grid-rows-subgrid">
+            <a href={`/zine/${z.id}/`} class="group row-span-2 grid grid-rows-subgrid">
+              <span class="self-end relative block shadow-[0_14px_30px_-6px_rgba(0,0,0,0.55)] transition-transform duration-700 group-hover:-translate-y-1.5" style={`aspect-ratio:${z.pageRatio}`}>
                 <ZinePage page={z.cover} alt={`「${z.title}」の表紙`} />
               </span>
-              <span class="mt-5 block font-heading-ja text-[15px] tracking-[0.1em]">{z.title}</span>
-              <span class="mt-1 block text-xs text-white/60">{z.author}</span>
+              <span class="block pt-5 pb-12">
+                <span class="block font-heading-ja text-[15px] tracking-[0.1em]">{z.title}</span>
+                <span class="mt-1 block text-xs text-white/60">{z.author}</span>
+              </span>
             </a>
           </li>
         ))}

@@ -72,6 +72,8 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
 .guides{position:absolute;left:0;top:0;width:297mm;height:var(--sh,105mm);pointer-events:none}
 .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;min-height:28px;font-size:12px;color:#555}
 .ctrl input[type=range]{width:180px}
+.ctrl .mm-in{display:inline-flex;align-items:center;gap:4px;color:#555}
+.ctrl .mm-in input{width:64px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
 .hint{color:var(--sub);font-size:12px}
 .sec-title{font-size:12px;letter-spacing:.14em;color:#777;margin:6px 2px 8px}
 .spread.cover-card{border-color:#cfcfc8;background:#fcfcfa}
@@ -710,10 +712,55 @@ function renderCtrl(c, sp) {
       // live update of this one slot while a slider moves
       const refit = () => {
         const ref = imgRefs.get(sp.id + '-' + sel);
+        syncMm();
         if (!ref) return;
         ref.s = frameFor(slot, p);
         setBox(ref.box, ref.s);
         updateBadge(ref.badge, placeImg(ref.img, p, ref.s).dpi);
+      };
+      // position in mm (stored as px / py, −1 … 1, as before):
+      // A5 = from the top edge of the finished page to the frame; A6 = from the spine to the frame
+      const isA5 = state.format === 'a5';
+      // where the spine is: the front cover (left cell) and right-hand pages are bound on their left edge
+      const spineLeft = sp.cover ? slot.x < CELL : slot.x >= SPINE;
+      const pageLen = isA5 ? state.height : SPINE - FE;
+      const pageLeft = sp.cover ? (slot.x < CELL ? 0 : CELL) + (CELL - (SPINE - FE)) / 2 : (slot.x < SPINE ? FE : SPINE);
+      const pageTop = (SH - state.height) / 2;
+      const room = () => { const f = frameFor(slot, { ...p, px: -1, py: -1 }); return isA5 ? slot.h - f.h : slot.w - f.w; };
+      const lo = () => isA5 ? slot.y - pageTop : slot.x - pageLeft;
+      const toMm = (v) => lo() + room() * (v + 1) / 2; // from the page's left / top edge
+      const frameLen = () => (isA5 ? slot.h : slot.w) - room();
+      // left/top-edge distance <-> shown distance (the same both ways; flips for pages bound on the right)
+      const shown = (v) => isA5 || spineLeft ? v : pageLen - frameLen() - v;
+      const round = (v) => Math.round(v * 10) / 10;
+      let mmBox = null, mid = null;
+      const syncMm = () => {
+        if (!mmBox) return;
+        const k = isA5 ? 'py' : 'px', rm = room();
+        const a = shown(lo()), b = shown(lo() + rm), min = round(Math.min(a, b)), max = round(Math.max(a, b));
+        mmBox.value = round(shown(toMm(p[k] ?? 0)));
+        mmBox.min = min; mmBox.max = max;
+        mmBox.disabled = rm < 0.05;
+        if (mid) mid.disabled = mmBox.disabled;
+        mmBox.title = mmBox.disabled ? '写真が枠いっぱいなので、動かせません' : `${min}〜${max}mm`;
+      };
+      const mmField = (k, text, slider) => {
+        const w = document.createElement('span'); w.className = 'mm-in';
+        mmBox = document.createElement('input');
+        mmBox.type = 'number'; mmBox.step = 0.5; mmBox.inputMode = 'decimal';
+        const apply = () => {
+          const v = shown(parseFloat(mmBox.value)), rm = room();
+          if (!isNaN(v) && rm >= 0.05) { p[k] = clamp(2 * (v - lo()) / rm - 1, -1, 1); slider.value = p[k]; }
+          refit();
+        };
+        mmBox.addEventListener('change', apply);
+        mmBox.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+        // centre on the finished page (not on the area inside the margins, which is off-centre next to the spine)
+        mid = btn('中央', () => { mmBox.value = round((pageLen - frameLen()) / 2); apply(); });
+        mid.title = 'ページの真ん中に置きます';
+        w.append(text, mmBox, 'mm', mid);
+        c.append(w);
+        syncMm();
       };
       const slider = (k, text, min, max, val, title) => {
         const l = document.createElement('label'); l.textContent = text; l.title = title;
@@ -727,10 +774,10 @@ function renderCtrl(c, sp) {
       slider('fs', '大きさ', FS_MIN, 1, p.fs ?? 1, '写真を切らずに小さくします');
       if (state.format === 'a5') {
         fh = slider('fh', '枠の高さ', FH_MIN, fhMax(slot, p), p.fh ?? 1, '枠を上下に伸ばす・縮める。伸ばすと左右が、縮めると上下が切り抜かれます');
-        slider('py', '上下位置', -1, 1, p.py ?? 0, 'ページの中での上下の位置');
+        mmField('py', '上から', slider('py', '上下位置', -1, 1, p.py ?? 0, 'ページの中での上下の位置'));
       } else {
         fw = slider('fw', '枠の幅', FH_MIN, fwMax(slot, p), p.fw ?? 1, '枠を左右に伸ばす・縮める。縮めると左右が、伸ばすと上下が切り抜かれます');
-        slider('px', '左右位置', -1, 1, p.px ?? 0, 'ページの中での左右の位置');
+        mmField('px', '背から', slider('px', '左右位置', -1, 1, p.px ?? 0, 'ページの中での左右の位置'));
       }
     }
     c.append(reset, remove, name);
@@ -865,6 +912,7 @@ function buildCard(sp, idx) {
 }
 
 function render() {
+  const keepY = window.scrollY; // rebuilding the list must not jump the page back to the top
   normalizeWa();
   imgRefs.clear();
   const list = $('list');
@@ -886,6 +934,7 @@ function render() {
   $('stitchField').style.display = isWa() ? '' : 'none';
   $('threadField').style.display = isWa() ? '' : 'none';
   fitStages();
+  if (Math.abs(window.scrollY - keepY) > 1) window.scrollTo(0, keepY);
 }
 function iconBtn(t, title, enabled, fn) {
   const b = document.createElement('button');
