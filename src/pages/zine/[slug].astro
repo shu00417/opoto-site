@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 }
 const { zine } = Astro.props;
 const { title, author, comment } = zine.data;
-const { leaves, labels, pageRatio } = layoutZine(zine.data);
+const { leaves, labels, pageRatio, openFrac } = layoutZine(zine.data);
 const btn = 'inline-flex items-center justify-center min-w-24 border border-white/30 px-5 py-2.5 text-[13px] tracking-wider transition-colors hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent';
 ---
 
@@ -20,7 +20,7 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
     <div class="max-w-6xl mx-auto px-4 md:px-10 pt-8 md:pt-10 pb-16 md:pb-20">
       <a href="/zine/#shelf" class="px-2 md:px-0 font-heading-en text-[15px] tracking-wider text-white/70 hover:text-white transition-colors">← <span class="font-body text-[13px]">みんなのZINE</span></a>
 
-      <div id="zine" class="mt-8 md:mt-8" style={`--r:${(pageRatio * 2).toFixed(4)}`} data-labels={JSON.stringify(labels)} role="group" aria-label={`ZINE「${title}」`}>
+      <div id="zine" class="mt-8 md:mt-8" style={`--r:${(pageRatio * 2).toFixed(4)}`} data-labels={JSON.stringify(labels)} data-open={openFrac.toFixed(5)} role="group" aria-label={`ZINE「${title}」`}>
         <div class="zine-stage">
           <div class="zine-book is-first">
             {leaves.map((leaf, i) => (
@@ -63,6 +63,8 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
   .zine-leaf:first-child { visibility: visible; }
   .zine-leaf.is-turned { transform: rotateY(-180deg); }
   .zine-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+  /* 和綴じの本文は紙が細くなるので、影は紙（.zp-open）のほうにつける */
+  :global(.zine-book .zine-face:has(> .zp-open)) { box-shadow: none; }
   .zine-back { transform: rotateY(180deg); }
   @media (prefers-reduced-motion: reduce) { .zine-book { transition: none; } }
 
@@ -89,6 +91,7 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
     const index = root.querySelector<HTMLElement>('[data-index]')!;
     const last = leaves.length;
+    const openFrac = Number(root.dataset.open) || 0; // 和綴じで本文から隠れる幅の割合
     let k = 0; // いま開いている見開き（0＝表紙、last＝裏表紙）
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let finish: (() => void) | null = null; // めくっている途中なら、すぐ終わらせる
@@ -118,6 +121,14 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
           const shade = document.createElement('div');
           shade.className = 'curl-shade';
           face.append(inner, shade);
+          // 和綴じの本文は紙が細い：帯のうち紙のない部分は描かない（白い紙や影が元の幅で出ないように）
+          if (page.classList.contains('zp-open')) {
+            const [a0, b0] = side ? [openFrac * STRIPS, STRIPS] : [0, (1 - openFrac) * STRIPS];
+            const off = side ? STRIPS - 1 - i : i;
+            const a = Math.max(0, a0 - off), b = Math.min(1, b0 - off);
+            if (b <= a) face.style.display = 'none';
+            else if (a > 0 || b < 1) face.style.clipPath = `inset(0 ${((1 - b) * 100).toFixed(3)}% 0 ${(a * 100).toFixed(3)}%)`;
+          }
           el.append(face);
           return shade;
         });
@@ -127,6 +138,10 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
       }
       const castR = document.createElement('div'); castR.className = 'curl-cast r';
       const castL = document.createElement('div'); castL.className = 'curl-cast l';
+      if (openFrac > 0) { // 下のページも細いので、影もその幅に
+        castR.style.width = castL.style.width = `${50 * (1 - openFrac)}%`;
+        castL.style.left = `${50 * openFrac}%`;
+      }
       wrap.style.zIndex = String(last + 3);
       castR.style.zIndex = castL.style.zIndex = String(last + 2);
       const lag = isCover ? 0.18 : 0.75; // 大きいほど、よくしなる（表紙は硬め）

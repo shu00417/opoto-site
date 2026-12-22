@@ -40,6 +40,9 @@ const settings = {
   template: s.template === 'wa' ? 'wa' : 'std',
   toji: num(s.toji, 15, 5, 30), tojiGap: num(s.tojiGap, 0, 0, 25), margin: num(s.margin, 8, 0, 25),
   height: format === 'a5' ? num(s.height, 208.5, 205, 210) : num(s.height, 103.5, 100, 105),
+  // 和綴じの綴じ方と糸の色（古いKITで書き出したファイルには無いので、無ければ四つ目綴じ・黒）
+  stitch: s.stitch === 'koki' ? 'koki' : 'yotsume',
+  thread: ['kuro', 'shiro', 'aka', 'ai'].includes(s.thread) ? s.thread : 'kuro',
 };
 const cover = { layout: /^CV:[FMW][FMW]$/.test(d.cover?.layout) ? d.cover.layout : 'CV:FF', photos: pair(d.cover?.photos) };
 const spreads = d.spreads.map((x) => {

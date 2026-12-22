@@ -2,19 +2,52 @@
 // 紙の上のmmで計算し、最後に「ページに対する％」へ直すので、どの画面幅でも同じ見え方になる。
 export interface PhotoRef { ref: number; zoom: number; fx: number; fy: number; fs: number; fh: number; py: number; fw: number; px: number }
 export interface Zine {
-  settings: { format: 'a6' | 'a5'; template: 'std' | 'wa'; toji: number; tojiGap: number; margin: number; height: number };
+  settings: { format: 'a6' | 'a5'; template: 'std' | 'wa'; toji: number; tojiGap: number; margin: number; height: number; stitch?: 'yotsume' | 'koki'; thread?: 'kuro' | 'shiro' | 'aka' | 'ai' };
   photos: { src: string; w: number; h: number }[];
   cover: { layout: string; photos: (PhotoRef | null)[] };
   spreads: { layout: string; photos: (PhotoRef | null)[] }[];
 }
 interface Box { i: number; fit?: boolean; x: number; y: number; w: number; h: number }
 export interface Placed { src: string; box: string; img: string }
-/** 1ページ分。thread は和綴じの綴じ糸の線 */
-export interface Page { items: Placed[]; side: 'L' | 'R'; thread: boolean }
+/** 1ページ分。stitch は和綴じの糸と穴（表紙は糸、ほかのページは穴だけ）のSVG */
+/** open は和綴じの本文：背から糸までが隠れ、ページが糸の位置から始まる（box＝紙の位置、inner＝中身の位置） */
+export interface Page { items: Placed[]; side: 'L' | 'R'; stitch?: string; open?: { box: string; inner: string } }
 
 const SW = 297, SPINE = SW / 2, FE = 2.5, CELL = SW / 2;
 export const PAGE_W = SPINE - FE;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+// 和綴じの糸（ZINE KITの stitchGeom / stitchSVG と同じ描き方）。背が x = 0、単位はmm
+const THREADS = { kuro: '#2b2825', shiro: '#f3efe6', aka: '#a3342b', ai: '#2d4262' } as const;
+const holeX = (toji: number) => Math.min(10, (toji * 2) / 3);
+function stitchSvg(H: number, toji: number, stitch: string, thread: keyof typeof THREADS, bind: 'L' | 'R', onlyHoles = false) {
+  const d = holeX(toji), e = H * 0.14, step = (H - 2 * e) / 3;
+  const ys = [0, 1, 2, 3].map((i) => e + i * step);
+  const holes = ys.map((y) => [d, y]);
+  const segs = ys.map((y) => [d, y, 0, y]);
+  segs.push([d, ys[0], d, 0], [d, ys[3], d, H]);
+  for (let i = 0; i < 3; i++) segs.push([d, ys[i], d, ys[i + 1]]);
+  if (stitch === 'koki') [[d / 2, e / 2, 0], [d / 2, H - e / 2, H]].forEach(([x, y, edge]) => {
+    holes.push([x, y]); segs.push([x, y, 0, y], [x, y, x, edge]);
+  });
+  const W = PAGE_W;
+  const X = (x: number) => (bind === 'L' ? x : W - x).toFixed(2);
+  const color = THREADS[thread] ?? THREADS.kuro;
+  if (onlyHoles) {
+    // 本文ページ：穴だけ。穴の中に通っている糸が少し見える
+    return `<svg class="zp-stitch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+      + holes.map(([x, y]) => `<circle cx="${X(x)}" cy="${y.toFixed(2)}" r=".62" fill="rgba(0,0,0,.4)"/><circle cx="${X(x)}" cy="${y.toFixed(2)}" r=".34" fill="${color}"/>`).join('')
+      + '</svg>';
+  }
+  const lines = segs.map((s) => `<line x1="${X(s[0])}" y1="${s[1].toFixed(2)}" x2="${X(s[2])}" y2="${s[3].toFixed(2)}"/>`).join('');
+  return `<svg class="zp-stitch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+    + `<g stroke="rgba(0,0,0,.22)" stroke-width=".75" stroke-linecap="round" transform="translate(.12 .16)">${lines}</g>`
+    + holes.map(([x, y]) => `<circle cx="${X(x)}" cy="${y.toFixed(2)}" r=".55" fill="rgba(0,0,0,.35)"/>`).join('')
+    + `<g stroke="${color}" stroke-width=".55" stroke-linecap="round">${lines}</g>`
+    + `<g stroke="rgba(0,0,0,.2)" stroke-width=".55" stroke-dasharray=".3 .3">${lines}</g>`
+    + `<g stroke="rgba(255,255,255,.28)" stroke-width=".14" stroke-linecap="round" transform="translate(-.1 -.1)">${lines}</g>`
+    + '</svg>';
+}
 
 export function layoutZine(z: Zine) {
   const { margin: m, height: H, format, toji, tojiGap } = z.settings;
@@ -80,12 +113,22 @@ export function layoutZine(z: Zine) {
   const n = z.spreads.length;
   const coverPage = (cell: 0 | 1): Page => {
     const side = cell === 0 ? 'R' : 'L';
-    return { items: place(z.cover, side, -(cell * CELL + (CELL - PAGE_W) / 2), cell), side, thread: false };
+    // 表紙は背が左、裏表紙は背が右
+    const stitch = wa ? stitchSvg(H, toji, z.settings.stitch ?? 'yotsume', z.settings.thread ?? 'kuro', cell === 0 ? 'L' : 'R') : undefined;
+    return { items: place(z.cover, side, -(cell * CELL + (CELL - PAGE_W) / 2), cell), side, stitch };
   };
   const inner = (k: number, side: 'L' | 'R'): Page => {
     // 和綴じの最初の左ページと最後の右ページは、表紙の内側（白）
-    if (wa && ((k === 1 && side === 'L') || (k === n && side === 'R'))) return { items: [], side, thread: false };
-    return { items: place(z.spreads[k - 1], side, side === 'L' ? -FE : -SPINE), side, thread: wa };
+    // 和綴じは、どのページにも背側に穴（左ページは右端、右ページは左端が背）
+    const holes = wa ? stitchSvg(H, toji, z.settings.stitch ?? 'yotsume', z.settings.thread ?? 'kuro', side === 'L' ? 'R' : 'L', true) : undefined;
+    // 和綴じは平らに開かない：背から糸までの帯（holeX）を隠す
+    const f = holeX(toji) / PAGE_W;
+    const open = wa ? {
+      box: side === 'L' ? `left:${pc(f)}` : `right:${pc(f)}`,
+      inner: `width:${pc(1 / (1 - f))};left:${side === 'L' ? '0' : pc(-f / (1 - f))}`,
+    } : undefined;
+    if (wa && ((k === 1 && side === 'L') || (k === n && side === 'R'))) return { items: [], side, stitch: holes, open };
+    return { items: place(z.spreads[k - 1], side, side === 'L' ? -FE : -SPINE), side, stitch: holes, open };
   };
   // めくる紙：表が右ページ、裏が次の左ページ
   const leaves = Array.from({ length: n + 1 }, (_, i) => ({
@@ -96,5 +139,6 @@ export function layoutZine(z: Zine) {
     k === 0 ? '表紙' : k === n + 1 ? '裏表紙'
       : wa ? (k === 1 ? '1ページ' : k === n ? `${2 * (k - 1)}ページ` : `${2 * (k - 1)}–${2 * (k - 1) + 1}ページ`)
       : `${k} / ${n}`);
-  return { leaves, labels, cover: leaves[0].front, pageRatio: PAGE_W / H };
+  // openFrac：和綴じで本文ページから隠れる幅（ページ幅に対する割合）。のり留めは0
+  return { leaves, labels, cover: leaves[0].front, pageRatio: PAGE_W / H, openFrac: wa ? holeX(toji) / PAGE_W : 0 };
 }
