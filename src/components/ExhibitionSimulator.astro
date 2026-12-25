@@ -3,7 +3,7 @@
 // 選んだ写真はブラウザの中だけで扱い、どこにも送信しない。
 import { getImage } from 'astro:assets';
 import room from '../assets/simulator/room.jpg';
-import furniture from '../assets/simulator/furniture.png';
+import roomEntrance from '../assets/simulator/room-entrance.jpg';
 import windowImg from '../assets/simulator/window.jpg';
 import plaster from '../assets/simulator/plaster.jpg';
 import sample1 from '../assets/simulator/sample-1.jpg';
@@ -13,8 +13,7 @@ import sample4 from '../assets/simulator/sample-4.jpg';
 
 const url = async (src: ImageMetadata) => (await getImage({ src, format: 'webp', quality: 85 })).src;
 const assets = {
-  room: await url(room),
-  furniture: await url(furniture),
+  rooms: await Promise.all([room, roomEntrance].map(url)),
   window: await url(windowImg),
   plaster: await url(plaster),
   samples: await Promise.all([sample1, sample2, sample3, sample4].map(url)),
@@ -28,7 +27,8 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
 <div id="simulator" data-assets={JSON.stringify(assets)}>
   <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
     <div class="flex" role="group" aria-label="表示の切り替え">
-      <button type="button" data-view="photo" aria-pressed="true" class="border border-line px-4 py-2 text-sm cursor-pointer aria-pressed:bg-ink aria-pressed:text-white">写真で見る</button>
+      <button type="button" data-view="back" aria-pressed="true" class="border border-line px-4 py-2 text-sm cursor-pointer aria-pressed:bg-ink aria-pressed:text-white">奥を見る</button>
+      <button type="button" data-view="entrance" aria-pressed="false" class="border border-l-0 border-line px-4 py-2 text-sm cursor-pointer aria-pressed:bg-ink aria-pressed:text-white">入口を見る</button>
       <button type="button" data-view="front" aria-pressed="false" class="border border-l-0 border-line px-4 py-2 text-sm cursor-pointer aria-pressed:bg-ink aria-pressed:text-white">正面で見る</button>
     </div>
     <div data-walls hidden class="flex flex-wrap gap-x-4 gap-y-2" role="group" aria-label="壁の選択"></div>
@@ -125,11 +125,42 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
   const BORDER = 6; // 額縁の見付け
   const MAT_MIN = 30; // マットの最小幅
 
-  // room.jpg（2000×1501）を撮影したカメラ。図面の寸法と写真の壁の角から求めた値。
+  // 部屋を上から見た座標（mm）。x は窓のある壁に沿って入口側→奥、z はその壁から室内へ。
+  // origin は壁の左端の床の位置、along は左から右、normal は室内へ向かう向き。
+  type Vec = [number, number];
+  const PLANES: Record<WallId, { origin: Vec; along: Vec; normal: Vec }> = {
+    entrance: { origin: [0, 2240], along: [0, -1], normal: [1, 0] },
+    pillarLeft: { origin: [0, 0], along: [1, 0], normal: [0, 1] },
+    pillar: { origin: [1740, 260], along: [1, 0], normal: [0, 1] },
+    window: { origin: [2330, 0], along: [1, 0], normal: [0, 1] },
+    back: { origin: [7495, 0], along: [0, 2512 / 2500], normal: [-1, 0] },
+    right: { origin: [7495, 2512], along: [-1, 0], normal: [0, -1] },
+  };
+
+  // 写真ごとの撮影位置。図面の寸法と、写真に写る壁の角から求めた値。
   // 写真を差し替えるときは、ここも合わせ直す必要がある。
-  const PHOTO = { w: 2000, h: 1501 };
-  const CAM = { f: 1572, back: 6540, cx: 1053, cy: 828, eye: 998, left: -1476, right: 1036 };
-  const FURNITURE = { x: 450, y: 900, w: 430, h: 360 };
+  type Scene = {
+    w: number; h: number; ratio: number;
+    narrow: { x: number; y: number; w: number; h: number }; // スマートフォンで見せる範囲
+    cam: { x: number; z: number; eye: number; angle: number; f: number; cx: number; cy: number };
+    walls: { id: WallId; to: number }[]; // 左から順に、その壁が写る右端（写真の画素）
+    cover?: { behind: WallId; from: number; to: number }; // 手前に出た柱が、奥の壁を隠す範囲
+  };
+  const SCENES: Record<'back' | 'entrance', Scene> = {
+    back: {
+      w: 2000, h: 1501, ratio: 0.75,
+      narrow: { x: 0, y: 105, w: 1510, h: 1132.5 },
+      cam: { x: 955, z: 1476, eye: 998, angle: 0, f: 1572, cx: 1053, cy: 828 },
+      walls: [{ id: 'window', to: 698 }, { id: 'back', to: 1302 }, { id: 'right', to: Infinity }],
+    },
+    entrance: {
+      w: 2000, h: 1125, ratio: 0.5625,
+      narrow: { x: 0, y: 0, w: 1500, h: 1125 },
+      cam: { x: 4389, z: 2980, eye: 1287, angle: -2.3097, f: 1242, cx: 977, cy: 556.0 },
+      walls: [{ id: 'entrance', to: 679 }, { id: 'pillarLeft', to: 938 }, { id: 'pillar', to: 1118 }, { id: 'window', to: Infinity }],
+      cover: { behind: 'pillarLeft', from: 938, to: 1145 },
+    },
+  };
 
   // 斜めの線をなめらかに見せるため、最低でも2倍の細かさで描く
   const density = () => Math.max(2, window.devicePixelRatio || 1);
@@ -209,17 +240,21 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
     let works: Work[] = [];
     let selected: Work | null = null;
     let view: 'photo' | 'front' = 'photo';
+    let sceneId: keyof typeof SCENES = 'back';
     let wall: WallId = 'back';
     let nextId = 1;
     let note = '';
 
     message.textContent = '読み込んでいます…';
-    let roomImg: HTMLImageElement, furnitureImg: HTMLImageElement, windowImg: HTMLImageElement, plasterImg: HTMLImageElement;
+    let roomImgs: Record<keyof typeof SCENES, HTMLImageElement>, windowImg: HTMLImageElement, plasterImg: HTMLImageElement;
     let samples: HTMLImageElement[];
     try {
-      [roomImg, furnitureImg, windowImg, plasterImg] = await Promise.all(
-        [assets.room, assets.furniture, assets.window, assets.plaster].map(loadImage),
+      const [r1, r2, w, p] = await Promise.all(
+        [...assets.rooms, assets.window, assets.plaster].map(loadImage),
       );
+      roomImgs = { back: r1, entrance: r2 };
+      windowImg = w;
+      plasterImg = p;
       samples = await Promise.all(assets.samples.map(loadImage));
     } catch {
       message.textContent = '画像を読み込めませんでした。ページを再読み込みしてください。';
@@ -256,46 +291,53 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
     };
 
     // ---- 写真の上の位置 ⇔ 壁の上の位置
+    // out は壁から手前に出ている量（額の厚み）
     const project = (id: WallId, x: number, h: number, out = 0): [number, number] => {
-      let X: number, Z: number;
-      if (id === 'back') {
-        X = CAM.left + (x / 2500) * (CAM.right - CAM.left);
-        Z = CAM.back - out;
-      } else if (id === 'window') {
-        X = CAM.left + out;
-        Z = CAM.back - (5165 - x);
-      } else {
-        X = CAM.right - out;
-        Z = CAM.back - x;
-      }
-      const s = CAM.f / Z;
-      return [CAM.cx + X * s, CAM.cy + (CAM.eye - h) * s];
+      const { origin: o, along: a, normal: n } = PLANES[id];
+      const { cam } = SCENES[sceneId];
+      const dx = o[0] + a[0] * x + n[0] * out - cam.x;
+      const dz = o[1] + a[1] * x + n[1] * out - cam.z;
+      const depth = Math.max(1, dx * Math.cos(cam.angle) + dz * Math.sin(cam.angle));
+      const side = dz * Math.cos(cam.angle) - dx * Math.sin(cam.angle);
+      return [cam.cx + (side * cam.f) / depth, cam.cy + ((cam.eye - h) * cam.f) / depth];
+    };
+    // 写真の横位置 px に見えているのは、壁の左端から何mmの所か（depth はカメラからの奥行き）
+    const lookAt = (id: WallId, px: number, out = 0) => {
+      const { origin: o, along: a, normal: n } = PLANES[id];
+      const { cam } = SCENES[sceneId];
+      const t = (px - cam.cx) / cam.f;
+      const ray: Vec = [Math.cos(cam.angle) - t * Math.sin(cam.angle), Math.sin(cam.angle) + t * Math.cos(cam.angle)];
+      const from: Vec = [o[0] + n[0] * out - cam.x, o[1] + n[1] * out - cam.z];
+      const depth = (from[0] * n[0] + from[1] * n[1]) / (ray[0] * n[0] + ray[1] * n[1]);
+      const x = ((ray[0] * depth - from[0]) * a[0] + (ray[1] * depth - from[1]) * a[1]) / (a[0] ** 2 + a[1] ** 2);
+      return { x, depth };
     };
     const unproject = (px: number, py: number) => {
-      const s0 = CAM.f / CAM.back;
-      const xl = CAM.cx + CAM.left * s0;
-      const xr = CAM.cx + CAM.right * s0;
-      let id: WallId = 'back';
-      let s = s0;
-      let x = ((px - xl) / (xr - xl)) * 2500;
-      if (px < xl) {
-        id = 'window';
-        s = (px - CAM.cx) / CAM.left;
-        x = 5165 - (CAM.back - CAM.f / s);
-      } else if (px > xr) {
-        id = 'right';
-        s = Math.min((px - CAM.cx) / CAM.right, CAM.f / (CAM.back - 2600));
-        x = CAM.back - CAM.f / s;
-      }
-      return { id, x, h: CAM.eye - (py - CAM.cy) / s };
+      const { cam, walls } = SCENES[sceneId];
+      const { id } = walls.find((w) => px < w.to)!;
+      // 壁の端より外では、端の奥行きのまま高さを求める
+      const [a, b] = [project(id, 0, 0)[0], project(id, wallOf(id).w, 0)[0]];
+      const { x, depth } = lookAt(id, clamp(px, Math.min(a, b), Math.max(a, b)));
+      return { id, x, h: cam.eye - ((py - cam.cy) * depth) / cam.f };
     };
-    const inPhoto = (id: WallId) => id === 'window' || id === 'back' || id === 'right';
+    const inPhoto = (id: WallId) => SCENES[sceneId].walls.some((w) => w.id === id);
+    const cameraX = (id: WallId) => {
+      const { origin: o, along: a } = PLANES[id];
+      const { cam } = SCENES[sceneId];
+      return (cam.x - o[0]) * a[0] + (cam.z - o[1]) * a[1];
+    };
+    const distance = (w: Work) => {
+      const { origin: o, along: a } = PLANES[w.wall];
+      const { cam } = SCENES[sceneId];
+      return Math.hypot(o[0] + a[0] * w.x - cam.x, o[1] + a[1] * w.x - cam.z);
+    };
 
     type Pt = [number, number];
     // 画面の配置。k = 1単位（写真の1px または 1mm）あたりの画素数
     const layout = (W: number, H: number, narrow: boolean) => {
       if (view === 'photo') {
-        const crop = narrow ? { x: 0, y: 105, w: 1510, h: 1132.5 } : { x: 0, y: 0, w: PHOTO.w, h: PHOTO.w * 0.75 };
+        const scene = SCENES[sceneId];
+        const crop = narrow ? scene.narrow : { x: 0, y: 0, w: scene.w };
         const k = W / crop.w;
         return { k, at: ([x, y]: Pt): Pt => [(x - crop.x) * k, (y - crop.y) * k], inv: (x: number, y: number): Pt => [x / k + crop.x, y / k + crop.y] };
       }
@@ -317,7 +359,7 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
       return ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as Pt[]).map(([a, b]) => {
         const x = w.x + (a * s.w) / 2;
         const h = w.h + (b * s.h) / 2;
-        return L.at(view === 'photo' ? project(w.wall, Math.max(x, -900), h, out) : [x, h]);
+        return L.at(view === 'photo' ? project(w.wall, x, h, out) : [x, h]);
       });
     };
     const depthOf = (w: Work) => (w.frame === 'none' ? 2 : 25);
@@ -346,12 +388,14 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
 
       if (w.frame !== 'none') {
         g.fillStyle = '#0d0c0f';
-        if (w.wall !== 'back') {
-          const near = w.wall === 'window' ? x0 : x1;
+        // カメラから見える側の、額の側面
+        const cx = cameraX(w.wall);
+        const near = cx < x0 ? x0 : cx > x1 ? x1 : null;
+        if (near !== null) {
           poly(g, [P(near, top, 0), P(near, top, d), P(near, bottom, d), P(near, bottom, 0)]);
           g.fill();
         }
-        const edge = bottom > CAM.eye ? bottom : top < CAM.eye ? top : null;
+        const edge = bottom > SCENES[sceneId].cam.eye ? bottom : top < SCENES[sceneId].cam.eye ? top : null;
         if (edge !== null) {
           poly(g, [P(x0, edge, 0), P(x1, edge, 0), P(x1, edge, d), P(x0, edge, d)]);
           g.fill();
@@ -359,7 +403,7 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
       }
 
       const f = face(w, local);
-      if (w.wall === 'back') {
+      if (w.wall === 'back' && sceneId === 'back') {
         const a = P(x0, top, d);
         const b = P(x1, bottom, d);
         g.drawImage(f, a[0], a[1], b[0] - a[0], b[1] - a[1]);
@@ -368,11 +412,7 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
       // 横の壁：縦の線は写真でも縦のままなので、1画素幅の縦帯に分けて描けば正しい遠近になる
       const from = Math.max(0, Math.floor(P(x0, w.h, d)[0]));
       const to = Math.min(g.canvas.width, Math.ceil(P(x1, w.h, d)[0]));
-      const lateral = w.wall === 'window' ? CAM.left + d : CAM.right - d;
-      const along = (px: number) => {
-        const Z = (lateral * CAM.f) / (L.inv(px, 0)[0] - CAM.cx);
-        return w.wall === 'window' ? 5165 - (CAM.back - Z) : CAM.back - Z;
-      };
+      const along = (px: number) => lookAt(w.wall, L.inv(px, 0)[0], d).x;
       for (let px = from; px < to; px++) {
         const a = clamp((along(px) - x0) / s.w, 0, 1);
         const b = clamp((along(px + 1) - x0) / s.w, 0, 1);
@@ -386,6 +426,14 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
         g.drawImage(f, a * f.width, 0, Math.max((b - a) * f.width, 0.01), f.height, px, y0, 1, y1 - y0);
       }
       g.globalAlpha = 1;
+      if (w.frame === 'none') return;
+      // 細い縁は縦帯だと途切れて見えるため、線として描き直す
+      const [ix0, ix1, it, ib] = [x0 + BORDER, x1 - BORDER, top - BORDER, bottom + BORDER];
+      g.fillStyle = '#17151a';
+      for (const [l, r, t, b] of [[x0, x1, top, it], [x0, x1, ib, bottom], [x0, ix0, top, bottom], [ix1, x1, top, bottom]]) {
+        poly(g, [P(l, t, d), P(r, t, d), P(r, b, d), P(l, b, d)]);
+        g.fill();
+      }
     };
 
     const drawFront = (g: CanvasRenderingContext2D, L: Layout, guides: boolean) => {
@@ -489,13 +537,23 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
       g.imageSmoothingQuality = 'high';
       g.clearRect(0, 0, g.canvas.width, g.canvas.height);
       if (view === 'photo') {
+        const scene = SCENES[sceneId];
+        const photo = roomImgs[sceneId];
         const [x, y] = L.at([0, 0]);
-        g.drawImage(roomImg, x, y, PHOTO.w * L.k, PHOTO.h * L.k);
+        g.drawImage(photo, x, y, scene.w * L.k, scene.h * L.k);
         // 遠くの作品から順に描く
-        const near = (w: Work) => (w.wall === 'back' ? 0 : w.wall === 'window' ? 5165 - w.x : w.x);
-        works.filter((w) => inPhoto(w.wall)).sort((a, b) => near(a) - near(b)).forEach((w) => drawInPhoto(g, w, L));
-        const [fx, fy] = L.at([FURNITURE.x, FURNITURE.y]);
-        g.drawImage(furnitureImg, fx, fy, FURNITURE.w * L.k, FURNITURE.h * L.k);
+        const visible = works.filter((w) => inPhoto(w.wall)).sort((a, b) => distance(b) - distance(a));
+        const { cover } = scene;
+        if (cover) {
+          visible.filter((w) => w.wall === cover.behind).forEach((w) => drawInPhoto(g, w, L));
+          g.save();
+          g.beginPath();
+          g.rect(x + cover.from * L.k, 0, (cover.to - cover.from) * L.k, g.canvas.height);
+          g.clip();
+          g.drawImage(photo, x, y, scene.w * L.k, scene.h * L.k);
+          g.restore();
+        }
+        visible.filter((w) => w.wall !== cover?.behind).forEach((w) => drawInPhoto(g, w, L));
       } else {
         drawFront(g, L, guides);
       }
@@ -522,7 +580,7 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
         if (!width) return;
         // 幅の広い壁は、スマートフォンでは横にスクロールして見る
         const css = view === 'front' && wall === 'window' ? Math.max(width, 720) : width;
-        const ratio = view === 'photo' ? 0.75 : Math.min(width < 640 ? 1.1 : 0.75, (HEIGHT + 260) / (wallOf(wall).w + 160));
+        const ratio = view === 'photo' ? (width < 640 ? 0.75 : SCENES[sceneId].ratio) : Math.min(width < 640 ? 1.1 : 0.75, (HEIGHT + 260) / (wallOf(wall).w + 160));
         const dpr = density();
         const W = Math.round(css * dpr);
         const H = Math.round(css * ratio * dpr);
@@ -569,8 +627,8 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
       return xs.find((x) => others.every((o) => Math.abs(o.x - x) >= (sizeOf(o).w + s.w) / 2 + margin));
     };
     const place = (items: Work[]) => {
-      const first: WallId = view === 'front' ? wall : 'back';
-      const order = [...new Set<WallId>([first, 'back', 'window', 'right', 'entrance', 'pillarLeft'])];
+      const first: WallId = view === 'front' ? wall : sceneId;
+      const order = [...new Set<WallId>([first, ...(first === 'entrance' ? (['pillarLeft'] as const) : []), 'back', 'window', 'right', 'entrance', 'pillarLeft'])];
       const empty = order.filter((id) => !works.some((w) => w.wall === id));
       for (const w of items) {
         const spot = order.map((id) => ({ id, x: findSpot(w, id) })).find((c) => c.x !== undefined);
@@ -587,7 +645,7 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
     });
 
     // ---- 操作欄
-    const targetWall = () => (view === 'front' ? wall : (selected?.wall ?? 'back'));
+    const targetWall = () => (view === 'front' ? wall : (selected?.wall ?? sceneId));
     const syncPanel = () => {
       panel.hidden = !selected;
       if (!selected) return;
@@ -623,8 +681,8 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
           thumb.className = 'h-full w-full object-contain';
           b.append(thumb);
           b.addEventListener('click', () => {
+            reveal(w);
             select(w);
-            if (view === 'front' && wall !== w.wall) setWall(w.wall);
             list.querySelectorAll('button')[works.indexOf(w)]?.focus();
           });
           return b;
@@ -634,19 +692,22 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
     const syncMessage = () => {
       const hidden = works.filter((w) => {
         if (!inPhoto(w.wall)) return true;
-        return project(w.wall, w.x, w.h)[0] < 0 && w.wall === 'window';
+        const scene = SCENES[sceneId];
+        const range = stage.clientWidth < 640 ? scene.narrow : { x: 0, w: scene.w };
+        const x = project(w.wall, w.x, w.h)[0];
+        return x < range.x || x > range.x + range.w;
       }).length;
       const base =
         view === 'front'
           ? `${wallOf(wall).name}：幅 ${wallOf(wall).w.toLocaleString()}mm × 高さ 2,600mm。点線は高さ 1,450mm です。`
           : hidden
-            ? `この写真に写らない場所に ${hidden}点 あります。「正面で見る」で確認できます。`
+            ? `作品をドラッグすると、壁の上を動かせます。ほかに ${hidden}点 が、この写真に写らない場所にあります。`
             : '作品をドラッグすると、壁の上を動かせます。';
       message.textContent = note || base;
       note = '';
     };
     const syncButtons = () => {
-      root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+      root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === (view === 'front' ? view : sceneId))));
       wallButtons.hidden = view !== 'front';
       wallButtons.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wall === wall)));
       const any = works.some((w) => w.wall === targetWall());
@@ -663,6 +724,11 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
       selected = w;
       syncList();
       update();
+    };
+    // 選んだ作品が今の写真に写らないときは、写るほうへ切り替える
+    const reveal = (w: Work) => {
+      if (view !== 'photo') wall = w.wall;
+      else if (!inPhoto(w.wall)) sceneId = sceneId === 'back' ? 'entrance' : 'back';
     };
     const setWall = (id: WallId) => {
       wall = id;
@@ -683,9 +749,12 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
     }
     root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
       b.addEventListener('click', () => {
-        view = b.dataset.view as typeof view;
-        if (view === 'front' && selected) wall = selected.wall;
-        update();
+        const v = b.dataset.view as 'front' | keyof typeof SCENES;
+        view = v === 'front' ? 'front' : 'photo';
+        if (v !== 'front') sceneId = v;
+        else if (selected) wall = selected.wall;
+        if (selected && view === 'photo' && !inPhoto(selected.wall)) select(null);
+        else update();
       }),
     );
 
@@ -709,7 +778,7 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
         case 'wall':
           w.wall = el.value as WallId;
           w.x = findSpot(w, w.wall) ?? wallOf(w.wall).hang / 2;
-          wall = w.wall;
+          reveal(w);
           syncList();
           break;
         case 'left': if (valid) w.x = n + sizeOf(w).w / 2; break;
@@ -905,6 +974,9 @@ const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink roun
     s3.wall = 'window';
     s3.x = 2400;
     works.push(s3);
+    for (const [s, x] of [[s4, 850], [s3, 1400]] as const) {
+      works.push({ ...s, id: nextId++, wall: 'entrance', x, h: EYE_LINE, cache: new Map() });
+    }
     syncList();
     update();
     new ResizeObserver(render).observe(stage);
