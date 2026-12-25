@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ExhibitionSimulator from '../components/ExhibitionSimulator.astro';
 import { Image } from 'astro:assets';
 import galleryHero from '../assets/photos/gallery-hero.jpg';
 import galleryRental from '../assets/photos/gallery-rental.jpg';
@@ -29,6 +30,7 @@ const useNotes = [
   '最終日のみ11:00–17:00とさせていただいております。',
   '場所代のため、グループ展の場合は一人あたりの費用を抑えられます。',
   '壁のサイズは下記の図面をご確認ください（<a href="/opoto-exhibition-space.pdf" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-ink transition-colors">PDFはこちら</a>）。',
+  '作品を並べたイメージは、<a href="#simulator-section" class="underline underline-offset-2 hover:text-ink transition-colors">展示シミュレーター</a>で試せます。',
 ];
 
 const supports = [
@@ -132,6 +134,20 @@ const supports = [
         </ul>
       </div>
     </div>
+  </section>
+
+  <!-- SIMULATOR -->
+  <section id="simulator-section" class="max-w-6xl mx-auto px-6 py-20 border-t-[0.5px] border-line scroll-mt-20">
+    <h2 class="font-heading-en text-2xl tracking-wide mb-10">SIMULATOR</h2>
+    <h3 class="font-heading-ja text-xl mb-4">展示シミュレーター</h3>
+    <p class="text-muted leading-relaxed text-sm mb-8 max-w-2xl">
+      お手持ちの写真を、OPOTOの壁に並べてみることができます。大きさは、壁と額の寸法に合わせて表示しています。
+    </p>
+    <ExhibitionSimulator />
+    <ul class="space-y-1 text-xs text-muted leading-relaxed mt-6">
+      <li>※選んだ写真はお使いの端末の中だけで表示され、送信や保存はされません。ページを閉じると配置も消えます。</li>
+      <li>※表示はイメージです。色や明るさ、窓の高さなどは実際と異なる場合があります。</li>
+    </ul>
   </section>
 
   <!-- SUPPORT -->

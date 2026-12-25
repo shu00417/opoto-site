@@ -1,0 +1,923 @@
+---
+// 展示シミュレーター。壁の寸法は gallery-floorplan.png の数値（mm）。
+// 選んだ写真はブラウザの中だけで扱い、どこにも送信しない。
+import { getImage } from 'astro:assets';
+import room from '../assets/simulator/room.jpg';
+import furniture from '../assets/simulator/furniture.png';
+import windowImg from '../assets/simulator/window.jpg';
+import plaster from '../assets/simulator/plaster.jpg';
+import sample1 from '../assets/simulator/sample-1.jpg';
+import sample2 from '../assets/simulator/sample-2.jpg';
+import sample3 from '../assets/simulator/sample-3.jpg';
+import sample4 from '../assets/simulator/sample-4.jpg';
+
+const url = async (src: ImageMetadata) => (await getImage({ src, format: 'webp', quality: 85 })).src;
+const assets = {
+  room: await url(room),
+  furniture: await url(furniture),
+  window: await url(windowImg),
+  plaster: await url(plaster),
+  samples: await Promise.all([sample1, sample2, sample3, sample4].map(url)),
+};
+
+const button =
+  'border border-line px-4 py-2 text-sm hover:bg-surface transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default disabled:hover:bg-transparent';
+const field = 'w-full border border-line bg-base px-3 py-2 text-sm text-ink rounded-none';
+---
+
+<div id="simulator" data-assets={JSON.stringify(assets)}>
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
+    <div class="flex" role="group" aria-label="表示の切り替え">
+      <button type="button" data-view="photo" aria-pressed="true" class="border border-line px-4 py-2 text-sm cursor-pointer aria-pressed:bg-ink aria-pressed:text-white">写真で見る</button>
+      <button type="button" data-view="front" aria-pressed="false" class="border border-l-0 border-line px-4 py-2 text-sm cursor-pointer aria-pressed:bg-ink aria-pressed:text-white">正面で見る</button>
+    </div>
+    <div data-walls hidden class="flex flex-wrap gap-x-4 gap-y-2" role="group" aria-label="壁の選択"></div>
+  </div>
+
+  <div data-stage class="overflow-x-auto bg-surface">
+    <canvas
+      data-canvas
+      tabindex="0"
+      role="img"
+      aria-label="ギャラリーの壁に作品を並べたイメージ"
+      class="block w-full aspect-[4/3] outline-offset-2"
+    ></canvas>
+  </div>
+  <p data-message role="status" class="min-h-5 mt-2 text-xs text-muted leading-relaxed"></p>
+
+  <div class="flex flex-wrap gap-3 mt-4">
+    <label class="border border-ink bg-ink text-white px-4 py-2 text-sm cursor-pointer hover:opacity-80 transition-opacity focus-within:outline-2 focus-within:outline-offset-2">
+      写真を選ぶ
+      <input data-files type="file" accept="image/*" multiple class="sr-only" />
+    </label>
+    <button type="button" data-action="space" class={button}>等間隔に並べる</button>
+    <button type="button" data-action="level" class={button}>高さをそろえる</button>
+    <button type="button" data-action="save" class={button}>画像を保存</button>
+  </div>
+
+  <div data-list class="flex flex-wrap gap-2 mt-6" role="group" aria-label="作品の一覧"></div>
+
+  <fieldset data-panel hidden class="mt-6 border-t border-b border-line py-6">
+    <legend class="sr-only">選んでいる作品の設定</legend>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-xs text-muted">
+      <label class="space-y-1"><span class="block">額</span>
+        <select data-field="frame" class={field}>
+          <option value="14x17">14×17インチ</option>
+          <option value="18x22">18×22インチ</option>
+          <option value="none">額なし</option>
+        </select>
+      </label>
+      <label class="space-y-1"><span class="block">写真の大きさ</span>
+        <select data-field="paper" class={field}>
+          <option value="2L">2Lに収まる大きさ</option>
+          <option value="A4">A4に収まる大きさ</option>
+          <option value="A3">A3に収まる大きさ</option>
+          <option value="A3+">A3ノビに収まる大きさ</option>
+          <option value="free">長辺を指定</option>
+        </select>
+      </label>
+      <label class="space-y-1"><span class="block">長辺（mm）</span>
+        <input data-field="long" type="number" inputmode="numeric" min="50" max="2000" step="1" class={field} />
+      </label>
+      <label class="space-y-1"><span class="block">掛ける壁</span>
+        <select data-field="wall" class={field}></select>
+      </label>
+      <label class="space-y-1"><span class="block">壁の左端から作品の左端まで（mm）</span>
+        <input data-field="left" type="number" inputmode="numeric" step="10" class={field} />
+      </label>
+      <label class="space-y-1"><span class="block">床から作品の中心まで（mm）</span>
+        <input data-field="h" type="number" inputmode="numeric" step="10" class={field} />
+      </label>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-5">
+      <p data-size class="text-sm mr-auto"></p>
+      <button type="button" data-action="copy" class={button}>複製</button>
+      <button type="button" data-action="remove" class={button}>作品を外す</button>
+    </div>
+  </fieldset>
+</div>
+
+<script>
+  type WallId = 'entrance' | 'pillarLeft' | 'pillar' | 'window' | 'back' | 'right';
+  type Frame = 'none' | '14x17' | '18x22';
+  type Work = {
+    id: number; img: HTMLCanvasElement; name: string; sample: boolean;
+    frame: Frame; paper: string; long: number;
+    wall: WallId; x: number; h: number; // 作品の中心（壁の左端から／床から、mm）
+    cache: Map<string, HTMLCanvasElement>;
+  };
+
+  const HEIGHT = 2600;
+  const WINDOW = { x: 3500, w: 1130, bottom: 890, top: 1890 }; // 高さは写真からの推定値
+  const EYE_LINE = 1450;
+  // hang: 等間隔に並べるときに使う幅（窓の壁は、窓より左の3,500mm）
+  const WALLS: { id: WallId; name: string; w: number; hang: number }[] = [
+    { id: 'entrance', name: '入口側', w: 2240, hang: 2240 },
+    { id: 'pillarLeft', name: '柱の左', w: 1740, hang: 1740 },
+    { id: 'pillar', name: '柱', w: 590, hang: 590 },
+    { id: 'window', name: '窓のある壁', w: 5165, hang: 3500 },
+    { id: 'back', name: '奥の壁', w: 2500, hang: 2500 },
+    { id: 'right', name: '右の壁', w: 2600, hang: 2600 },
+  ];
+  const wallOf = (id: WallId) => WALLS.find((w) => w.id === id)!;
+  const PAPERS: Record<string, [number, number]> = { '2L': [127, 178], A4: [210, 297], A3: [297, 420], 'A3+': [329, 483] };
+  const FRAMES: Record<string, [number, number]> = { '14x17': [356, 432], '18x22': [457, 559] };
+  const BORDER = 6; // 額縁の見付け
+  const MAT_MIN = 30; // マットの最小幅
+
+  // room.jpg（2000×1501）を撮影したカメラ。図面の寸法と写真の壁の角から求めた値。
+  // 写真を差し替えるときは、ここも合わせ直す必要がある。
+  const PHOTO = { w: 2000, h: 1501 };
+  const CAM = { f: 1572, back: 6540, cx: 1053, cy: 828, eye: 998, left: -1476, right: 1036 };
+  const FURNITURE = { x: 450, y: 900, w: 430, h: 360 };
+
+  // 斜めの線をなめらかに見せるため、最低でも2倍の細かさで描く
+  const density = () => Math.max(2, window.devicePixelRatio || 1);
+
+  const clamp = (v: number, a: number, b: number) => (a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v)));
+
+  const sizeOf = (w: Work) => {
+    const portrait = w.img.height >= w.img.width;
+    const ratio = Math.min(w.img.width, w.img.height) / Math.max(w.img.width, w.img.height);
+    const fit = (short: number, long: number) => Math.min(long, short / ratio);
+    let long = w.paper === 'free' ? w.long : fit(...PAPERS[w.paper]);
+    let limited = false;
+    let outer: [number, number] | null = null;
+    if (w.frame !== 'none') {
+      const [s, l] = FRAMES[w.frame];
+      const max = fit(s - MAT_MIN * 2, l - MAT_MIN * 2);
+      limited = long > max + 0.5;
+      long = Math.min(long, max);
+      outer = [s + BORDER * 2, l + BORDER * 2];
+    }
+    const print: [number, number] = [long * ratio, long];
+    const o = outer ?? print;
+    return portrait
+      ? { w: o[0], h: o[1], pw: print[0], ph: print[1], limited }
+      : { w: o[1], h: o[0], pw: print[1], ph: print[0], limited };
+  };
+
+  const makeCanvas = (w: number, h: number) => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  };
+
+  // 半分ずつ縮めて、細かい模様のちらつきを防ぐ
+  const shrink = (src: HTMLCanvasElement, target: number) => {
+    let c = src;
+    while (c.width / 2 >= target && c.width > 2) {
+      const n = makeCanvas(c.width / 2, c.height / 2);
+      const g = n.getContext('2d')!;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(c, 0, 0, n.width, n.height);
+      c = n;
+    }
+    return c;
+  };
+
+  const loadImage = (src: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = src;
+    });
+
+  const toCanvas = (img: HTMLImageElement, max = 1600) => {
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = makeCanvas(img.naturalWidth * s, img.naturalHeight * s);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  };
+
+  const init = async (root: HTMLElement) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const canvas = $<HTMLCanvasElement>('[data-canvas]');
+    const stage = $('[data-stage]');
+    const message = $('[data-message]');
+    const panel = $<HTMLFieldSetElement>('[data-panel]');
+    const list = $('[data-list]');
+    const wallButtons = $('[data-walls]');
+    const fileInput = $<HTMLInputElement>('[data-files]');
+    const fieldEl = (n: string) => $<HTMLInputElement | HTMLSelectElement>(`[data-field="${n}"]`);
+    const assets = JSON.parse(root.dataset.assets!);
+
+    let works: Work[] = [];
+    let selected: Work | null = null;
+    let view: 'photo' | 'front' = 'photo';
+    let wall: WallId = 'back';
+    let nextId = 1;
+    let note = '';
+
+    message.textContent = '読み込んでいます…';
+    let roomImg: HTMLImageElement, furnitureImg: HTMLImageElement, windowImg: HTMLImageElement, plasterImg: HTMLImageElement;
+    let samples: HTMLImageElement[];
+    try {
+      [roomImg, furnitureImg, windowImg, plasterImg] = await Promise.all(
+        [assets.room, assets.furniture, assets.window, assets.plaster].map(loadImage),
+      );
+      samples = await Promise.all(assets.samples.map(loadImage));
+    } catch {
+      message.textContent = '画像を読み込めませんでした。ページを再読み込みしてください。';
+      return;
+    }
+
+    // ---- 作品1点の正面画像（額・マット・写真）。必要な細かさごとに作り置きする
+    const face = (w: Work, need: number) => {
+      const s = sizeOf(w);
+      const res = Math.min(2 ** Math.ceil(Math.log2(Math.max(need, 0.125))), 2000 / Math.max(s.w, s.h));
+      const key = `${w.frame}/${s.pw.toFixed(1)}/${res}`;
+      const hit = w.cache.get(key);
+      if (hit) return hit;
+      if (w.cache.size > 8) w.cache.clear();
+      const c = makeCanvas(s.w * res, s.h * res);
+      const g = c.getContext('2d')!;
+      g.scale(c.width / s.w, c.height / s.h);
+      g.imageSmoothingQuality = 'high';
+      const px = (s.w - s.pw) / 2;
+      const py = (s.h - s.ph) / 2;
+      if (w.frame !== 'none') {
+        g.fillStyle = '#17151a';
+        g.fillRect(0, 0, s.w, s.h);
+        g.fillStyle = '#f4f3f0';
+        g.fillRect(BORDER, BORDER, s.w - BORDER * 2, s.h - BORDER * 2);
+        g.fillStyle = 'rgba(0,0,0,.10)';
+        g.fillRect(BORDER, BORDER, s.w - BORDER * 2, 3);
+        g.fillStyle = '#dedcd7'; // マットの切り口
+        g.fillRect(px - 1.5, py - 1.5, s.pw + 3, s.ph + 3);
+      }
+      g.drawImage(shrink(w.img, s.pw * res), px, py, s.pw, s.ph);
+      w.cache.set(key, c);
+      return c;
+    };
+
+    // ---- 写真の上の位置 ⇔ 壁の上の位置
+    const project = (id: WallId, x: number, h: number, out = 0): [number, number] => {
+      let X: number, Z: number;
+      if (id === 'back') {
+        X = CAM.left + (x / 2500) * (CAM.right - CAM.left);
+        Z = CAM.back - out;
+      } else if (id === 'window') {
+        X = CAM.left + out;
+        Z = CAM.back - (5165 - x);
+      } else {
+        X = CAM.right - out;
+        Z = CAM.back - x;
+      }
+      const s = CAM.f / Z;
+      return [CAM.cx + X * s, CAM.cy + (CAM.eye - h) * s];
+    };
+    const unproject = (px: number, py: number) => {
+      const s0 = CAM.f / CAM.back;
+      const xl = CAM.cx + CAM.left * s0;
+      const xr = CAM.cx + CAM.right * s0;
+      let id: WallId = 'back';
+      let s = s0;
+      let x = ((px - xl) / (xr - xl)) * 2500;
+      if (px < xl) {
+        id = 'window';
+        s = (px - CAM.cx) / CAM.left;
+        x = 5165 - (CAM.back - CAM.f / s);
+      } else if (px > xr) {
+        id = 'right';
+        s = Math.min((px - CAM.cx) / CAM.right, CAM.f / (CAM.back - 2600));
+        x = CAM.back - CAM.f / s;
+      }
+      return { id, x, h: CAM.eye - (py - CAM.cy) / s };
+    };
+    const inPhoto = (id: WallId) => id === 'window' || id === 'back' || id === 'right';
+
+    type Pt = [number, number];
+    // 画面の配置。k = 1単位（写真の1px または 1mm）あたりの画素数
+    const layout = (W: number, H: number, narrow: boolean) => {
+      if (view === 'photo') {
+        const crop = narrow ? { x: 0, y: 105, w: 1510, h: 1132.5 } : { x: 0, y: 0, w: PHOTO.w, h: PHOTO.w * 0.75 };
+        const k = W / crop.w;
+        return { k, at: ([x, y]: Pt): Pt => [(x - crop.x) * k, (y - crop.y) * k], inv: (x: number, y: number): Pt => [x / k + crop.x, y / k + crop.y] };
+      }
+      const ww = wallOf(wall).w;
+      const k = Math.min(W / (ww + 160), H / (HEIGHT + 260));
+      const ox = (W - ww * k) / 2;
+      const oy = (H - (HEIGHT + 180) * k) / 2;
+      return {
+        k,
+        at: ([x, h]: Pt): Pt => [ox + x * k, oy + (HEIGHT - h) * k],
+        inv: (x: number, y: number): Pt => [(x - ox) / k, HEIGHT - (y - oy) / k],
+      };
+    };
+    type Layout = ReturnType<typeof layout>;
+
+    const corners = (w: Work, L: Layout): Pt[] => {
+      const s = sizeOf(w);
+      const out = view === 'photo' ? depthOf(w) : 0;
+      return ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as Pt[]).map(([a, b]) => {
+        const x = w.x + (a * s.w) / 2;
+        const h = w.h + (b * s.h) / 2;
+        return L.at(view === 'photo' ? project(w.wall, Math.max(x, -900), h, out) : [x, h]);
+      });
+    };
+    const depthOf = (w: Work) => (w.frame === 'none' ? 2 : 25);
+
+    const poly = (g: CanvasRenderingContext2D, pts: Pt[]) => {
+      g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
+      g.closePath();
+    };
+
+    const drawInPhoto = (g: CanvasRenderingContext2D, w: Work, L: Layout) => {
+      const s = sizeOf(w);
+      const d = depthOf(w);
+      const [x0, x1, top, bottom] = [w.x - s.w / 2, w.x + s.w / 2, w.h + s.h / 2, w.h - s.h / 2];
+      const P = (x: number, h: number, out: number) => L.at(project(w.wall, x, h, out));
+      const local = Math.abs(P(w.x, top, 0)[1] - P(w.x, bottom, 0)[1]) / s.h; // 画素/mm
+
+      g.save();
+      g.shadowColor = `rgba(40,38,45,${w.frame === 'none' ? 0.28 : 0.38})`;
+      g.shadowBlur = local * (w.frame === 'none' ? 8 : 30);
+      g.shadowOffsetY = local * (w.frame === 'none' ? 4 : 26);
+      g.fillStyle = '#17151a';
+      poly(g, [P(x0, top, 0), P(x1, top, 0), P(x1, bottom, 0), P(x0, bottom, 0)]);
+      g.fill();
+      g.restore();
+
+      if (w.frame !== 'none') {
+        g.fillStyle = '#0d0c0f';
+        if (w.wall !== 'back') {
+          const near = w.wall === 'window' ? x0 : x1;
+          poly(g, [P(near, top, 0), P(near, top, d), P(near, bottom, d), P(near, bottom, 0)]);
+          g.fill();
+        }
+        const edge = bottom > CAM.eye ? bottom : top < CAM.eye ? top : null;
+        if (edge !== null) {
+          poly(g, [P(x0, edge, 0), P(x1, edge, 0), P(x1, edge, d), P(x0, edge, d)]);
+          g.fill();
+        }
+      }
+
+      const f = face(w, local);
+      if (w.wall === 'back') {
+        const a = P(x0, top, d);
+        const b = P(x1, bottom, d);
+        g.drawImage(f, a[0], a[1], b[0] - a[0], b[1] - a[1]);
+        return;
+      }
+      // 横の壁：縦の線は写真でも縦のままなので、1画素幅の縦帯に分けて描けば正しい遠近になる
+      const from = Math.max(0, Math.floor(P(x0, w.h, d)[0]));
+      const to = Math.min(g.canvas.width, Math.ceil(P(x1, w.h, d)[0]));
+      const lateral = w.wall === 'window' ? CAM.left + d : CAM.right - d;
+      const along = (px: number) => {
+        const Z = (lateral * CAM.f) / (L.inv(px, 0)[0] - CAM.cx);
+        return w.wall === 'window' ? 5165 - (CAM.back - Z) : CAM.back - Z;
+      };
+      for (let px = from; px < to; px++) {
+        const a = clamp((along(px) - x0) / s.w, 0, 1);
+        const b = clamp((along(px + 1) - x0) / s.w, 0, 1);
+        if (b - a <= 0) continue;
+        const mid = x0 + ((a + b) / 2) * s.w;
+        const y0 = P(mid, top, d)[1];
+        const y1 = P(mid, bottom, d)[1];
+        // 端の列は、作品がかかっている割合だけ濃くする
+        const full = Math.abs(along(px + 1) - along(px)) / s.w;
+        g.globalAlpha = Math.min(1, (b - a) / full);
+        g.drawImage(f, a * f.width, 0, Math.max((b - a) * f.width, 0.01), f.height, px, y0, 1, y1 - y0);
+      }
+      g.globalAlpha = 1;
+    };
+
+    const drawFront = (g: CanvasRenderingContext2D, L: Layout, guides: boolean) => {
+      const { width: W, height: H } = g.canvas;
+      const def = wallOf(wall);
+      const { k } = L;
+      const [l, t] = L.at([0, HEIGHT]);
+      const [r, b] = L.at([def.w, 0]);
+      g.fillStyle = '#e9e8e6';
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = '#c9c4bc';
+      g.fillRect(0, b, W, H - b);
+      const pattern = g.createPattern(plasterImg, 'repeat')!;
+      const ps = (3000 * k) / plasterImg.naturalWidth;
+      pattern.setTransform(new DOMMatrix([ps, 0, 0, ps, l, t]));
+      g.fillStyle = pattern;
+      g.fillRect(l, t, r - l, b - t);
+      // ライティングレールの光
+      g.save();
+      g.beginPath();
+      g.rect(l, t, r - l, b - t);
+      g.clip();
+      g.fillStyle = 'rgba(60,55,50,.07)';
+      g.fillRect(l, t, r - l, b - t);
+      const lights = Math.max(1, Math.round(def.w / 800));
+      for (let i = 0; i < lights; i++) {
+        const [cx, cy] = L.at([(def.w * (i + 0.5)) / lights, 1700]);
+        const glow = g.createRadialGradient(cx, cy, 0, cx, cy, 950 * k);
+        glow.addColorStop(0, 'rgba(255,253,248,.6)');
+        glow.addColorStop(1, 'rgba(255,253,248,0)');
+        g.fillStyle = glow;
+        g.fillRect(l, t, r - l, b - t);
+      }
+      g.restore();
+      if (def.id === 'window') {
+        const [wx, wy] = L.at([WINDOW.x, WINDOW.top]);
+        g.drawImage(windowImg, wx, wy, WINDOW.w * k, (WINDOW.top - WINDOW.bottom) * k);
+      }
+      if (guides) {
+        const [, gy] = L.at([0, EYE_LINE]);
+        g.save();
+        g.strokeStyle = 'rgba(26,26,26,.3)';
+        g.lineWidth = 1;
+        g.setLineDash([4, 4]);
+        g.beginPath();
+        g.moveTo(l, gy);
+        g.lineTo(r, gy);
+        g.stroke();
+        g.restore();
+      }
+      for (const w of works.filter((w) => w.wall === wall)) {
+        const s = sizeOf(w);
+        const [x, y] = L.at([w.x - s.w / 2, w.h + s.h / 2]);
+        g.save();
+        g.shadowColor = `rgba(40,38,45,${w.frame === 'none' ? 0.25 : 0.35})`;
+        g.shadowBlur = k * (w.frame === 'none' ? 8 : 30);
+        g.shadowOffsetY = k * (w.frame === 'none' ? 4 : 22);
+        g.fillStyle = '#17151a';
+        g.fillRect(x, y, s.w * k, s.h * k);
+        g.restore();
+        g.drawImage(face(w, k), x, y, s.w * k, s.h * k);
+      }
+      if (guides && selected?.wall === wall) drawGaps(g, L, selected);
+    };
+
+    // 選んだ作品の左右のすき間（mm）
+    const drawGaps = (g: CanvasRenderingContext2D, L: Layout, w: Work) => {
+      const s = sizeOf(w);
+      const [a, b] = [w.x - s.w / 2, w.x + s.w / 2];
+      let left = 0;
+      let right = wallOf(w.wall).w;
+      for (const o of works) {
+        if (o === w || o.wall !== w.wall) continue;
+        const os = sizeOf(o);
+        if (Math.abs(o.h - w.h) >= (os.h + s.h) / 2) continue; // 高さが重ならない作品は対象外
+        if (o.x < w.x) left = Math.max(left, o.x + os.w / 2);
+        else right = Math.min(right, o.x - os.w / 2);
+      }
+      const dpr = density();
+      g.save();
+      g.font = `${11 * dpr}px "Noto Sans JP", sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'bottom';
+      g.strokeStyle = g.fillStyle = '#1a1a1a';
+      g.lineWidth = dpr;
+      for (const [p, q] of [[left, a], [b, right]]) {
+        if (q - p < 1) continue;
+        const [x0, y] = L.at([p, w.h]);
+        const [x1] = L.at([q, w.h]);
+        g.beginPath();
+        g.moveTo(x0, y);
+        g.lineTo(x1, y);
+        g.stroke();
+        const text = Math.round(q - p).toLocaleString();
+        if (g.measureText(text).width < x1 - x0 - 4 * dpr) g.fillText(text, (x0 + x1) / 2, y - 3 * dpr);
+      }
+      g.restore();
+    };
+
+    const paint = (g: CanvasRenderingContext2D, L: Layout, guides: boolean) => {
+      g.imageSmoothingQuality = 'high';
+      g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+      if (view === 'photo') {
+        const [x, y] = L.at([0, 0]);
+        g.drawImage(roomImg, x, y, PHOTO.w * L.k, PHOTO.h * L.k);
+        // 遠くの作品から順に描く
+        const near = (w: Work) => (w.wall === 'back' ? 0 : w.wall === 'window' ? 5165 - w.x : w.x);
+        works.filter((w) => inPhoto(w.wall)).sort((a, b) => near(a) - near(b)).forEach((w) => drawInPhoto(g, w, L));
+        const [fx, fy] = L.at([FURNITURE.x, FURNITURE.y]);
+        g.drawImage(furnitureImg, fx, fy, FURNITURE.w * L.k, FURNITURE.h * L.k);
+      } else {
+        drawFront(g, L, guides);
+      }
+      if (guides && selected && (view === 'photo' ? inPhoto(selected.wall) : selected.wall === wall)) {
+        const dpr = density();
+        // 額縁と見間違えないよう、作品の少し外側に細い線で示す
+        const gap = 5 * dpr;
+        const [a, b, c, d] = corners(selected, L);
+        poly(g, [[a[0] - gap, a[1] - gap], [b[0] + gap, b[1] - gap], [c[0] + gap, c[1] + gap], [d[0] - gap, d[1] + gap]]);
+        g.strokeStyle = '#1a1a1a';
+        g.lineWidth = dpr;
+        g.stroke();
+      }
+    };
+
+    let current: Layout;
+    let queued = false;
+    const render = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const width = stage.clientWidth;
+        if (!width) return;
+        // 幅の広い壁は、スマートフォンでは横にスクロールして見る
+        const css = view === 'front' && wall === 'window' ? Math.max(width, 720) : width;
+        const ratio = view === 'photo' ? 0.75 : Math.min(width < 640 ? 1.1 : 0.75, (HEIGHT + 260) / (wallOf(wall).w + 160));
+        const dpr = density();
+        const W = Math.round(css * dpr);
+        const H = Math.round(css * ratio * dpr);
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+          canvas.style.width = `${css}px`;
+          canvas.style.height = `${css * ratio}px`;
+          canvas.style.aspectRatio = 'auto';
+        }
+        current = layout(W, H, width < 640);
+        paint(canvas.getContext('2d')!, current, true);
+      });
+    };
+
+    // ---- 位置の調整
+    const keepInside = (w: Work) => {
+      const s = sizeOf(w);
+      w.x = clamp(w.x, s.w / 2, wallOf(w.wall).w - s.w / 2);
+      w.h = clamp(w.h, s.h / 2, HEIGHT - s.h / 2);
+    };
+    const inHang = (w: Work) => w.x <= wallOf(w.wall).hang;
+    const spaceOut = (id: WallId) => {
+      const items = works.filter((w) => w.wall === id && inHang(w)).sort((a, b) => a.x - b.x);
+      const total = items.reduce((n, w) => n + sizeOf(w).w, 0);
+      const gap = (wallOf(id).hang - total) / (items.length + 1);
+      if (gap < 0) return false;
+      let x = gap;
+      for (const w of items) {
+        const s = sizeOf(w);
+        w.x = x + s.w / 2;
+        x += s.w + gap;
+      }
+      return true;
+    };
+    const findSpot = (w: Work, id: WallId) => {
+      const s = sizeOf(w);
+      const others = works.filter((o) => o !== w && o.wall === id);
+      const margin = 80;
+      // 窓のある壁は、写真に写る窓側から埋める
+      const xs: number[] = [];
+      for (let x = margin + s.w / 2; x <= wallOf(id).hang - margin - s.w / 2; x += 20) xs.push(x);
+      if (id === 'window') xs.reverse();
+      return xs.find((x) => others.every((o) => Math.abs(o.x - x) >= (sizeOf(o).w + s.w) / 2 + margin));
+    };
+    const place = (items: Work[]) => {
+      const first: WallId = view === 'front' ? wall : 'back';
+      const order = [...new Set<WallId>([first, 'back', 'window', 'right', 'entrance', 'pillarLeft'])];
+      const empty = order.filter((id) => !works.some((w) => w.wall === id));
+      for (const w of items) {
+        const spot = order.map((id) => ({ id, x: findSpot(w, id) })).find((c) => c.x !== undefined);
+        w.wall = spot?.id ?? first;
+        w.x = spot?.x ?? wallOf(first).hang / 2;
+        w.h = EYE_LINE;
+        keepInside(w);
+        works.push(w);
+      }
+      empty.forEach(spaceOut);
+    };
+    const create = (img: HTMLCanvasElement, name: string, sample: boolean, paper = 'A4'): Work => ({
+      id: nextId++, img, name, sample, frame: '14x17', paper, long: 300, wall: 'back', x: 0, h: EYE_LINE, cache: new Map(),
+    });
+
+    // ---- 操作欄
+    const targetWall = () => (view === 'front' ? wall : (selected?.wall ?? 'back'));
+    const syncPanel = () => {
+      panel.hidden = !selected;
+      if (!selected) return;
+      const s = sizeOf(selected);
+      const values: Record<string, string> = {
+        frame: selected.frame, paper: selected.paper, wall: selected.wall,
+        long: String(Math.round(Math.max(s.pw, s.ph))),
+        left: String(Math.round(selected.x - s.w / 2)),
+        h: String(Math.round(selected.h)),
+      };
+      for (const [n, v] of Object.entries(values)) {
+        const el = fieldEl(n);
+        if (document.activeElement !== el || el instanceof HTMLSelectElement) el.value = v;
+      }
+      (fieldEl('long') as HTMLInputElement).disabled = selected.paper !== 'free';
+      const mm = (a: number, b: number) => `${Math.round(a)} × ${Math.round(b)}mm`;
+      $('[data-size]').textContent =
+        `写真 ${mm(s.pw, s.ph)}` +
+        (selected.frame === 'none' ? '' : `／額の外寸 約${mm(s.w, s.h)}`) +
+        (s.limited ? '（額に収まる大きさに縮めています）' : '');
+    };
+    const syncList = () => {
+      list.replaceChildren(
+        ...works.map((w, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'h-14 w-14 border border-line p-1 cursor-pointer aria-pressed:border-ink aria-pressed:border-2';
+          b.setAttribute('aria-pressed', String(w === selected));
+          b.setAttribute('aria-label', `作品${i + 1}（${wallOf(w.wall).name}）を選ぶ`);
+          const c = shrink(w.img, 96);
+          const thumb = makeCanvas(c.width, c.height);
+          thumb.getContext('2d')!.drawImage(c, 0, 0);
+          thumb.className = 'h-full w-full object-contain';
+          b.append(thumb);
+          b.addEventListener('click', () => {
+            select(w);
+            if (view === 'front' && wall !== w.wall) setWall(w.wall);
+            list.querySelectorAll('button')[works.indexOf(w)]?.focus();
+          });
+          return b;
+        }),
+      );
+    };
+    const syncMessage = () => {
+      const hidden = works.filter((w) => {
+        if (!inPhoto(w.wall)) return true;
+        return project(w.wall, w.x, w.h)[0] < 0 && w.wall === 'window';
+      }).length;
+      const base =
+        view === 'front'
+          ? `${wallOf(wall).name}：幅 ${wallOf(wall).w.toLocaleString()}mm × 高さ 2,600mm。点線は高さ 1,450mm です。`
+          : hidden
+            ? `この写真に写らない場所に ${hidden}点 あります。「正面で見る」で確認できます。`
+            : '作品をドラッグすると、壁の上を動かせます。';
+      message.textContent = note || base;
+      note = '';
+    };
+    const syncButtons = () => {
+      root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+      wallButtons.hidden = view !== 'front';
+      wallButtons.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wall === wall)));
+      const any = works.some((w) => w.wall === targetWall());
+      $<HTMLButtonElement>('[data-action="space"]').disabled = !any;
+      $<HTMLButtonElement>('[data-action="level"]').disabled = !any;
+    };
+    const update = () => {
+      syncPanel();
+      syncButtons();
+      syncMessage();
+      render();
+    };
+    const select = (w: Work | null) => {
+      selected = w;
+      syncList();
+      update();
+    };
+    const setWall = (id: WallId) => {
+      wall = id;
+      if (selected && selected.wall !== id) selected = null;
+      syncList();
+      update();
+    };
+
+    for (const w of WALLS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.wall = w.id;
+      b.className = 'py-2 text-sm text-muted border-b border-transparent cursor-pointer aria-pressed:text-ink aria-pressed:border-ink';
+      b.textContent = w.name;
+      b.addEventListener('click', () => setWall(w.id));
+      wallButtons.append(b);
+      fieldEl('wall').append(new Option(w.name, w.id));
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+      b.addEventListener('click', () => {
+        view = b.dataset.view as typeof view;
+        if (view === 'front' && selected) wall = selected.wall;
+        update();
+      }),
+    );
+
+    // 入力途中の値で動かさないよう、確定（change）したときに反映する
+    panel.addEventListener('change', (e) => {
+      const el = e.target as HTMLInputElement;
+      const w = selected;
+      if (!w) return;
+      const n = Number(el.value);
+      const valid = el.value !== '' && Number.isFinite(n);
+      switch (el.dataset.field) {
+        case 'frame': w.frame = el.value as Frame; break;
+        case 'paper':
+          if (el.value === 'free') {
+            const s = sizeOf(w);
+            w.long = Math.round(Math.max(s.pw, s.ph));
+          }
+          w.paper = el.value;
+          break;
+        case 'long': if (valid) w.long = clamp(n, 50, 2000); break;
+        case 'wall':
+          w.wall = el.value as WallId;
+          w.x = findSpot(w, w.wall) ?? wallOf(w.wall).hang / 2;
+          wall = w.wall;
+          syncList();
+          break;
+        case 'left': if (valid) w.x = n + sizeOf(w).w / 2; break;
+        case 'h': if (valid) w.h = n; break;
+      }
+      keepInside(w);
+      update();
+      // 範囲外の数字を入れたときも、実際の値に戻して見せる
+      const s = sizeOf(w);
+      if (el.dataset.field === 'left') el.value = String(Math.round(w.x - s.w / 2));
+      if (el.dataset.field === 'h') el.value = String(Math.round(w.h));
+      if (el.dataset.field === 'long') el.value = String(Math.round(Math.max(s.pw, s.ph)));
+    });
+
+    const remove = (w: Work) => {
+      works = works.filter((o) => o !== w);
+      select(null);
+    };
+    const actions: Record<string, () => void> = {
+      space: () => {
+        if (!spaceOut(targetWall())) note = 'この壁には入りきりません。作品を減らすか、小さくしてください。';
+        update();
+      },
+      level: () => {
+        works.filter((w) => w.wall === targetWall()).forEach((w) => {
+          w.h = EYE_LINE;
+          keepInside(w);
+        });
+        update();
+      },
+      copy: () => {
+        if (!selected) return;
+        const w: Work = { ...selected, id: nextId++, cache: new Map() };
+        const x = findSpot(w, w.wall);
+        w.x = x ?? w.x + 60;
+        keepInside(w);
+        works.push(w);
+        select(w);
+      },
+      remove: () => selected && remove(selected),
+      save: () => {
+        const W = 2000;
+        const H = Math.round((W * canvas.height) / canvas.width);
+        const big = makeCanvas(W * 2, H * 2);
+        paint(big.getContext('2d')!, layout(W * 2, H * 2, false), false);
+        const c = shrink(big, W);
+        c.toBlob((blob) => {
+          if (!blob) {
+            message.textContent = '画像を保存できませんでした。';
+            return;
+          }
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'opoto-exhibition.jpg';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }, 'image/jpeg', 0.92);
+      },
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.action!]()));
+
+    // ---- 写真の追加
+    const addFiles = async (files: File[]) => {
+      if (!files.length) return;
+      message.textContent = '読み込んでいます…';
+      const added: Work[] = [];
+      let failed = 0;
+      for (const f of files) {
+        const src = URL.createObjectURL(f);
+        try {
+          added.push(create(toCanvas(await loadImage(src)), f.name, false));
+        } catch {
+          failed++;
+        }
+        URL.revokeObjectURL(src);
+      }
+      if (added.length) {
+        works = works.filter((w) => !w.sample);
+        place(added);
+        selected = null;
+      }
+      if (failed) note = `${failed}点の画像を読み込めませんでした。JPEG または PNG でお試しください。`;
+      syncList();
+      update();
+    };
+    fileInput.addEventListener('change', async () => {
+      const files = [...(fileInput.files ?? [])];
+      fileInput.value = '';
+      await addFiles(files);
+    });
+    stage.addEventListener('dragover', (e) => e.preventDefault());
+    stage.addEventListener('drop', (e) => {
+      e.preventDefault();
+      addFiles([...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name)));
+    });
+
+    // ---- ドラッグ
+    const pointer = (cx: number, cy: number): Pt => {
+      const r = canvas.getBoundingClientRect();
+      return [((cx - r.left) * canvas.width) / r.width, ((cy - r.top) * canvas.height) / r.height];
+    };
+    const hitTest = ([x, y]: Pt, slack: number) => {
+      if (!current) return null;
+      let best: Work | null = null;
+      let bestD = Infinity;
+      for (const w of works) {
+        if (view === 'photo' ? !inPhoto(w.wall) : w.wall !== wall) continue;
+        const c = corners(w, current);
+        const xs = c.map((p) => p[0]);
+        const ys = c.map((p) => p[1]);
+        const dx = Math.max(Math.min(...xs) - x, 0, x - Math.max(...xs));
+        const dy = Math.max(Math.min(...ys) - y, 0, y - Math.max(...ys));
+        const d = Math.hypot(dx, dy);
+        if (d <= slack && d <= bestD) {
+          best = w;
+          bestD = d;
+        }
+      }
+      return best;
+    };
+    const slackOf = (touch: boolean) => (touch ? 14 : 3) * (density());
+    const locate = (p: Pt) => {
+      const [x, y] = current.inv(...p);
+      return view === 'photo' ? unproject(x, y) : { id: wall, x, h: y };
+    };
+
+    let drag: { w: Work; dx: number; dh: number; start: Pt; moved: boolean } | null = null;
+    // 作品に触れたときだけスクロールを止める。余白なら普段どおりスクロールできる
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (e.touches.length === 1 && hitTest(pointer(t.clientX, t.clientY), slackOf(true))) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      const p = pointer(e.clientX, e.clientY);
+      const w = hitTest(p, slackOf(e.pointerType !== 'mouse'));
+      if (w !== selected) select(w);
+      if (!w) return;
+      const at = locate(p);
+      drag = { w, dx: at.id === w.wall ? w.x - at.x : 0, dh: at.id === w.wall ? w.h - at.h : 0, start: p, moved: false };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      const p = pointer(e.clientX, e.clientY);
+      if (!drag) {
+        if (e.pointerType === 'mouse') canvas.style.cursor = hitTest(p, slackOf(false)) ? 'grab' : '';
+        return;
+      }
+      const dpr = density();
+      if (!drag.moved && Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) < 4 * dpr) return;
+      drag.moved = true;
+      canvas.style.cursor = 'grabbing';
+      const at = locate(p);
+      const { w } = drag;
+      if (at.id !== w.wall) {
+        w.wall = at.id;
+        drag.dx = 0;
+      }
+      w.x = Math.round((at.x + drag.dx) / 5) * 5;
+      w.h = Math.round((at.h + drag.dh) / 5) * 5;
+      const snap = [EYE_LINE, ...works.filter((o) => o !== w && o.wall === w.wall).map((o) => o.h)].find((h) => Math.abs(h - w.h) <= 20);
+      if (snap !== undefined) w.h = snap;
+      keepInside(w);
+      update();
+    });
+    const endDrag = () => {
+      if (drag?.moved) syncList();
+      drag = null;
+      canvas.style.cursor = '';
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    canvas.addEventListener('keydown', (e) => {
+      if (!selected) return;
+      const step = e.shiftKey ? 100 : 10;
+      const move: Record<string, Pt> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+      if (move[e.key]) {
+        e.preventDefault();
+        selected.x += move[e.key][0];
+        selected.h += move[e.key][1];
+        keepInside(selected);
+        update();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        remove(selected);
+      } else if (e.key === 'Escape') select(null);
+    });
+
+    // ---- はじめはOPOTOの作品を掛けておく（写真を選ぶと入れ替わる）
+    const [s1, s2, s3, s4] = samples.map((i) => create(toCanvas(i), 'sample', true, '2L'));
+    place([s1, s2, s4]);
+    s3.wall = 'window';
+    s3.x = 2400;
+    works.push(s3);
+    syncList();
+    update();
+    new ResizeObserver(render).observe(stage);
+  };
+
+  const root = document.getElementById('simulator');
+  if (root) {
+    // 近くまでスクロールされてから画像を読み込む
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      init(root);
+    }, { rootMargin: '600px' });
+    io.observe(root);
+  }
+</script>
