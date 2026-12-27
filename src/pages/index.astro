@@ -10,6 +10,11 @@ import heroPc4 from '../assets/photos/hero/hero-pc-4.jpg';
 import heroPc5 from '../assets/photos/hero/hero-pc-5.jpg';
 import heroSp1 from '../assets/photos/hero/hero-sp-1.jpg';
 import heroSp2 from '../assets/photos/hero/hero-sp-2.jpg';
+// いまの本番サイトのTOPのスライド（4枚）。リニューアルのスライドにも入れる（2026-12-27 本人の希望）
+import slide1 from '../assets/photos/slide-1.jpg';
+import slide2 from '../assets/photos/slide-2.jpg';
+import slide3 from '../assets/photos/slide-3.jpg';
+import slide4 from '../assets/photos/slide-4.jpg';
 import studioHero from '../assets/photos/studio-hero.jpg';
 import workCraft from '../assets/photos/service_work/034.jpg';
 import galleryHero from '../assets/photos/gallery-hero.jpg';
@@ -84,8 +89,15 @@ const services = [
 
 // ヒーロー写真。横長の画面（PC・横向きタブレット）は16:9、縦長の画面（スマホ・縦向きタブレット）は9:16。
 // 1枚目は両方に共通の枠で、画面の向きに合う方だけを読み込む。2枚目以降はそれぞれの組で切り替える。
-const heroLand = [heroPc2, heroPc3, heroPc4, heroPc5];
-const heroPort = [heroSp2];
+const heroLand = [heroPc2, heroPc3, heroPc4, heroPc5, slide1, slide4, slide2, slide3];
+// スマホ（縦長）では横長の写真の一部しか映らないので、写したいものが入る位置を1枚ずつ決める（pos = 横の位置）
+const heroPort = [
+  { src: heroSp2, pos: '50%' },
+  { src: slide1, pos: '45%' },
+  { src: slide4, pos: '50%' },
+  { src: slide2, pos: '15%' },
+  { src: slide3, pos: '67%' },
+];
 const heroFirstPort = await getImage({ src: heroSp1, width: 1080, quality: 82 });
 const slideClass = 'pp-slide absolute inset-0 h-full w-full object-cover transition-opacity duration-[3000ms] opacity-0';
 
@@ -116,7 +128,7 @@ const arrow = 'transition-transform group-hover:translate-x-1';
       {heroLand.map((src) => <Image src={src} alt="" width={2000} quality={82} loading="lazy" class={slideClass} />)}
     </div>
     <div class="hero-port">
-      {heroPort.map((src) => <Image src={src} alt="" width={1080} quality={82} loading="lazy" class={slideClass} />)}
+      {heroPort.map((s) => <Image src={s.src} alt="" width={1080} quality={82} loading="lazy" class={slideClass} style={`object-position:${s.pos} 50%`} />)}
     </div>
     <!-- 写真の明るさはそのまま。影は文字が重なる下端と、メニューがある上端の細い帯だけ -->
     <div class="absolute inset-x-0 bottom-0 h-44 md:h-52 bg-gradient-to-t from-[#1f1c18]/50 to-transparent"></div>

@@ -1,0 +1,435 @@
+{
+ "title": "海のかけら",
+ "author": "Rui Arita",
+ "comment": "",
+ "date": "2026-12-25",
+ "draft": false,
+ "settings": {
+  "format": "a6",
+  "template": "std",
+  "toji": 15,
+  "tojiGap": 0,
+  "margin": 8,
+  "height": 103.5,
+  "stitch": "yotsume",
+  "thread": "kuro"
+ },
+ "photos": [
+  {
+   "src": "/zines/umi-no-kakera/01.webp",
+   "w": 3497,
+   "h": 2481
+  },
+  {
+   "src": "/zines/umi-no-kakera/02.webp",
+   "w": 6056,
+   "h": 4037
+  },
+  {
+   "src": "/zines/umi-no-kakera/03.webp",
+   "w": 5152,
+   "h": 7728
+  },
+  {
+   "src": "/zines/umi-no-kakera/04.webp",
+   "w": 7728,
+   "h": 5152
+  },
+  {
+   "src": "/zines/umi-no-kakera/05.webp",
+   "w": 7728,
+   "h": 5152
+  },
+  {
+   "src": "/zines/umi-no-kakera/06.webp",
+   "w": 1776,
+   "h": 1184
+  },
+  {
+   "src": "/zines/umi-no-kakera/07.webp",
+   "w": 3840,
+   "h": 2560
+  },
+  {
+   "src": "/zines/umi-no-kakera/08.webp",
+   "w": 2370,
+   "h": 3160
+  },
+  {
+   "src": "/zines/umi-no-kakera/09.webp",
+   "w": 7728,
+   "h": 5152
+  },
+  {
+   "src": "/zines/umi-no-kakera/10.webp",
+   "w": 6191,
+   "h": 4127
+  },
+  {
+   "src": "/zines/umi-no-kakera/11.webp",
+   "w": 3840,
+   "h": 2560
+  },
+  {
+   "src": "/zines/umi-no-kakera/12.webp",
+   "w": 3651,
+   "h": 2434
+  },
+  {
+   "src": "/zines/umi-no-kakera/13.webp",
+   "w": 1776,
+   "h": 1184
+  },
+  {
+   "src": "/zines/umi-no-kakera/14.webp",
+   "w": 1184,
+   "h": 1776
+  },
+  {
+   "src": "/zines/umi-no-kakera/15.webp",
+   "w": 2560,
+   "h": 3840
+  },
+  {
+   "src": "/zines/umi-no-kakera/16.webp",
+   "w": 3840,
+   "h": 2560
+  },
+  {
+   "src": "/zines/umi-no-kakera/17.webp",
+   "w": 3840,
+   "h": 2560
+  },
+  {
+   "src": "/zines/umi-no-kakera/18.webp",
+   "w": 2560,
+   "h": 3840
+  },
+  {
+   "src": "/zines/umi-no-kakera/19.webp",
+   "w": 1776,
+   "h": 1184
+  },
+  {
+   "src": "/zines/umi-no-kakera/20.webp",
+   "w": 1184,
+   "h": 1776
+  },
+  {
+   "src": "/zines/umi-no-kakera/21.webp",
+   "w": 1682,
+   "h": 1121
+  },
+  {
+   "src": "/zines/umi-no-kakera/22.webp",
+   "w": 3497,
+   "h": 2481
+  }
+ ],
+ "cover": {
+  "layout": "CV:FF",
+  "photos": [
+   {
+    "ref": 0,
+    "zoom": 1,
+    "fx": 0,
+    "fy": 0,
+    "fs": 1,
+    "fh": 1,
+    "py": 0,
+    "fw": 1,
+    "px": 0
+   },
+   {
+    "ref": 1,
+    "zoom": 1.28,
+    "fx": 0.6335360351925327,
+    "fy": -0.9473681322433369,
+    "fs": 1,
+    "fh": 1,
+    "py": 0,
+    "fw": 1,
+    "px": 0
+   }
+  ]
+ },
+ "spreads": [
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 2,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 3,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "B",
+   "photos": [
+    {
+     "ref": 4,
+     "zoom": 1,
+     "fx": 0,
+     "fy": -0.4822362359680503,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1.51614057055749,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 5,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.896794871794872,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 6,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.91474358974359,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 7,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 8,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.793589743589744,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 9,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.748717948717949,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 10,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "C",
+   "photos": [
+    {
+     "ref": 11,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 12,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 13,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.833974358974359,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0.166666666666667
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 14,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 15,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 16,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.896794871794872,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 17,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.91025641025641,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": -0.0769230769230769
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 18,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.699358974358974,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 19,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.901282051282051,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0.487179487179487
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    {
+     "ref": 20,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    {
+     "ref": 21,
+     "zoom": 1.04,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1.08649536337269,
+     "px": 0
+    }
+   ]
+  }
+ ]
+}

@@ -38,31 +38,23 @@ const cases = [
   },
 ];
 
-// 法人：月額プラン（3ヶ月以上の継続が条件の割引価格なので、単発より割安でよい）
-const companyMonthly = [
-  { name: '月額ライト', price: '¥22,000 / 月', time: '月1回・1時間' },
-  { name: '月額スタンダード', price: '¥54,000 / 月', time: '月1回・3時間', deliver: '写真＋SNS素材', featured: true },
-  { name: '月額プラス', price: '¥99,000 / 月', time: '月2回・計6時間ほど', deliver: '写真＋短尺動画' },
-];
-// 時間で申し込むプランは、カット数を書かない（撮るもの・場面で枚数が大きく変わるため。2026-12-23 本人決定）。
+// 法人・個人事業主は分けず、ビジネス向けの料金表を1つにする（個人事業主の料金をもとに、1時間 ¥22,000 を基準。2026-12-23 本人決定）。
+// 時間で申し込むプランは、カット数を書かない（撮るもの・場面で枚数が大きく変わるため）。
 // 1時間あたりの目安（20〜40カット）は、一覧の下の補足（cutNote）と「納品」の条件にだけ書く。
-// 時間の刻みは 1時間／3時間／3時間を超える分（1時間ごとに加算）。
-// 法人：単発撮影（同じ時間の個人向け料金＝撮影ページ以上にする）
-const companySpot = [
-  { name: '1時間撮影', price: '¥25,000', time: '1時間' },
-  { name: '3時間撮影', price: '¥60,000', time: '3時間' },
-  { name: '3時間を超える撮影', price: '+¥15,000 / 1時間', time: '3時間を超える分', note: '3時間撮影の料金に、1時間ごとに加算します（例：6時間で ¥105,000）。' },
-  { name: '社員プロフィール', price: '¥33,000', deliver: '10名まで・1人2カット', note: '追加1名 ¥3,300' },
-  { name: '商品撮影（白背景）', price: '¥28,000', deliver: '10点', note: '追加1点 ¥2,500' },
+// 時間の刻みは 1時間／3時間／3時間を超える分（1時間ごとに加算）。3時間は1時間の2.5倍。
+const spotPlans = [
+  { name: '1時間撮影', price: '¥22,000', time: '1時間', note: '店内・SNS素材など、撮りたいものに合わせて。' },
+  { name: '3時間撮影', price: '¥55,000', time: '3時間', note: 'プロフィール・商品・店内を、まとめて撮れます。', featured: true },
+  { name: '3時間を超える撮影', price: '+¥15,000 / 1時間', time: '3時間を超える分', note: '3時間撮影の料金に、1時間ごとに加算します（例：6時間で ¥100,000）。' },
+  { name: 'プロフィール撮影', price: '¥19,800', time: '45分', deliver: '1名・補正込み10カット' },
+  { name: 'スタッフのプロフィール', price: '¥33,000', deliver: '10名まで・1人2カット', note: '追加1名 ¥3,300' },
+  { name: '商品撮影', price: '¥14,000', deliver: '5点', note: '追加1点 ¥2,500' },
 ];
-// 個人事業主
-const soloPlans = [
-  { name: '1時間撮影', price: '¥20,000', time: '1時間', note: '店内・SNS素材など、撮りたいものに合わせて。' },
-  { name: '3時間撮影', price: '¥49,500', time: '3時間', note: 'プロフィール・商品・店内を、まとめて撮れます。', featured: true },
-  { name: '3時間を超える撮影', price: '+¥12,000 / 1時間', time: '3時間を超える分', note: '3時間撮影の料金に、1時間ごとに加算します（例：5時間で ¥73,500）。' },
-  { name: 'プロフィール撮影', price: '¥19,800', time: '45分', deliver: '補正込み10カット' },
-  { name: '商品撮影', price: '¥14,000', deliver: '5点', note: '追加1点 ¥2,200' },
-  { name: 'ミニ月額', price: '¥18,000 / 月', time: '月1回・1時間', note: '最低3ヶ月から' },
+// 月額プラン（3ヶ月以上の継続が条件の割引価格なので、同じ時間の単発より割安）
+const monthlyPlans = [
+  { name: '月額ライト', price: '¥20,000 / 月', time: '月1回・1時間' },
+  { name: '月額スタンダード', price: '¥49,500 / 月', time: '月1回・3時間', deliver: '写真＋SNS素材', featured: true },
+  { name: '月額プラス', price: '¥88,000 / 月', time: '月2回・計6時間ほど', deliver: '写真＋短尺動画' },
 ];
 
 const cutNote = '時間で申し込むプランの納品枚数は、撮るものや場面によって変わります。目安は、1時間あたり20〜40カットです。';
@@ -77,7 +69,7 @@ const monthlyNotes = [
 const conditions = [
   { title: '使用範囲', text: 'Webサイト・SNSでのご使用が基本です。印刷物でのご使用は+20%、広告でのご使用は+50%となります。' },
   { title: '著作権', text: '写真の著作権は撮影者に帰属します。お客様は、使用範囲内で自由にお使いいただけます。' },
-  { title: 'お支払い', text: '法人のお客様は請求書払い（月末締め・翌月末払い）です。個人事業主のお客様は、撮影日程の確定時に店頭または銀行振込でお支払いください（内金対応可）。' },
+  { title: 'お支払い', text: '撮影日程の確定時に、店頭または銀行振込でお支払いください（内金対応可）。会社などで請求書払い（月末締め・翌月末払い）をご希望の場合も対応します。' },
   { title: '納品', text: '時間で申し込むプランは、撮影したものから使える写真を選び、明るさ・色味・トリミングを整えて、すべてお渡しします。枚数は撮るものや場面によって変わります（目安：1時間で20〜40カット）。' /* 補正の扱いは保留中（2026-12-23） */ },
   { title: '出張料', text: '鳥取市内への出張料は、各プランの料金に含まれます。市外へは、距離に応じて加算します。' },
   { title: '納期', text: '撮影データは約2週間でお渡しします。' },
@@ -120,8 +112,8 @@ const shigotobito = (await getCollection('contents', ({ data }) => !data.draft &
         お店や会社の「いま」を、継続して写真に残し、Webサイト・SNS・印刷物に使える形でお届けします。月に一度の定期撮影から、プロフィール・商品・店内の単発撮影まで、目的と頻度に合わせてお選びいただけます。
       </p>
       <div class="reveal flex flex-wrap gap-3 mt-8">
-        <a href="#company" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">法人のプラン</a>
-        <a href="#solo" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">個人事業主のプラン</a>
+        <a href="#plans" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">料金・プラン</a>
+        <a href="#monthly" class="inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors">月額プラン</a>
       </div>
     </div>
     <div class="md:col-span-5 md:col-start-8">
@@ -173,31 +165,21 @@ const shigotobito = (await getCollection('contents', ({ data }) => !data.draft &
     </a>
   </section>
 
-  <!-- 法人（灰白） -->
-  <section id="company" class="bg-surface py-20 md:py-28 scroll-mt-20">
+  <!-- 料金・プラン（灰白）：法人・個人事業主で分けない -->
+  <section id="plans" class="bg-surface py-20 md:py-28 scroll-mt-20">
     <div class="max-w-5xl mx-auto px-6 md:px-10">
-      <SectionHead en="For Company" ja="法人のお客様" />
-      <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">採用・広報・店舗の発信など、写真が継続して必要な会社に向けた月額プランと、単発の撮影をご用意しています。</p>
+      <SectionHead en="Plans" ja="料金・プラン" />
+      <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">撮りたいものと時間に合わせて選べる単発の撮影と、写真が継続して必要な方に向けた月額プランをご用意しています。</p>
 
-      <h3 class="reveal mt-12 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Monthly　月額プラン</h3>
-      <PlanList plans={companyMonthly} suffix="（法人）" category="business" />
+      <h3 class="reveal mt-12 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Single　単発撮影</h3>
+      <PlanList plans={spotPlans} suffix="（ビジネス）" category="business" />
+      <p class="mt-5 text-xs text-muted leading-relaxed">※{cutNote}</p>
+
+      <h3 id="monthly" class="reveal mt-14 font-heading-en text-xs tracking-[0.25em] text-muted mb-4 scroll-mt-20">Monthly　月額プラン</h3>
+      <PlanList plans={monthlyPlans} suffix="（ビジネス）" category="business" />
       <ul class="mt-5 space-y-1 text-xs text-muted leading-relaxed">
         {monthlyNotes.map((n) => <li>※{n}</li>)}
       </ul>
-
-      <h3 class="reveal mt-14 font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Single　単発撮影</h3>
-      <PlanList plans={companySpot} suffix="（法人）" category="business" />
-      <p class="mt-5 text-xs text-muted leading-relaxed">※{cutNote}</p>
-    </div>
-  </section>
-
-  <!-- 個人事業主 -->
-  <section id="solo" class="max-w-5xl mx-auto px-6 md:px-10 py-20 md:py-28 scroll-mt-20">
-    <SectionHead en="For Small Business" ja="個人事業主のお客様" />
-    <p class="reveal mt-5 text-[13px] leading-[2] text-ink/75">お店のはじまりや、SNS・Webサイトの見直しに。撮りたいものに合わせて時間で選べるプランと、プロフィール・商品の単品プランがあります。</p>
-    <div class="mt-10">
-      <PlanList plans={soloPlans} suffix="（個人事業主）" category="business" />
-      <p class="mt-5 text-xs text-muted leading-relaxed">※{cutNote}</p>
     </div>
   </section>
 
