@@ -98,7 +98,12 @@ const heroPort = [
   { src: slide2, pos: '15%' },
   { src: slide3, pos: '67%' },
 ];
-const heroFirstPort = await getImage({ src: heroSp1, width: 1080, quality: 82 });
+// 画質：Retinaの画面でも粗くならないよう、元の写真の大きさまで使う（2026-12-27）。
+// 横長の画面は、画面の幅に合わせて 1280／1920／2560px（元の写真がそれより小さければ元の大きさ）から選ばせる。
+// 縦長の画面は、横長の写真の一部を縦いっぱいに引き伸ばすので、元の大きさのまま送る。
+const HERO_Q = 88;
+const landWidths = (img: { width: number }) => [...new Set([1280, 1920, 2560].filter((w) => w < img.width).concat(img.width))];
+const heroFirstPort = await getImage({ src: heroSp1, width: heroSp1.width, quality: HERO_Q });
 const slideClass = 'pp-slide absolute inset-0 h-full w-full object-cover transition-opacity duration-[3000ms] opacity-0';
 
 const label = 'flex items-center gap-2 font-heading-en text-xs tracking-[0.25em]';
@@ -117,18 +122,19 @@ const arrow = 'transition-transform group-hover:translate-x-1';
       <Image
         src={heroPc1}
         alt=""
-        width={2000}
-        quality={82}
+        widths={landWidths(heroPc1)}
+        sizes="100vw"
+        quality={HERO_Q}
         loading="eager"
         fetchpriority="high"
         class="pp-slide pp-first absolute inset-0 h-full w-full object-cover transition-opacity duration-[3000ms] opacity-100"
       />
     </picture>
     <div class="hero-land">
-      {heroLand.map((src) => <Image src={src} alt="" width={2000} quality={82} loading="lazy" class={slideClass} />)}
+      {heroLand.map((src) => <Image src={src} alt="" widths={landWidths(src)} sizes="100vw" quality={HERO_Q} loading="lazy" class={slideClass} />)}
     </div>
     <div class="hero-port">
-      {heroPort.map((s) => <Image src={s.src} alt="" width={1080} quality={82} loading="lazy" class={slideClass} style={`object-position:${s.pos} 50%`} />)}
+      {heroPort.map((s) => <Image src={s.src} alt="" width={s.src.width} quality={HERO_Q} loading="lazy" class={slideClass} style={`object-position:${s.pos} 50%`} />)}
     </div>
     <!-- 写真の明るさはそのまま。影は文字が重なる下端と、メニューがある上端の細い帯だけ -->
     <div class="absolute inset-x-0 bottom-0 h-44 md:h-52 bg-gradient-to-t from-[#1f1c18]/50 to-transparent"></div>
