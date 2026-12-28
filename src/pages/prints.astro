@@ -1,5 +1,5 @@
 ---
-// 【公開前・確認用】かたちに残す（プリント・額装・和綴じアルバム）。
+// 【公開前・確認用】かたちに残す（プリント・額装・手製アルバム・写真集）。
 // 紹介文・紙の説明は下書き。
 // 写真は既存の仮のもの。公開まで .git/info/exclude で除外中。公開時は src/data/launch.ts の printsLive を true にする。
 import Layout from '../layouts/Layout.astro';
@@ -32,9 +32,11 @@ const lineup = [
     specs: ['A4サイズ（プリント込み）', 'お渡しまで約1ヶ月'],
   },
   {
-    img: albumImg, en: 'Album', title: '手製和綴じアルバム',
-    text: '選んだ写真を、和綴じの一冊に。OPOTOで一冊ずつ手で綴じてお仕立てします。手に取って、何度でも見返せるかたちです。',
-    specs: ['A5サイズ・12ページから', 'サイズ・ページ数はご相談ください'],
+    img: albumImg, en: 'Album / Photobook', title: '手製アルバム・写真集',
+    text: '選んだ写真を、手に取れる一冊に。家族のアルバムにも、作品をまとめた写真集にも。OPOTOで一冊ずつ手で綴じてお仕立てします。',
+    specs: ['A5サイズ・12ページから', 'サイズ・ページ数・綴じ方はご相談ください'],
+    // 自分で並べて作りたい人には、ZINE KITへ（公開の切り替えは zineLive）
+    link: zineLive ? { href: '/zine/', text: '自分で並べて作るなら、ZINE KIT' } : undefined,
   },
 ];
 
@@ -102,7 +104,11 @@ const papers: { name: string; text: string; items: { name: string; sizes: string
 
 const otherPrices = [
   { title: 'A4額装（プリント込み）', price: '¥10,000' },
-  { title: '手製和綴じアルバム（A5・12ページ）', price: '¥7,000〜' },
+  {
+    title: '手製アルバム・写真集（A5・12ページ）', price: '¥7,000〜',
+    // OPOTOで制作する場合の料金（2026-12-28 本人指定）。自分で作る人はZINE KITへ
+    note: 'OPOTOで制作する場合の料金です。' + (zineLive ? 'ご自身で作る場合は、<a href="/zine/" class="underline underline-offset-2 hover:opacity-70 transition-opacity">ZINE KIT</a>もご覧ください。' : ''),
+  },
 ];
 const priceNotes = [
   '表記の金額はすべて税込です。',
@@ -122,7 +128,7 @@ const contactHref = '/contact/?category=print';
 const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border border-ink/30 px-6 py-3 hover:bg-paper transition-colors';
 ---
 
-<Layout noindex title="かたちに残す｜プリント・額装・和綴じアルバム" description="鳥取のOPOTOによるプリントサービス。紙を選び、丁寧に刷り、額装や和綴じアルバムに仕立てて、写真を手に取れるかたちに残します。">
+<Layout noindex title="かたちに残す｜プリント・額装・手製アルバム・写真集" description="鳥取のOPOTOによるプリントサービス。紙を選び、丁寧に刷り、額装や手製のアルバム・写真集に仕立てて、写真を手に取れるかたちに残します。">
   <!-- 公開前の目印（公開時に消す） -->
   <div class="bg-bengara/10 border-b border-bengara/20">
     <p class="max-w-5xl mx-auto px-6 md:px-10 py-3 text-xs text-ink/80">※公開前の確認用ページです。紹介文は下書き、写真は仮のものです。</p>
@@ -184,6 +190,11 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
                 <li class="flex items-start gap-3 text-[13px] leading-relaxed"><span class="text-muted">―</span><span>{s}</span></li>
               ))}
             </ul>
+            {item.link && (
+              <a href={item.link.href} class="mt-6 inline-flex items-center gap-2 text-[13px] tracking-wider border-b border-ink/30 pb-1 group hover:border-ink transition-colors">
+                <span class="transition-transform group-hover:translate-x-1">→</span> {item.link.text}
+              </a>
+            )}
           </div>
         </article>
       ))}
@@ -211,9 +222,10 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
           <h3 class="font-heading-en text-xs tracking-[0.25em] text-muted mb-4">Frame / Album</h3>
           <dl class="divide-y divide-ink/15 border-t border-b border-ink/15">
             {otherPrices.map((p) => (
-              <div class="py-3 flex items-baseline justify-between gap-4">
+              <div class="py-3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
                 <dt class="font-heading-ja text-[13px]">{p.title}</dt>
-                <dd class="font-heading-ja text-[13px] shrink-0">{p.price}</dd>
+                <dd class="font-heading-ja text-[13px]">{p.price}</dd>
+                {p.note && <dd class="col-span-2 mt-1 text-xs text-muted leading-relaxed">※<span set:html={p.note} /></dd>}
               </div>
             ))}
           </dl>

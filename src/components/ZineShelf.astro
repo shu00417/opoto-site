@@ -1,0 +1,55 @@
+---
+// みんなのZINEの本棚。段ごとに棚板を引き、本はその上に立つ（表紙の下の端をそろえる）。
+// 表紙は実物の大きさの比のまま（A6横とA5縦は横幅が同じで、A5は倍の高さ）。
+// 表紙の段と題名の段を分けてそろえるので、題名が折り返しても表紙の位置はずれない。
+import ZinePage from './ZinePage.astro';
+
+interface Props {
+  zines: { id: string; title: string; author: string; pageRatio: number; cover: any }[];
+}
+const { zines } = Astro.props;
+---
+
+<!-- 棚板は最初から出しておき、本と題名だけをふわっと出す（棚に本が並んでいく見え方。板の継ぎ目も出ない） -->
+<ul class="shelf grid grid-cols-2 md:grid-cols-4 gap-x-6 md:gap-x-10">
+  {zines.map((z) => (
+    <li class="row-span-2 grid grid-rows-subgrid">
+      <a href={`/zine/${z.id}/`} class="group row-span-2 grid grid-rows-subgrid">
+        <span class="reveal self-end block">
+          <span class="book relative block transition-transform duration-700 group-hover:-translate-y-1.5" style={`aspect-ratio:${z.pageRatio}`}>
+            <ZinePage page={z.cover} alt={`「${z.title}」の表紙`} />
+          </span>
+        </span>
+        <span class="board relative block pt-9 md:pt-10 pb-12">
+          <span class="reveal block">
+            <span class="block font-heading-ja text-[15px] tracking-[0.1em]">{z.title}</span>
+            <span class="mt-1 block text-xs text-white/60">{z.author}</span>
+          </span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* 本の影は、後ろの壁に落とす（棚板の手前や下には出さない） */
+  .book { box-shadow: 5px -4px 16px -4px rgba(0, 0, 0, 0.5), 1px 0 2px rgba(0, 0, 0, 0.25); }
+  /* 棚板：木の板。上面は明るく、手前の面は少し濃く、うっすら木目。
+     本ごとに板を描き、隣の本とのすき間で1pxずつ重ねて、段の端から端まで1枚の板に見せる */
+  .board::before, .board::after { content: ''; position: absolute; left: calc(-0.75rem - 1px); right: calc(-0.75rem - 1px); }
+  .board::before {
+    top: 0; height: 14px; z-index: 1;
+    background:
+      linear-gradient(to bottom, #c4a582 0 4px, transparent 4px),
+      repeating-linear-gradient(to bottom, rgba(60, 38, 20, 0.07) 0 1px, transparent 1px 3px),
+      linear-gradient(to bottom, #94724f 4px, #7d5e40);
+  }
+  /* 板の下の、壁に落ちる影 */
+  /* 影は半透明なので重ねない（重なると筋になる）。すき間の真ん中でぴったり突き合わせる */
+  .board::after { left: -0.75rem; right: -0.75rem; top: 14px; height: 12px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), transparent); }
+  @media (min-width: 768px) {
+    .board::before, .board::after { left: calc(-1.25rem - 1px); right: calc(-1.25rem - 1px); }
+    .board::before { height: 16px; }
+    .board::after { left: -1.25rem; right: -1.25rem; top: 16px; }
+  }
+</style>

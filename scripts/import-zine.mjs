@@ -10,6 +10,7 @@ if (!file || !slug || !title || !author) {
   process.exit(1);
 }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error('名前は英小文字・数字・ハイフンだけにしてください');
+if (slug === 'all') throw new Error('「all」は本棚の一覧ページ（/zine/all/）で使っているので、別の名前にしてください');
 const jsonPath = `src/content/zines/${slug}.json`;
 const outDir = `public/zines/${slug}`;
 if (await access(jsonPath).then(() => true, () => false)) throw new Error(`${jsonPath} はすでにあります`);

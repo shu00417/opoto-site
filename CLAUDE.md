@@ -54,12 +54,13 @@ Tailwind が `text-base` を**文字色ユーティリティ**として生成し
 
 ## 開発サーバー
 
-作業ディレクトリが親フォルダ（`~/Desktop/Claude`）なので、
-ルートの `.claude/launch.json` は `npm --prefix opoto-site run dev` を指定している。
+作業ディレクトリが2つ上のフォルダ（`~/Desktop/Claude`）なので、
+ルートの `.claude/launch.json` は `npm --prefix OPOTO/opoto-site run dev` を指定している
+（2026-12-28 のフォルダ整理で `~/Desktop/Claude/OPOTO/opoto-site` に移動）。
 ポートは 4321。
 
 ```bash
-npm --prefix opoto-site run dev
+npm --prefix OPOTO/opoto-site run dev
 ```
 
 ## public/ に置くファイル名

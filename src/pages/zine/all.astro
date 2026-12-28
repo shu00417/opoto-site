@@ -1,0 +1,33 @@
+---
+// 【公開前・確認用】みんなのZINEの本棚（全部）。/zine/ には新しい8冊だけを並べ、9冊目からはここへ案内する。
+// ※ /zine/all/ を使うので、ZINEの名前（slug）に「all」は使わない。
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ZineShelf from '../../components/ZineShelf.astro';
+import { layoutZine } from '../../data/zine-layout';
+import { getCollection } from 'astro:content';
+
+const zines = (await getCollection('zines', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((z) => ({ id: z.id, ...z.data, ...layoutZine(z.data) }));
+---
+
+<Layout noindex title="みんなのZINE（すべて）" description="ZINE KITで作られたZINEを、すべて並べた本棚です。表紙を押すと、ページをめくって読めます。">
+  <section class="bg-sumi text-paper pt-16 md:pt-24 pb-20 md:pb-28">
+    <div class="max-w-5xl mx-auto px-6 md:px-10">
+      <a href="/zine/#shelf" class="font-heading-en text-[15px] tracking-wider text-white/70 hover:text-white transition-colors">← <span class="font-body text-[13px]">ZINE KIT・みんなのZINE</span></a>
+      <div class="mt-10">
+        <SectionHead as="h1" dark en="Our Zines" ja="みんなのZINE" />
+      </div>
+      <p class="reveal mt-5 text-[13px] leading-[2] text-white/70">ZINE KITで作られた{zines.length}冊を、新しい順に並べています。表紙を押すと、ページをめくって読めます。</p>
+      <div class="mt-12 md:mt-16 -mb-12">
+        <ZineShelf zines={zines} />
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-20 text-center">
+    <p class="font-heading-ja text-[15px] tracking-[0.12em] leading-[2]">あなたのZINEも、ここに並べませんか。</p>
+    <a href="/zine/#send" class="mt-4 inline-flex items-center gap-2 text-[13px] tracking-wider group"><span class="transition-transform group-hover:translate-x-1">→</span> 送り方を見る</a>
+  </section>
+</Layout>
