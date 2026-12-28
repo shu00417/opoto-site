@@ -1,0 +1,278 @@
+{
+ "title": "untitled",
+ "author": "谷口 一真",
+ "comment": "",
+ "date": "2026-12-28",
+ "draft": false,
+ "settings": {
+  "format": "a5",
+  "template": "std",
+  "toji": 15,
+  "tojiGap": 0,
+  "margin": 8,
+  "height": 208.5,
+  "stitch": "yotsume",
+  "thread": "kuro"
+ },
+ "photos": [
+  {
+   "src": "/zines/taniguchi-untitled/01.webp",
+   "w": 3304,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/02.webp",
+   "w": 3304,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/03.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/04.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/05.webp",
+   "w": 4672,
+   "h": 7008
+  },
+  {
+   "src": "/zines/taniguchi-untitled/06.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/07.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/08.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/09.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/10.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/11.webp",
+   "w": 7008,
+   "h": 4672
+  },
+  {
+   "src": "/zines/taniguchi-untitled/12.webp",
+   "w": 7008,
+   "h": 4672
+  }
+ ],
+ "cover": {
+  "layout": "CV:FF",
+  "photos": [
+   {
+    "ref": 0,
+    "zoom": 1,
+    "fx": 0,
+    "fy": 0,
+    "fs": 1,
+    "fh": 1,
+    "py": 0,
+    "fw": 1,
+    "px": 0
+   },
+   {
+    "ref": 1,
+    "zoom": 1,
+    "fx": 0,
+    "fy": 0,
+    "fs": 1,
+    "fh": 1,
+    "py": 0,
+    "fw": 1,
+    "px": 0
+   }
+  ]
+ },
+ "spreads": [
+  {
+   "layout": "R",
+   "photos": [
+    {
+     "ref": 2,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "R",
+   "photos": [
+    {
+     "ref": 3,
+     "zoom": 1,
+     "fx": 1,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    },
+    null
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 4,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 0.700107977642276,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 5,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 6,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 7,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 8,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 9,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 10,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  },
+  {
+   "layout": "A",
+   "photos": [
+    null,
+    {
+     "ref": 11,
+     "zoom": 1,
+     "fx": 0,
+     "fy": 0,
+     "fs": 1,
+     "fh": 1,
+     "py": 0,
+     "fw": 1,
+     "px": 0
+    }
+   ]
+  }
+ ]
+}

@@ -31,10 +31,14 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
             ))}
           </div>
         </div>
-        <div class="mt-8 md:mt-10 flex items-center justify-center gap-4 md:gap-6">
+        <div class="zine-controls mt-8 md:mt-10 flex items-center justify-center gap-4 md:gap-6">
           <button type="button" class={btn} data-prev disabled>← 戻る</button>
           <span class="min-w-20 text-center font-heading-en text-[15px] tracking-wider" data-index aria-live="polite">{labels[0]}</span>
           <button type="button" class={btn} data-next>めくる →</button>
+        </div>
+        <!-- スマホを縦に持ったときだけ：1ページずつ大きく読む -->
+        <div class="zoom-wrap mt-6 justify-center">
+          <button type="button" class="text-[13px] tracking-wider text-white/80 underline underline-offset-4 decoration-white/30" data-zoom aria-pressed="false">拡大して読む</button>
         </div>
       </div>
 
@@ -54,7 +58,8 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
 </Layout>
 
 <style>
-  .zine-stage { display: flex; justify-content: center; overflow-x: clip; padding: 12px 0 28px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  /* 指2本で広げる拡大は使えるようにする（めくるのは1本指のスワイプ） */
+  .zine-stage { display: flex; justify-content: center; overflow-x: clip; padding: 12px 0 28px; cursor: pointer; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
   .zine-book { position: relative; width: min(100%, calc((100svh - 260px) * var(--r))); min-width: min(100%, 300px); aspect-ratio: var(--r); perspective: 2400px; transition: transform 0.7s ease-in-out; }
   /* 表紙・裏表紙は片側だけなので、画面の中央に寄せる */
   .zine-book.is-first { transform: translateX(-25%); }
@@ -67,6 +72,27 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
   :global(.zine-book .zine-face:has(> .zp-open)) { box-shadow: none; }
   .zine-back { transform: rotateY(180deg); }
   @media (prefers-reduced-motion: reduce) { .zine-book { transition: none; } }
+
+  /* 縦画面の「拡大」：見開きを画面幅の2倍にして、片側のページだけを画面いっぱいに見せる */
+  .zoom-wrap { display: none; }
+  #zine { scroll-margin-top: 64px; } /* 拡大したとき、本の上端がヘッダーに隠れないように */
+  @media (max-width: 767px) and (orientation: portrait) { .zoom-wrap { display: flex; } }
+  .zine-stage.is-zoom { justify-content: flex-start; margin-inline: -16px; }
+  .zine-book.is-zoom { width: 200%; min-width: 0; flex-shrink: 0; }
+
+  /* スマホを横にしたとき：本だけを画面いっぱいに広げる（メニューや見出しは隠れる） */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #zine {
+      position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--color-sumi);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    .zine-stage { padding: 0 0 8px; }
+    .zine-book { width: min(100%, calc((100svh - 56px) * var(--r))); min-width: 0; }
+    .zine-controls { margin-top: 0; }
+    .zine-controls button { padding-block: 3px; }
+    :global(html:has(#zine)) { overflow: hidden; }
+  }
 
   /* めくっている間だけ作る「しなる紙」。縦の帯に分け、帯ごとに少しずつ角度を変える */
   .zine-book :global(.curl) { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-style: preserve-3d; pointer-events: none; }
@@ -95,6 +121,25 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
     let k = 0; // いま開いている見開き（0＝表紙、last＝裏表紙）
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let finish: (() => void) | null = null; // めくっている途中なら、すぐ終わらせる
+
+    // 縦画面の「拡大」：見開きの左右どちらのページを見ているか
+    const zoomBtn = root.querySelector<HTMLButtonElement>('[data-zoom]')!;
+    const portraitPhone = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+    let zoom = false;
+    let side: 'L' | 'R' = 'R';
+    const zoomOn = () => zoom && portraitPhone.matches;
+    const fixSide = () => { if (k === 0) side = 'R'; else if (k === last) side = 'L'; };
+    const place = () => {
+      const z = zoomOn();
+      fixSide();
+      book.classList.toggle('is-zoom', z);
+      stage.classList.toggle('is-zoom', z);
+      book.style.transform = z ? (side === 'R' ? 'translateX(-50%)' : 'translateX(0)') : '';
+      zoomBtn.textContent = zoom ? '見開きで読む' : '拡大して読む';
+      zoomBtn.setAttribute('aria-pressed', String(zoom));
+      const label = labels[k] ?? '';
+      index.textContent = z && k !== 0 && k !== last ? `${label}（${side === 'L' ? '左' : '右'}）` : label;
+    };
 
     // 紙がしなる動き：外側の端が先に持ち上がり、綴じ目側があとから付いてくる
     const STRIPS = 16;
@@ -198,19 +243,34 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
       book.classList.toggle('is-last', k === last);
       prev.disabled = k === 0;
       next.disabled = k === last;
-      index.textContent = labels[k] ?? '';
+      place();
     };
     const go = (dir: 1 | -1) => {
       finish?.();
+      // 拡大中は、見開きの中で左右に移ってから、次の見開きへめくる
+      if (zoomOn() && k !== 0 && k !== last && (dir > 0 ? side === 'L' : side === 'R')) {
+        side = dir > 0 ? 'R' : 'L';
+        place();
+        return;
+      }
       const to = k + dir;
       if (to < 0 || to > last) return;
       const moving = dir > 0 ? k : to;
       k = to;
+      side = dir > 0 ? 'L' : 'R';
       show(moving);
       if (still.matches) show();
       else curl(leaves[moving], dir, moving === 0 || moving === last - 1, () => show());
     };
     show();
+
+    zoomBtn.addEventListener('click', () => {
+      zoom = !zoom;
+      side = 'L';
+      place();
+      root.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+    });
+    portraitPhone.addEventListener('change', place);
 
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
@@ -220,9 +280,15 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
     });
     let startX: number | null = null;
     let swiped = false;
-    stage.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; swiped = false; }, { passive: true });
+    let multi = false;
+    const pinched = () => (window.visualViewport?.scale ?? 1) > 1.05;
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) { multi = true; startX = null; return; }
+      multi = false; startX = e.touches[0].clientX; swiped = false;
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => { if (e.touches.length > 1) { multi = true; startX = null; } }, { passive: true });
     stage.addEventListener('touchend', (e) => {
-      if (startX === null) return;
+      if (startX === null || multi || e.touches.length > 0 || pinched()) { startX = null; return; }
       const dx = e.changedTouches[0].clientX - startX;
       startX = null;
       if (Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
