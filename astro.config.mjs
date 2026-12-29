@@ -9,7 +9,7 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         page !== 'https://opoto.jp/event/' && page !== 'https://opoto.jp/thanks/' &&
-        page !== 'https://opoto.jp/zine/all/',
+        page !== 'https://opoto.jp/zine/all/' && page !== 'https://opoto.jp/zine/check/',
     }),
   ],
   vite: {

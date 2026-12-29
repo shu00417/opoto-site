@@ -1,0 +1,104 @@
+---
+// 届いたZINE（ZINE KITの「共有用に書き出す」のHTML）を、スマホだけで確認するページ。店の作業用で、どこからもリンクしない。
+// ファイルは送信せず、写真と並べ方のデータだけを取り出して、サイトにあるZINE KITの製本プレビューで見せる。
+// 届いたHTMLのプログラムは動かさない。
+// ※ /zine/check/ を使うので、ZINEの名前（slug）に「check」は使わない。
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/SectionHead.astro';
+const kitHref = import.meta.env.DEV ? '/opotobooks/index.html' : '/opotobooks/';
+---
+
+<Layout noindex title="届いたZINEを確認する" description="ZINE KITの「共有用に書き出す」で作られたファイルを、その場で開いて確認するページです。">
+  <section class="bg-sumi text-paper pt-16 md:pt-24 pb-20 md:pb-28">
+    <div class="max-w-xl mx-auto px-6 md:px-10">
+      <SectionHead as="h1" dark en="Check" ja="届いたZINEを確認する" />
+      <p class="mt-8 text-[13px] leading-[2] text-white/70">届いたファイル（zine-view-….html）を選ぶと、ページをめくって読めます。ファイルはこの端末の中だけで開き、外部には送信されません。</p>
+
+      <div id="check" data-kit={kitHref} class="mt-10">
+        <label class="flex items-center justify-center w-full border border-white/30 px-5 py-5 text-[15px] tracking-wider cursor-pointer transition-colors hover:bg-white/10 focus-within:outline focus-within:outline-2 focus-within:outline-white">
+          <span>ファイルを選ぶ</span>
+          <input type="file" accept=".html,.htm,text/html" class="sr-only" data-file />
+        </label>
+        <p class="mt-5 text-[13px] leading-[2] text-white/80" data-status role="status"></p>
+        <button type="button" class="mt-2 text-[13px] tracking-wider underline underline-offset-4 decoration-white/30" data-again hidden>もう一度読む</button>
+      </div>
+
+      <ul class="mt-10 space-y-1 text-xs text-white/60 leading-relaxed">
+        <li>※ LINEやメールで届いたときは、先に共有メニューの「"ファイル"に保存」で保存してから選んでください。</li>
+        <li>※ 「.opzine」は編集用のファイルです。<a href={kitHref} class="underline underline-offset-2">ZINE KIT</a>の「開く」から開けます。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="viewer" class="fixed inset-0 z-[1000] bg-sumi text-paper flex-col" role="dialog" aria-modal="true" aria-label="ZINEの確認" hidden>
+    <div class="shrink-0 flex justify-end px-4 viewer-bar">
+      <button type="button" class="px-3 py-3 text-[13px] tracking-wider" data-close>× 閉じる</button>
+    </div>
+    <div class="flex-1 min-h-0" data-frame></div>
+  </div>
+</Layout>
+
+<style>
+  #viewer:not([hidden]) { display: flex; }
+  .viewer-bar { padding-top: env(safe-area-inset-top); }
+  #viewer :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+
+<script>
+  import { parseZineHtml } from '../../data/zine-file.mjs';
+
+  const root = document.getElementById('check')!;
+  const input = root.querySelector<HTMLInputElement>('[data-file]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const again = root.querySelector<HTMLButtonElement>('[data-again]')!;
+  const viewer = document.getElementById('viewer')!;
+  const holder = viewer.querySelector<HTMLElement>('[data-frame]')!;
+  const close = viewer.querySelector<HTMLButtonElement>('[data-close]')!;
+  let page = ''; // 表示用に組み立てたHTML（サイトのZINE KIT＋取り出したデータ）
+
+  const open = () => {
+    const frame = document.createElement('iframe');
+    frame.title = '届いたZINE';
+    frame.srcdoc = page;
+    holder.replaceChildren(frame);
+    viewer.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    close.focus();
+  };
+  const shut = () => {
+    viewer.hidden = true;
+    holder.replaceChildren(); // 写真のメモリを手放す
+    document.documentElement.style.overflow = '';
+    again.focus();
+  };
+
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    page = '';
+    again.hidden = true;
+    status.textContent = '読み込んでいます…';
+    try {
+      if (/\.opzine$/i.test(file.name)) throw new Error('これは編集用のファイル（.opzine）です。ZINE KITの「開く」から開いてください');
+      const zine = parseZineHtml(await file.text());
+      if (zine.photos.some((p) => !p.w || !p.h)) throw new Error('写真の大きさが読めません。もう一度書き出してもらってください');
+      const res = await fetch(root.dataset.kit!).catch(() => null);
+      if (!res?.ok) throw new Error('表示の準備ができませんでした。通信の状態を確認して、もう一度選んでください');
+      const kit = await res.text();
+      const json = JSON.stringify(zine).replace(/</g, '\\u003c');
+      const at = kit.indexOf('</head>');
+      page = `${kit.slice(0, at)}<script type="application/json" id="zineData">${json}<\/script>\n${kit.slice(at)}`;
+      const { settings: s } = zine;
+      status.textContent = `${file.name}（${s.format.toUpperCase()}・${s.template === 'wa' ? '和綴じ' : 'のり留め'}・見開き${zine.spreads.length}・写真${zine.photos.length}枚・${(file.size / 1048576).toFixed(1)}MB）`;
+      again.hidden = false;
+      open();
+    } catch (err) {
+      status.textContent = `開けませんでした：${err instanceof Error ? err.message : 'もう一度選んでください'}`;
+    } finally {
+      input.value = ''; // 同じファイルをもう一度選べるように
+    }
+  });
+  again.addEventListener('click', open);
+  close.addEventListener('click', shut);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !viewer.hidden) shut(); });
+</script>
