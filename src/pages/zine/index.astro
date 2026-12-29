@@ -8,7 +8,7 @@ import ZineShelf from '../../components/ZineShelf.astro';
 import { layoutZine } from '../../data/zine-layout';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import heroImg from '../../assets/photos/zine-hero.jpg';
+import heroImg from '../../assets/photos/zine-hero-chair.jpg';
 
 // 手元の確認用サーバーでは末尾の index.html を付けないと開けない
 const kitHref = import.meta.env.DEV ? '/opotobooks/index.html' : '/opotobooks/';
@@ -56,7 +56,7 @@ const btn = 'inline-flex items-center gap-2 text-[13px] tracking-wider border bo
     </div>
     <div class="md:col-span-5 md:col-start-8">
       <div class="reveal-img">
-        <Image src={heroImg} alt="ZINE KITで作ったZINE「fragments」" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
+        <Image src={heroImg} alt="ZINE KITで作ったZINEを、木の椅子の上に並べた写真" width={1000} quality={82} loading="eager" class="w-full aspect-[4/5] object-cover" />
       </div>
     </div>
   </section>
