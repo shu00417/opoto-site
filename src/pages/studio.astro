@@ -5,7 +5,9 @@ import ContactCta from '../components/ContactCta.astro';
 import { Image } from 'astro:assets';
 import studioHero from '../assets/photos/studio-hero.jpg';
 import lineupFurisode from '../assets/photos/service_work/004.jpg';
-import lineupPortrait from '../assets/photos/portrait-hero.jpg';
+// いまの肖像の写真（portrait-hero.jpg）は掲載許可の確認中。読み込むだけで公開フォルダに出てしまうので、
+// 非公開の間は別の写真を仮に入れておく（入口カード自体も newPagesLive=false で非表示）。公開時に portrait-hero.jpg へ戻す。
+import lineupPortrait from '../assets/photos/service_work/023.jpg';
 import lineupBusiness from '../assets/photos/service_work/025.jpg';
 import { workItems } from '../data/works';
 import { printsLive, newPagesLive } from '../data/launch';
