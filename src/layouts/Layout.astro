@@ -1,5 +1,5 @@
 ---
-import { printsLive } from '../data/launch';
+import { printsLive, zineLive } from '../data/launch';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import opotoLogo from '../assets/opoto-logo-horizontal.png';
@@ -61,6 +61,7 @@ const navItems = [
   { href: '/studio/', label: 'Photography', sub: '撮影メニュー・ご依頼' },
   { href: '/gallery/', label: 'Gallery', sub: '展示・プリント' },
   ...(printsLive ? [{ href: '/prints/', label: 'Prints', sub: 'かたちに残す' }] : []),
+  ...(zineLive ? [{ href: '/zine/', label: 'Zine', sub: 'ZINE KIT・みんなのZINE' }] : []),
   { href: '/exhibitions/', label: 'Exhibitions', sub: '開催情報' },
   { href: '/workshop/', label: 'Workshop', sub: 'ワークショップ' },
   { href: '/contents/', label: 'Contents', sub: '読みもの' },
