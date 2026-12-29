@@ -8,7 +8,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) =>
-        page !== 'https://opoto.jp/event/' && page !== 'https://opoto.jp/thanks/',
+        page !== 'https://opoto.jp/event/' && page !== 'https://opoto.jp/thanks/' &&
+        page !== 'https://opoto.jp/zine/all/',
     }),
   ],
   vite: {

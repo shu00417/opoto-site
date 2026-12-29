@@ -15,7 +15,7 @@ const { leaves, labels, pageRatio, openFrac } = layoutZine(zine.data);
 const btn = 'inline-flex items-center justify-center min-w-24 border border-white/30 px-5 py-2.5 text-[13px] tracking-wider transition-colors hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent';
 ---
 
-<Layout noindex title={`${title}｜みんなのZINE`} description={`${author}さんのZINE「${title}」。ZINE KITで作られた一冊を、ページをめくって読めます。`}>
+<Layout title={`${title}｜みんなのZINE`} description={`${author}さんのZINE「${title}」。ZINE KITで作られた一冊を、ページをめくって読めます。`}>
   <section class="bg-sumi text-paper">
     <div class="max-w-6xl mx-auto px-4 md:px-10 pt-8 md:pt-10 pb-16 md:pb-20">
       <a href="/zine/#shelf" class="px-2 md:px-0 font-heading-en text-[15px] tracking-wider text-white/70 hover:text-white transition-colors">← <span class="font-body text-[13px]">みんなのZINE</span></a>
