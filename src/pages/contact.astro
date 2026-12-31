@@ -218,7 +218,7 @@ const input = 'w-full border border-ink/20 bg-paper px-4 py-3 rounded-none focus
     const cameWithProgram = fromProgram !== '' && topic === fromTopic;
     toggle(programGroup, isWorkshop || cameWithProgram);
     program.value = cameWithProgram ? fromProgram : '';
-    program.name = isWorkshop ? 'ご希望のプログラム' : 'ご希望のプラン';
+    program.name = isWorkshop ? 'ご希望のプログラム' : topic === 'gallery' ? '参加を希望する公募展' : 'ご希望のプラン';
     programLabel.textContent = program.name;
 
     // ワークショップは日程だけで申し込めるように、本文を任意にする

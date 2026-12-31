@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import SectionHead from '../components/SectionHead.astro';
 import ContactCta from '../components/ContactCta.astro';
+import { openCalls } from '../data/open-calls';
 
 const all = await getCollection('exhibitions', ({ data }) => !data.draft);
 
@@ -17,6 +18,11 @@ const featured = all
 const past = all
   .filter((e) => e.data.status === 'past')
   .sort((a, b) => b.id.localeCompare(a.id));
+
+// 公募展：会期の最終日を過ぎたものは出さない（日本時間の今日で判定）
+const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+const calls = openCalls.filter((c) => c.end >= today);
+const applyHref = (title: string) => `/contact/?category=gallery&program=${encodeURIComponent(`公募展『${title}』`)}`;
 
 const coverOf = (ex: (typeof all)[number]) => ex.data.image ?? ex.data.images?.[0];
 const excerptOf = (ex: (typeof all)[number]) =>
@@ -35,7 +41,7 @@ const statusLabel: Record<string, string> = {
   <section class="max-w-5xl mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-12 md:pb-16">
     <SectionHead as="h1" en="Exhibitions" ja="開催情報" />
     <p class="reveal mt-6 max-w-2xl text-[13px] md:text-sm leading-[2.1] text-ink/80">
-      OPOTOギャラリーで開催する展覧会の情報です。<br />開催中・次回の展示と、これまでの展示の記録をご覧いただけます。
+      OPOTOギャラリーで開催する展覧会の情報です。<br />開催中・次回の展示、参加者を募集している公募展、これまでの展示の記録をご覧いただけます。
     </p>
   </section>
 
@@ -66,6 +72,35 @@ const statusLabel: Record<string, string> = {
             </div>
           </article>
         ))}
+      </div>
+    </section>
+  )}
+
+  <!-- 公募中の展示：一覧の中身は src/data/open-calls.ts -->
+  {calls.length > 0 && (
+    <section id="open-call" class="max-w-5xl mx-auto px-6 md:px-10 pb-20 md:pb-28 scroll-mt-20">
+      <div class="border-t border-ink/15 pt-16 md:pt-20">
+        <SectionHead en="Open Call" ja="公募中の展示" />
+        <p class="reveal mt-6 max-w-2xl text-[13px] leading-[2] text-ink/75">OPOTOが企画する、テーマを決めた公募展です。<br class="hidden md:inline" />テーマに合わせた写真で参加できます。</p>
+        <ul class="mt-10 md:mt-12 border-t border-ink/15">
+          {calls.map((c) => (
+            <li class="reveal border-b border-ink/15 py-7 md:py-8 grid md:grid-cols-[minmax(0,1fr)_14rem_auto] gap-y-4 gap-x-10 md:items-center">
+              <div>
+                <h3 class="font-heading-ja text-lg md:text-xl tracking-[0.15em] leading-relaxed">『{c.title}』</h3>
+                <p class="mt-2 font-heading-en text-[15px] tracking-wider">{c.period}</p>
+                {c.note && <p class="mt-1 text-xs text-ink/70">※{c.note}</p>}
+              </div>
+              <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px]">
+                <dt class="text-ink/60">参加定員</dt><dd>{c.capacity}</dd>
+                <dt class="text-ink/60">出展料</dt><dd>{c.fee}</dd>
+              </dl>
+              <a href={applyHref(c.title)} class="inline-flex items-center gap-2 text-[13px] tracking-wider group justify-self-start">
+                <span class="transition-transform group-hover:translate-x-1">→</span> 参加を申し込む
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="reveal mt-6 text-xs leading-[2] text-ink/70">※お申し込み・ご質問は、上のボタンのお問い合わせフォーム、または<a href="https://www.instagram.com/opoto_gallery/" target="_blank" rel="noopener" class="underline underline-offset-2 hover:opacity-70 transition-opacity">Instagram（@opoto_gallery）</a>のDMからどうぞ。</p>
       </div>
     </section>
   )}
