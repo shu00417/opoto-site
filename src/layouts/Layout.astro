@@ -11,13 +11,15 @@ interface Props {
   noindex?: boolean;
   /** ページ冒頭が全面写真（PageHero）のとき true。ヘッダーを写真の上に白文字で重ねる */
   overlayHeader?: boolean;
+  /** リンクを貼ったときの画像（OGP）。サイト内のパス。省略時は全ページ共通の /og-image.jpg */
+  ogImage?: string;
 }
 
 const { title, noindex = false, overlayHeader = false, description ='鳥取市川端にあるフォトスタジオ＆ギャラリー。成人式の前撮りから家族写真まで対応するスタジオと、写真展・プリントサービスを行うギャラリーを運営しています。' } = Astro.props;
 
 const pageTitle = title.includes('OPOTO') ? title : `${title} | OPOTO`;
 const canonicalURL = new URL(Astro.url.pathname, 'https://opoto.jp');
-const ogImage = 'https://opoto.jp/og-image.jpg';
+const ogImage = new URL(Astro.props.ogImage ?? '/og-image.jpg', 'https://opoto.jp').href;
 const isContactPage = Astro.url.pathname.startsWith('/contact');
 
 // 右端の「ご相談・お問い合わせ」から、見ていたページに合う内容を選んだ状態でフォームを開く
