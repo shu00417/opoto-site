@@ -1,0 +1,111 @@
+---
+// みんなのZINEの閲覧数・いいね数を見る、OPOTOだけの集計画面。どこからもリンクせず、検索にも出さない。
+// 数は合言葉（Netlify の環境変数 ZINE_STATS_PASSWORD）を入れたときだけ表示する。
+// ※ /zine/stats/ を使うので、ZINEの名前（slug）に「stats」は使わない。
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { getCollection } from 'astro:content';
+
+const zines = (await getCollection('zines')).map((z) => ({ slug: z.id, title: z.data.title, author: z.data.author, draft: !!z.data.draft }));
+---
+
+<Layout noindex title="みんなのZINE 集計" description="みんなのZINEの閲覧数といいね数（OPOTO用）。">
+  <section class="max-w-3xl mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-20 md:pb-28">
+    <SectionHead as="h1" en="Stats" ja="みんなのZINE 集計" />
+
+    <div id="stats" data-zines={JSON.stringify(zines)} class="mt-10">
+      <form class="flex flex-wrap items-center gap-3" data-form>
+        <label for="stats-key" class="sr-only">合言葉</label>
+        <input id="stats-key" type="password" autocomplete="current-password" placeholder="合言葉" class="flex-1 min-w-48 border border-line px-4 py-2.5 text-[15px] bg-transparent" required />
+        <button type="submit" class="border border-ink px-6 py-2.5 text-[13px] tracking-wider transition-colors hover:bg-ink hover:text-paper">見る</button>
+      </form>
+      <p class="mt-4 text-[13px] text-muted" data-status role="status"></p>
+
+      <div data-result hidden>
+        <dl class="grid grid-cols-3 border-t border-b border-line divide-x divide-line text-center">
+          <div class="py-5"><dt class="text-xs text-muted">閲覧数（合計）</dt><dd class="mt-1 font-heading-ja text-2xl" data-sum="views"></dd></div>
+          <div class="py-5"><dt class="text-xs text-muted">直近30日</dt><dd class="mt-1 font-heading-ja text-2xl" data-sum="views30"></dd></div>
+          <div class="py-5"><dt class="text-xs text-muted">いいね</dt><dd class="mt-1 font-heading-ja text-2xl" data-sum="likes"></dd></div>
+        </dl>
+        <div class="mt-10 overflow-x-auto">
+          <table class="w-full text-[13px]">
+            <thead>
+              <tr class="border-b border-line text-xs text-muted">
+                <th class="py-2 pr-3 text-left font-normal">ZINE</th>
+                <th class="py-2 px-2 text-right font-normal whitespace-nowrap">閲覧数</th>
+                <th class="py-2 px-2 text-right font-normal whitespace-nowrap">直近30日</th>
+                <th class="py-2 pl-2 text-right font-normal whitespace-nowrap">いいね</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line" data-rows></tbody>
+          </table>
+        </div>
+        <ul class="mt-8 space-y-1 text-xs text-muted leading-relaxed">
+          <li>※ 閲覧数は、同じ端末からは1日1回だけ数えています。</li>
+          <li>※ いいねは1端末につき1回。取り消されると減ります。</li>
+          <li data-at></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const root = document.getElementById('stats')!;
+  const zines: { slug: string; title: string; author: string; draft: boolean }[] = JSON.parse(root.dataset.zines!);
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const input = form.querySelector('input')!;
+  const status = root.querySelector('[data-status]')!;
+  const result = root.querySelector<HTMLElement>('[data-result]')!;
+  const KEY = 'opoto-stats-key';
+
+  const load = async (key: string) => {
+    status.textContent = '読み込み中…';
+    let res: Response;
+    try {
+      res = await fetch('/api/zine-stats', { headers: { 'x-stats-key': key }, cache: 'no-store' });
+    } catch {
+      status.textContent = 'つながりませんでした。時間をおいてもう一度お試しください。';
+      return;
+    }
+    if (res.status === 401) { sessionStorage.removeItem(KEY); status.textContent = '合言葉がちがいます。'; return; }
+    if (res.status === 503) { status.textContent = '合言葉がまだ Netlify に登録されていません。'; return; }
+    if (!res.ok) { status.textContent = `読み込めませんでした（${res.status}）。`; return; }
+    sessionStorage.setItem(KEY, key);
+    const { counts, at } = await res.json();
+    const blank = { views: 0, views30: 0, likes: 0 };
+    const rows = zines
+      .map((z) => ({ ...z, ...blank, ...counts[z.slug] }))
+      .sort((a, b) => b.views - a.views || b.likes - a.likes);
+    const sum = (k: 'views' | 'views30' | 'likes') => rows.reduce((n, r) => n + r[k], 0);
+    (['views', 'views30', 'likes'] as const).forEach((k) => { root.querySelector(`[data-sum="${k}"]`)!.textContent = sum(k).toLocaleString('ja-JP'); });
+    const tbody = root.querySelector('[data-rows]')!;
+    tbody.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      const name = document.createElement('td');
+      name.className = 'py-3 pr-3';
+      const a = document.createElement(r.draft ? 'span' : 'a');
+      a.textContent = r.title;
+      if (a instanceof HTMLAnchorElement) { a.href = `/zine/${r.slug}/`; a.className = 'underline underline-offset-4 decoration-line'; }
+      const by = document.createElement('span');
+      by.className = 'block text-xs text-muted';
+      by.textContent = r.author + (r.draft ? '（非表示中）' : '');
+      name.append(a, by);
+      tr.append(name, ...[r.views, r.views30, r.likes].map((n, i) => {
+        const td = document.createElement('td');
+        td.className = `py-3 ${i === 2 ? 'pl-2' : 'px-2'} text-right tabular-nums`;
+        td.textContent = n.toLocaleString('ja-JP');
+        return td;
+      }));
+      return tr;
+    }));
+    root.querySelector('[data-at]')!.textContent = `※ ${new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })} 時点`;
+    status.textContent = '';
+    form.hidden = true;
+    result.hidden = false;
+  };
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); load(input.value); });
+  const saved = sessionStorage.getItem(KEY);
+  if (saved) load(saved);
+</script>

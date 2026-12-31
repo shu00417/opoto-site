@@ -46,6 +46,11 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
         <h1 class="font-heading-ja text-xl md:text-2xl tracking-[0.15em]">{title}</h1>
         <p class="mt-3 text-[13px] text-white/70">{author}</p>
         {comment && <p class="mt-5 max-w-xl mx-auto text-[13px] leading-[2] text-white/75">{comment}</p>}
+        <!-- いいね：数は表示しない（OPOTOの集計画面 /zine/stats/ だけで見る） -->
+        <button type="button" class="like-btn mt-7 inline-flex items-center gap-2 border border-white/30 px-5 py-2.5 text-[13px] tracking-wider transition-colors hover:bg-white/10" data-like={zine.id} aria-pressed="false">
+          <svg class="like-heart" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20.2s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.6c0 5.5-7.6 10.2-7.6 10.2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+          <span data-like-label>いいね</span>
+        </button>
         <p class="mt-6 text-xs text-white/50">写真の著作権は作者にあります。無断での転載・使用はご遠慮ください。</p>
       </div>
     </div>
@@ -72,6 +77,12 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
   :global(.zine-book .zine-face:has(> .zp-open)) { box-shadow: none; }
   .zine-back { transform: rotateY(180deg); }
   @media (prefers-reduced-motion: reduce) { .zine-book { transition: none; } }
+
+  /* いいね：押すとハートが塗られて、少しはずむ */
+  .like-heart { fill: transparent; transition: fill 0.2s; }
+  .like-btn[aria-pressed="true"] .like-heart { fill: currentColor; animation: like-pop 0.35s ease-out; }
+  @keyframes like-pop { 50% { transform: scale(1.3); } }
+  @media (prefers-reduced-motion: reduce) { .like-btn[aria-pressed="true"] .like-heart { animation: none; } }
 
   /* 縦画面の「拡大」：見開きを画面幅の2倍にして、片側のページだけを画面いっぱいに見せる */
   .zoom-wrap { display: none; }
@@ -297,6 +308,42 @@ const btn = 'inline-flex items-center justify-center min-w-24 border border-whit
       if (swiped) { swiped = false; return; }
       const r = stage.getBoundingClientRect();
       go(e.clientX > r.left + r.width / 2 ? 1 : -1);
+    });
+  }
+</script>
+
+<script>
+  // 閲覧といいねを記録する（数は返ってこない）。端末の番号はブラウザが作ったでたらめな文字列。
+  const likeBtn = document.querySelector<HTMLButtonElement>('[data-like]');
+  if (likeBtn) {
+    const slug = likeBtn.dataset.like!;
+    const label = likeBtn.querySelector('[data-like-label]')!;
+    const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+    const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+    let id = read('opoto-zine-id');
+    if (!id) { id = crypto.randomUUID(); write('opoto-zine-id', id); }
+    const send = (type: 'view' | 'like' | 'unlike') =>
+      fetch('/api/zine-count', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, slug, id }), keepalive: true }).catch(() => {});
+
+    // 閲覧：同じ端末は1日1回だけ送る（日本時間）
+    const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const seenKey = `opoto-zine-seen:${slug}`;
+    if (read(seenKey) !== day) { write(seenKey, day); send('view'); }
+
+    // いいね：押した状態はこの端末に覚えておく。もう一度押すと取り消し
+    const likes = new Set<string>(JSON.parse(read('opoto-zine-likes') ?? '[]'));
+    const paint = () => {
+      const on = likes.has(slug);
+      likeBtn.setAttribute('aria-pressed', String(on));
+      label.textContent = on ? 'いいねしました' : 'いいね';
+    };
+    paint();
+    likeBtn.addEventListener('click', () => {
+      const on = !likes.has(slug);
+      if (on) likes.add(slug); else likes.delete(slug);
+      write('opoto-zine-likes', JSON.stringify([...likes]));
+      paint();
+      send(on ? 'like' : 'unlike');
     });
   }
 </script>
