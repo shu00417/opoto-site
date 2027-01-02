@@ -2,7 +2,7 @@
 // scripts/import-zine.mjs（サイトへの掲載）と /zine/check/（届いたファイルの確認）で共用する。
 // 届いたHTMLのプログラムは動かさない。データは決まった形だけ通す。
 
-const LAYOUTS = ['A', 'B', 'C', 'L', 'R', 'LF', 'RF'];
+const LAYOUTS = ['A', 'B', 'C', 'L', 'R', 'LF', 'RF', 'FM', 'MF', 'FF']; // FM・MF・FF＝2枚組の片方・両方を全面に（2027-01〜）
 const num = (v, def, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
 
 /** @param {string} html */

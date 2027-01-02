@@ -60,7 +60,12 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
   .tools{margin-left:0}
   .lay{font-size:11px}
   .lay svg{width:34px;height:13px}
-  .ctrl input[type=range]{width:100%;order:-1}
+  .ctrl-row{gap:6px 10px}
+  .ctrl-row>label{width:100%;margin-top:6px}
+  .ctrl .range{width:100%}
+  .ctrl .range input[type=range]{flex:1;width:auto}
+  .place9{grid-template-columns:repeat(3,28px);gap:4px}
+  .place9 button{width:28px;height:28px}
   .pv-bar .info{display:none}
 }
 .stage .slot.has:active{cursor:grabbing}
@@ -72,6 +77,15 @@ main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
 .guides{position:absolute;left:0;top:0;width:297mm;height:var(--sh,105mm);pointer-events:none}
 .ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;min-height:28px;font-size:12px;color:#555}
 .ctrl input[type=range]{width:180px}
+.ctrl-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+.ctrl .range{display:inline-flex;align-items:center;gap:5px}
+.ctrl .range input[type=range]{width:130px}
+.ctrl .end{font-size:11px;color:#999;white-space:nowrap}
+.ctrl .end:empty{display:none}
+.ctrl .range input:disabled{opacity:.35}
+.place9{display:inline-grid;grid-template-columns:repeat(3,14px);gap:2px;margin-right:4px}
+.place9 button{width:14px;height:14px;padding:0;border:1px solid #bbb;border-radius:2px;background:#fff;cursor:pointer}
+.place9 button:hover{background:#333;border-color:#333}
 .ctrl .mm-in{display:inline-flex;align-items:center;gap:4px;color:#555}
 .ctrl .mm-in input{width:64px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
 .hint{color:var(--sub);font-size:12px}
@@ -218,7 +232,8 @@ html.viewer #book{display:flex}
       <li>空いている枠をクリックするか、写真をドラッグして入れます。まとめて入れるときは下の「写真をまとめて追加」を使います。</li>
       <li>iPhoneでは「保存」を押すと共有メニューが開きます。AirDropでMacへ送るか、「"ファイル"に保存」を選びます。</li>
       <li>「保存」で作品ファイル（.opzine）に書き出せます。写真ごと入るので、「開く」で別のMacでも続きを作れます。ファイルをこの画面にドラッグしても開けます。</li>
-      <li>写真をドラッグすると位置を動かせます。写真をクリックすると、下にズームのつまみが出ます。</li>
+      <li>写真をドラッグすると、枠の中で見える範囲を動かせます。写真をクリックすると、下にズーム・写真のサイズ・写真の形・位置の調整が出ます。</li>
+      <li>2枚の見開きや「左のみ」「右のみ」では、写真をクリックして「このページを全面に」を押すと、そのページだけ端まで写真で埋められます。</li>
       <li>見開きごとにパターンを選べます。赤く薄い部分は、最後に断ち落とされる範囲です。</li>
     </ol>
     <h3>印刷の設定</h3>
@@ -365,6 +380,19 @@ const LAYOUTS = [
   { k: 'RF', label: '右全面' },
 ];
 const WA_FIRST = ['R', 'RF'], WA_LAST = ['L', 'LF'], WA_NO = ['B', 'C'];
+// 2枚組の仲間：どちらのページを全面にするか（M=余白あり F=全面）。レイアウト選びでは「2枚」1つにまとめて見せる
+const PAIR = ['A', 'FM', 'MF', 'FF'];
+const isPair = (k) => PAIR.includes(k);
+function sideFull(k, i) { return k === 'FF' || (k === 'FM' && i === 0) || (k === 'MF' && i === 1) || k === 'LF' || k === 'RF'; }
+// 選んだ写真のページを「全面 ⇔ 余白あり」に切り替えたレイアウト。切り替えられないときは null
+function fullToggle(k, i) {
+  if (k === 'L' || k === 'LF') return k === 'L' ? 'LF' : 'L';
+  if (k === 'R' || k === 'RF') return k === 'R' ? 'RF' : 'R';
+  if (!isPair(k)) return null;
+  const f = [sideFull(k, 0), sideFull(k, 1)];
+  f[i] = !f[i];
+  return f[0] ? (f[1] ? 'FF' : 'FM') : (f[1] ? 'MF' : 'A');
+}
 const COVER_SIDE = [{ k: 'F', label: '全面' }, { k: 'M', label: '余白' }, { k: 'W', label: '白' }];
 const CELL = SW / 2; // cover cell width (148.5mm), finished page centered inside
 
@@ -379,6 +407,9 @@ function slotsFor(layout) {
   const g = isWa() ? state.toji + state.tojiGap : m / 2;
   const leftBox  = { x: L + m, y: T + m, w: S - L - m - g, h: H - 2 * m };
   const rightBox = { x: S + g, y: T + m, w: R - S - m - g, h: H - 2 * m };
+  // full-bleed half pages (wa-toji: past the spine by the trim, each page is printed on its own)
+  const leftFull = isWa() ? { x: 0, y: 0, w: S + FE, h: SH } : { x: 0, y: 0, w: S, h: SH };
+  const rightFull = isWa() ? { x: S - FE, y: 0, w: SW - S + FE, h: SH } : { x: S, y: 0, w: SW - S, h: SH };
   if (layout.startsWith('CV:')) {
     const out = [];
     const PW = SPINE - FE, ox = (CELL - PW) / 2;
@@ -395,8 +426,11 @@ function slotsFor(layout) {
     case 'C': return [{ i: 0, fit: true, x: L + m, y: T + m, w: R - L - 2 * m, h: H - 2 * m }];
     case 'L': return [{ i: 0, fit: true, ...leftBox }];
     case 'R': return [{ i: 0, fit: true, ...rightBox }];
-    case 'LF': return [isWa() ? { i: 0, x: 0, y: 0, w: S + FE, h: SH } : { i: 0, x: 0, y: 0, w: S, h: SH }];
-    case 'RF': return [isWa() ? { i: 0, x: S - FE, y: 0, w: SW - S + FE, h: SH } : { i: 0, x: S, y: 0, w: SW - S, h: SH }];
+    case 'LF': return [{ i: 0, ...leftFull }];
+    case 'RF': return [{ i: 0, ...rightFull }];
+    case 'FM': return [{ i: 0, ...leftFull }, { i: 1, fit: true, ...rightBox }];
+    case 'MF': return [{ i: 0, fit: true, ...leftBox }, { i: 1, ...rightFull }];
+    case 'FF': return [{ i: 0, ...leftFull }, { i: 1, ...rightFull }];
   }
   return [];
 }
@@ -404,9 +438,9 @@ function slotsFor(layout) {
 // Margin slots: shrink the frame to the photo's own shape, centred in the slot, so nothing is cut at zoom 1.
 // Per photo, both formats: fs = size (0.3–1 of the fitted frame).
 // A5 portrait pages: fh = frame height against the photo's own height (<1 crops top/bottom, >1 crops the sides;
-//   capped at the slot height), py = vertical position (−1 top … 1 bottom).
-// A6 landscape pages: fw = frame width against the photo's own width (<1 crops the sides, >1 crops top/bottom;
-//   capped at the slot width), px = horizontal position (−1 left … 1 right).
+//   capped at the slot height). A6 landscape pages: fw = frame width against the photo's own width
+//   (<1 crops the sides, >1 crops top/bottom; capped at the slot width). Shown as 写真の形（たて長 ⇔ よこ長）.
+// Both formats: px = horizontal position (−1 left … 1 right), py = vertical position (−1 top … 1 bottom).
 const FS_MIN = 0.3, FH_MIN = 0.5;
 const frameAdjustable = (s) => !!(s && s.fit);
 function naturalFrame(s, p) {
@@ -417,16 +451,13 @@ function fhMax(s, p) { return Math.max(1, s.h / (naturalFrame(s, p).h * (p.fs ??
 function fwMax(s, p) { return Math.max(1, s.w / (naturalFrame(s, p).w * (p.fs ?? 1))); }
 function frameFor(s, p) {
   if (!s.fit || !p) return s;
-  let { w, h } = naturalFrame(s, p), px = 0, py = 0;
+  let { w, h } = naturalFrame(s, p);
   const fs = clamp(p.fs ?? 1, FS_MIN, 1);
   w *= fs; h *= fs;
-  if (state.format === 'a5') {
-    h = Math.min(s.h, h * clamp(p.fh ?? 1, FH_MIN, Infinity));
-    py = clamp(p.py ?? 0, -1, 1);
-  } else {
-    w = Math.min(s.w, w * clamp(p.fw ?? 1, FH_MIN, Infinity));
-    px = clamp(p.px ?? 0, -1, 1);
-  }
+  if (state.format === 'a5') h = Math.min(s.h, h * clamp(p.fh ?? 1, FH_MIN, Infinity));
+  else w = Math.min(s.w, w * clamp(p.fw ?? 1, FH_MIN, Infinity));
+  // both directions move in both formats (files made before this keep 0 = centred on the other axis)
+  const px = clamp(p.px ?? 0, -1, 1), py = clamp(p.py ?? 0, -1, 1);
   return { ...s, x: s.x + (s.w - w) * (px + 1) / 2, y: s.y + (s.h - h) * (py + 1) / 2, w, h };
 }
 function geom(p, s) {
@@ -453,6 +484,9 @@ function layoutIcon(k) {
   if (k === 'R') inner = `<rect x="26" y="3.5" width="14" height="10" fill="${f}"/>`;
   if (k === 'LF') inner = `<rect x="0.5" y="0.5" width="21.5" height="16" fill="${f}"/>`;
   if (k === 'RF') inner = `<rect x="22" y="0.5" width="21.5" height="16" fill="${f}"/>`;
+  if (k === 'FM') inner = `<rect x="0.5" y="0.5" width="21.5" height="16" fill="${f}"/><rect x="26" y="3.5" width="14" height="10" fill="${f}"/>`;
+  if (k === 'MF') inner = `<rect x="4" y="3.5" width="14" height="10" fill="${f}"/><rect x="22" y="0.5" width="21.5" height="16" fill="${f}"/>`;
+  if (k === 'FF') inner = `<rect x="0.5" y="0.5" width="43" height="16" fill="${f}"/>`;
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="0.5" y="0.5" width="43" height="16" fill="#fff" stroke="#bbb"/>${inner}<line x1="22" y1="0" x2="22" y2="17" stroke="#666" stroke-dasharray="1.5 1.5"/></svg>`;
 }
 
@@ -707,88 +741,133 @@ function renderCtrl(c, sp) {
     const remove = btn('写真を外す', () => { sp.photos[sel] = null; state.sel = null; render(); });
     const name = document.createElement('span');
     name.className = 'hint'; name.textContent = p.name;
-    c.append(lab, r);
+    const row = () => { const d = document.createElement('div'); d.className = 'ctrl-row'; c.append(d); return d; };
+    // つまみ：両端に「どちらへ動かすと何が起きるか」を書く
+    const ranged = (to, text, lo, hi, x, title) => {
+      const l = document.createElement('label'); l.textContent = text; if (title) l.title = title;
+      const w = document.createElement('span'); w.className = 'range';
+      const a = document.createElement('span'); a.className = 'end'; a.textContent = lo;
+      const b = document.createElement('span'); b.className = 'end'; b.textContent = hi;
+      w.append(a, x, b);
+      to.append(l, w);
+    };
+    const row1 = row();
+    ranged(row1, lab.textContent, '', '', r);
     if (adj) {
       // live update of this one slot while a slider moves
       const refit = () => {
         const ref = imgRefs.get(sp.id + '-' + sel);
-        syncMm();
+        syncPos();
         if (!ref) return;
         ref.s = frameFor(slot, p);
         setBox(ref.box, ref.s);
         updateBadge(ref.badge, placeImg(ref.img, p, ref.s).dpi);
       };
-      // position in mm (stored as px / py, −1 … 1, as before):
-      // A5 = from the top edge of the finished page to the frame; A6 = from the spine to the frame
       const isA5 = state.format === 'a5';
       // where the spine is: the front cover (left cell) and right-hand pages are bound on their left edge
       const spineLeft = sp.cover ? slot.x < CELL : slot.x >= SPINE;
-      const pageLen = isA5 ? state.height : SPINE - FE;
       const pageLeft = sp.cover ? (slot.x < CELL ? 0 : CELL) + (CELL - (SPINE - FE)) / 2 : (slot.x < SPINE ? FE : SPINE);
       const pageTop = (SH - state.height) / 2;
-      const room = () => { const f = frameFor(slot, { ...p, px: -1, py: -1 }); return isA5 ? slot.h - f.h : slot.w - f.w; };
-      const lo = () => isA5 ? slot.y - pageTop : slot.x - pageLeft;
-      const toMm = (v) => lo() + room() * (v + 1) / 2; // from the page's left / top edge
-      const frameLen = () => (isA5 ? slot.h : slot.w) - room();
-      // left/top-edge distance <-> shown distance (the same both ways; flips for pages bound on the right)
-      const shown = (v) => isA5 || spineLeft ? v : pageLen - frameLen() - v;
       const round = (v) => Math.round(v * 10) / 10;
-      let mmBox = null, mid = null;
-      const syncMm = () => {
-        if (!mmBox) return;
-        const k = isA5 ? 'py' : 'px', rm = room();
-        const a = shown(lo()), b = shown(lo() + rm), min = round(Math.min(a, b)), max = round(Math.max(a, b));
-        mmBox.value = round(shown(toMm(p[k] ?? 0)));
-        mmBox.min = min; mmBox.max = max;
-        mmBox.disabled = rm < 0.05;
-        if (mid) mid.disabled = mmBox.disabled;
-        mmBox.title = mmBox.disabled ? '写真が枠いっぱいなので、動かせません' : `${min}〜${max}mm`;
+      // position per axis, stored as px / py (−1 … 1 across the room left inside the margins)
+      //   x = left/right, shown in mm from the spine; y = up/down, shown in mm from the top of the finished page
+      const AX = {
+        x: { k: 'px', len: SPINE - FE, lo: () => slot.x - pageLeft, dim: slot.w, room: () => slot.w - frameFor(slot, { ...p, px: -1, py: -1 }).w },
+        y: { k: 'py', len: state.height, lo: () => slot.y - pageTop, dim: slot.h, room: () => slot.h - frameFor(slot, { ...p, px: -1, py: -1 }).h },
       };
-      const mmField = (k, text, slider) => {
-        const w = document.createElement('span'); w.className = 'mm-in';
-        mmBox = document.createElement('input');
-        mmBox.type = 'number'; mmBox.step = 0.5; mmBox.inputMode = 'decimal';
-        const apply = () => {
-          const v = shown(parseFloat(mmBox.value)), rm = room();
-          if (!isNaN(v) && rm >= 0.05) { p[k] = clamp(2 * (v - lo()) / rm - 1, -1, 1); slider.value = p[k]; }
+      const shown = (ax, v) => ax === 'y' || spineLeft ? v : AX[ax].len - (AX[ax].dim - AX[ax].room()) - v;
+      const setAt = (ax, v) => { const A = AX[ax], rm = A.room(); if (!isNaN(v) && rm >= 0.05) p[A.k] = clamp(2 * (v - A.lo()) / rm - 1, -1, 1); };
+      // the middle of the finished page (not of the area inside the margins, which is off-centre next to the spine)
+      const centre = (ax) => (AX[ax].len - (AX[ax].dim - AX[ax].room())) / 2;
+      const pos = { x: {}, y: {} };
+      const syncPos = () => {
+        for (const ax of ['x', 'y']) {
+          const A = AX[ax], P = pos[ax], rm = A.room(), off = rm < 0.05;
+          if (P.slider) { P.slider.value = p[A.k] ?? 0; P.slider.disabled = off; P.slider.title = off ? '写真がこの向きにいっぱいなので、動かせません' : ''; }
+          if (P.box) {
+            const a = shown(ax, A.lo()), b = shown(ax, A.lo() + rm);
+            P.box.value = round(shown(ax, A.lo() + rm * ((p[A.k] ?? 0) + 1) / 2));
+            P.box.min = round(Math.min(a, b)); P.box.max = round(Math.max(a, b));
+            P.box.disabled = off;
+          }
+        }
+      };
+      // 写真のサイズ・写真の形
+      let shape = null;
+      const sizeR = document.createElement('input');
+      sizeR.type = 'range'; sizeR.min = FS_MIN; sizeR.max = 1; sizeR.step = 'any'; sizeR.value = p.fs ?? 1; sizeR.dataset.k = 'fs';
+      sizeR.addEventListener('input', () => { p.fs = +sizeR.value; if (shape) shape.max = (isA5 ? fhMax : fwMax)(slot, p); refit(); });
+      ranged(row1, '写真のサイズ', '小', '大', sizeR, '写真を切らずに、まるごと小さくします');
+      // A5 stretches the frame up/down (fh), A6 left/right (fw); both read as たて長 ⇔ よこ長
+      const sk = isA5 ? 'fh' : 'fw';
+      shape = document.createElement('input');
+      shape.type = 'range'; shape.min = FH_MIN; shape.max = (isA5 ? fhMax : fwMax)(slot, p); shape.step = 'any'; shape.value = p[sk] ?? 1; shape.dataset.k = sk;
+      if (isA5) shape.style.direction = 'rtl'; // taller frame = たて長, so the slider runs the other way
+      shape.addEventListener('input', () => { p[sk] = +shape.value; refit(); });
+      ranged(row1, '写真の形', 'たて長', 'よこ長', shape, '枠の形を変えて、写真の端を切り抜きます');
+
+      // 位置：9か所の配置ボタン＋上下・左右のつまみ＋mm
+      const row2 = row();
+      const lab2 = document.createElement('label'); lab2.textContent = '位置';
+      const grid = document.createElement('span'); grid.className = 'place9';
+      const names = [['左上', '上', '右上'], ['左', '真ん中', '右'], ['左下', '下', '右下']];
+      [-1, 0, 1].forEach((vy, r9) => [-1, 0, 1].forEach((vx, c9) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.title = names[r9][c9] + 'に寄せる'; b.setAttribute('aria-label', b.title);
+        b.addEventListener('click', () => {
+          if (vx === 0) setAt('x', centre('x')); else p.px = vx;
+          if (vy === 0) setAt('y', centre('y')); else p.py = vy;
           refit();
-        };
-        mmBox.addEventListener('change', apply);
-        mmBox.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
-        // centre on the finished page (not on the area inside the margins, which is off-centre next to the spine)
-        mid = btn('中央', () => { mmBox.value = round((pageLen - frameLen()) / 2); apply(); });
-        mid.title = 'ページの真ん中に置きます';
-        w.append(text, mmBox, 'mm', mid);
-        c.append(w);
-        syncMm();
-      };
-      const slider = (k, text, min, max, val, title) => {
-        const l = document.createElement('label'); l.textContent = text; l.title = title;
+        });
+        grid.append(b);
+      }));
+      row2.append(lab2, grid);
+      const posSlider = (ax, text, lo, hi) => {
+        const A = AX[ax];
         const x = document.createElement('input');
-        x.type = 'range'; x.min = min; x.max = max; x.step = 'any'; x.value = val; x.dataset.k = k; x.title = title;
-        x.addEventListener('input', () => { p[k] = +x.value; if (k === 'fs' && fh) fh.max = fhMax(slot, p); if (k === 'fs' && fw) fw.max = fwMax(slot, p); refit(); });
-        c.append(l, x);
-        return x;
+        x.type = 'range'; x.min = -1; x.max = 1; x.step = 'any'; x.value = p[A.k] ?? 0; x.dataset.k = A.k;
+        x.addEventListener('input', () => { p[A.k] = +x.value; refit(); });
+        pos[ax].slider = x;
+        ranged(row2, text, lo, hi, x);
       };
-      let fh = null, fw = null;
-      slider('fs', '大きさ', FS_MIN, 1, p.fs ?? 1, '写真を切らずに小さくします');
-      if (state.format === 'a5') {
-        fh = slider('fh', '枠の高さ', FH_MIN, fhMax(slot, p), p.fh ?? 1, '枠を上下に伸ばす・縮める。伸ばすと左右が、縮めると上下が切り抜かれます');
-        mmField('py', '上から', slider('py', '上下位置', -1, 1, p.py ?? 0, 'ページの中での上下の位置'));
-      } else {
-        fw = slider('fw', '枠の幅', FH_MIN, fwMax(slot, p), p.fw ?? 1, '枠を左右に伸ばす・縮める。縮めると左右が、伸ばすと上下が切り抜かれます');
-        mmField('px', '背から', slider('px', '左右位置', -1, 1, p.px ?? 0, 'ページの中での左右の位置'));
-      }
+      posSlider('x', '左右', '左', '右');
+      posSlider('y', '上下', '上', '下');
+      const mmField = (ax, text) => {
+        const w = document.createElement('span'); w.className = 'mm-in';
+        const box = document.createElement('input');
+        box.type = 'number'; box.step = 0.5; box.inputMode = 'decimal'; box.dataset.mm = ax;
+        const apply = () => { setAt(ax, shown(ax, parseFloat(box.value))); refit(); };
+        box.addEventListener('change', apply);
+        box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+        pos[ax].box = box;
+        w.append(text, box, 'mm');
+        row2.append(w);
+      };
+      mmField('x', '背から');
+      mmField('y', '上から');
+      syncPos();
     }
-    c.append(reset, remove, name);
+    const row3 = row();
+    const flip = !sp.cover && fullToggle(sp.layout, sel);
+    if (flip) {
+      const full = sideFull(sp.layout, sel);
+      const fb = btn(full ? '余白ありに戻す' : 'このページを全面に', () => {
+        sp.layout = flip;
+        render();
+      });
+      fb.title = full ? 'ページの周りに余白をとって、写真をまるごと見せます' : 'ページの端まで写真で埋めます（はみ出た部分は断ち落とされます）';
+      row3.append(fb);
+    }
+    row3.append(reset, remove, name);
   } else {
     const h = document.createElement('span');
     h.className = 'hint';
-    h.textContent = (sp.layout === 'B' || sp.layout === 'RF' || sp.cover) ? '全面パターン：赤い部分は断ち落とされます。写真をクリックすると調整できます' : '写真をクリックすると調整できます';
+    h.textContent = (sp.cover || slotsFor(sp.layout).some(s => !s.fit)) ? '全面パターン：赤い部分は断ち落とされます。写真をクリックすると調整できます' : '写真をクリックすると調整できます';
     c.append(h);
   }
-  if (sp.layout === 'A' && (sp.photos[0] || sp.photos[1])) {
-    const sw = btn('左右を入れ替え', () => { sp.photos.reverse(); state.sel = null; render(); });
+  if (isPair(sp.layout) && (sp.photos[0] || sp.photos[1])) {
+    // 写真ごとに、全面か余白ありかも一緒に入れ替える
+    const sw = btn('左右を入れ替え', () => { sp.photos.reverse(); sp.layout = { FM: 'MF', MF: 'FM' }[sp.layout] ?? sp.layout; state.sel = null; render(); });
     sw.style.marginLeft = 'auto';
     c.append(sw);
   }
@@ -881,9 +960,10 @@ function buildCard(sp, idx) {
     });
   } else LAYOUTS.filter(L => !isWa() || (idx === 0 ? WA_FIRST.includes(L.k) : idx === state.spreads.length - 1 ? WA_LAST.includes(L.k) : !WA_NO.includes(L.k))).forEach(L => {
     const b = document.createElement('button');
-    b.className = 'lay' + (sp.layout === L.k ? ' on' : '');
-    b.innerHTML = layoutIcon(L.k) + L.label;
-    b.addEventListener('click', () => { if (sp.layout !== L.k) changeLayout(idx, L.k); });
+    const on = sp.layout === L.k || (L.k === 'A' && isPair(sp.layout));
+    b.className = 'lay' + (on ? ' on' : '');
+    b.innerHTML = layoutIcon(on ? sp.layout : L.k) + L.label;
+    b.addEventListener('click', () => { if (!on) changeLayout(idx, L.k); });
     lays.appendChild(b);
   });
   head.append(lays);

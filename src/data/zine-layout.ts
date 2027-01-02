@@ -60,6 +60,8 @@ export function layoutZine(z: Zine) {
     const g = wa ? toji + tojiGap : m / 2;
     const left = { x: L + m, y: T + m, w: S - L - m - g, h: H - 2 * m };
     const right = { x: S + g, y: T + m, w: R - S - m - g, h: H - 2 * m };
+    const leftFull = { x: 0, y: 0, w: wa ? S + FE : S, h: SH };
+    const rightFull = wa ? { x: S - FE, y: 0, w: SW - S + FE, h: SH } : { x: S, y: 0, w: SW - S, h: SH };
     if (layout.startsWith('CV:')) {
       const ox = (CELL - PAGE_W) / 2;
       return [layout[3], layout[4]].flatMap((k, i): Box[] => {
@@ -75,8 +77,12 @@ export function layoutZine(z: Zine) {
       case 'C': return [{ i: 0, fit: true, x: L + m, y: T + m, w: R - L - 2 * m, h: H - 2 * m }];
       case 'L': return [{ i: 0, fit: true, ...left }];
       case 'R': return [{ i: 0, fit: true, ...right }];
-      case 'LF': return [{ i: 0, x: 0, y: 0, w: wa ? S + FE : S, h: SH }];
-      case 'RF': return [wa ? { i: 0, x: S - FE, y: 0, w: SW - S + FE, h: SH } : { i: 0, x: S, y: 0, w: SW - S, h: SH }];
+      case 'LF': return [{ i: 0, ...leftFull }];
+      case 'RF': return [{ i: 0, ...rightFull }];
+      // 2枚組で片方・両方のページを全面にしたもの（ZINE KIT 2027-01 以降）
+      case 'FM': return [{ i: 0, ...leftFull }, { i: 1, fit: true, ...right }];
+      case 'MF': return [{ i: 0, fit: true, ...left }, { i: 1, ...rightFull }];
+      case 'FF': return [{ i: 0, ...leftFull }, { i: 1, ...rightFull }];
     }
     return [];
   }
@@ -85,10 +91,11 @@ export function layoutZine(z: Zine) {
     if (!s.fit) return s;
     let w = a > s.w / s.h ? s.w : s.h * a;
     let h = a > s.w / s.h ? s.w / a : s.h;
-    let px = 0, py = 0;
     w *= p.fs; h *= p.fs;
-    if (format === 'a5') { h = Math.min(s.h, h * p.fh); py = clamp(p.py, -1, 1); }
-    else { w = Math.min(s.w, w * p.fw); px = clamp(p.px, -1, 1); }
+    if (format === 'a5') h = Math.min(s.h, h * p.fh);
+    else w = Math.min(s.w, w * p.fw);
+    // 上下・左右どちらの位置も効く（ZINE KIT 2027-01 以降。それ以前のファイルはもう片方が 0＝真ん中）
+    const px = clamp(p.px, -1, 1), py = clamp(p.py, -1, 1);
     return { ...s, x: s.x + (s.w - w) * (px + 1) / 2, y: s.y + (s.h - h) * (py + 1) / 2, w, h };
   }
 
